@@ -225,7 +225,7 @@ export const cities = {
     { name: "Казань", loc: "Казани", reps: [{ name: "Айгуль", ig: "vitgrass_kzn", phone: "79272457778", photo: "/img/rep/aigul-kzn.webp" }, { name: "Эльмира", ig: "vitgrass_kazan_nurlat", phone: "79053711104", photo: "/img/rep/elmira-kzn.webp" }, { name: "Гузель", ig: "pro_vitgrass", phone: "79276766003" }, { name: "Лариса", ig: "rasvet_kzn", phone: "79376186753" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
     { name: "Кукмор", loc: "Кукморе", reps: [{ name: "Гелюся", ig: "zalyalieva_gelusa", phone: "79600455883", photo: "/img/rep/gelusya-kukmor.webp" }] },
     { name: "Лениногорск", loc: "Лениногорске", reps: [{ ig: "vitgrass_leninogorsk", phone: "79172420676", photo: "/img/rep/lyucia-bug.webp" }] },
-    { name: "Москва", loc: "Москве", reps: [{ name: "Анастасия", ig: "moscow.vitgrass", phone: "79872218777" }, { name: "Анастасия", ig: "greenliverussia", phone: "79139878776" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
+    { name: "Москва", loc: "Москве", reps: [{ name: "Анастасия", ig: "moscow.vitgrass", phone: "79872218777", photo: "/img/rep/anastasia-msk.webp" }, { name: "Анастасия", ig: "greenliverussia", phone: "79139878776" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
     { name: "Набережные Челны", loc: "Набережных Челнах", reps: [{ ig: "ecobrusnika_nch", phone: "79600470749" }] },
     { name: "Нижнекамск", loc: "Нижнекамске", reps: [{ name: "Лилия", ig: "lilya_vitgrass", phone: "79518936214", photo: "/img/rep/liliya-nk.webp" }] },
     { name: "Новосибирск", loc: "Новосибирске", reps: [{ ig: "greenliverussia", phone: "79139878776" }] },
