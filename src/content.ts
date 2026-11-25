@@ -213,7 +213,7 @@ export const cities = {
   hints: ["Казань", "Москва", "Уфа"],
   items: [
     { name: "Азнакаево", loc: "Азнакаево", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
-    { name: "Алексеевск", loc: "Алексеевске", reps: [{ name: "Алсу", phone: "79377721789" }] },
+    { name: "Алексеевск", loc: "Алексеевске", reps: [{ name: "Алсу", phone: "79377721789", photo: "/img/rep/alsu-alekseevsk.webp" }] },
     { name: "Альметьевск", loc: "Альметьевске", reps: [{ name: "Магазин «Биомаркет»", note: "ул. Радищева, 18", map: "Альметьевск, улица Радищева, 18" }, { ig: "xfit_almet" }] },
     { name: "Бавлы", loc: "Бавлах", reps: [{ name: "Алина", phone: "79375826866", photo: "/img/rep/alina-bavly.webp" }] },
     { name: "Балаково", loc: "Балаково", reps: [{ name: "Алена", phone: "79267932606" }] },
@@ -222,7 +222,7 @@ export const cities = {
     { name: "Димитровград", loc: "Димитровграде", reps: [{ name: "Эльвира", ig: "vitgrass_dimitrovgrad", phone: "79020046546" }] },
     { name: "Елабуга", loc: "Елабуге", reps: [{ name: "Резеда", ig: "vitgrass_elb", phone: "79274888982", photo: "/img/rep/rezeda-elb.webp" }, { name: "Лейсан", ig: "morkovka_eco_market", phone: "79033184826" }] },
     { name: "Заинск", loc: "Заинске", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
-    { name: "Казань", loc: "Казани", reps: [{ name: "Айгуль", ig: "vitgrass_kzn", phone: "79272457778", photo: "/img/rep/aigul-kzn.webp" }, { name: "Эльмира", ig: "vitgrass_kazan_nurlat", phone: "79053711104", photo: "/img/rep/elmira-kzn.webp" }, { name: "Гузель", ig: "pro_vitgrass", phone: "79276766003" }, { name: "Лариса", ig: "rasvet_kzn", phone: "79376186753" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
+    { name: "Казань", loc: "Казани", reps: [{ name: "Айгуль", ig: "vitgrass_kzn", phone: "79272457778", photo: "/img/rep/aigul-kzn.webp" }, { name: "Эльмира", ig: "vitgrass_kazan_nurlat", phone: "79053711104", photo: "/img/rep/elmira-kzn.webp" }, { name: "Гузель", ig: "pro_vitgrass", phone: "79276766003" }, { name: "Лариса", ig: "rasvet_kzn", phone: "79376186753", photo: "/img/rep/larisa-kzn.webp" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
     { name: "Кукмор", loc: "Кукморе", reps: [{ name: "Гелюся", ig: "zalyalieva_gelusa", phone: "79600455883", photo: "/img/rep/gelusya-kukmor.webp" }] },
     { name: "Лениногорск", loc: "Лениногорске", reps: [{ ig: "vitgrass_leninogorsk", phone: "79172420676", photo: "/img/rep/lyucia-bug.webp" }] },
     { name: "Москва", loc: "Москве", reps: [{ name: "Анастасия", ig: "moscow.vitgrass", phone: "79872218777", photo: "/img/rep/anastasia-msk.webp" }, { name: "Анастасия", ig: "greenliverussia", phone: "79139878776" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
