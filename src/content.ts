@@ -239,7 +239,7 @@ export const cities = {
     { name: "Туймазы", loc: "Туймазах", reps: [{ name: "Регина", ig: "vitgrass_tmz", phone: "79874765333" }] },
     { name: "Ульяновск", loc: "Ульяновске", reps: [{ name: "Евгения", ig: "vitgrass_ulyanovsk", phone: "79279855433", photo: "/img/rep/evgenia-uln.webp" }, { name: "Алина · магазин «БиоМир»", note: "ул. Октябрьская, 48", vk: "https://vk.ru/biomir_ul" }] },
     { name: "Уруссу", loc: "Уруссу", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
-    { name: "Уфа", loc: "Уфе", reps: [{ name: "Гульназ", ig: "ufa_vitgrass", phone: "79825060051" }, { name: "Снежанна", phone: "79273000864" }] },
+    { name: "Уфа", loc: "Уфе", reps: [{ name: "Гульназ", ig: "ufa_vitgrass", phone: "79825060051", photo: "/img/rep/gulnaz-ufa.webp" }, { name: "Снежанна", phone: "79273000864" }] },
     { name: "Чебоксары", loc: "Чебоксарах", reps: [{ name: "Наталья", ig: "nataliavasileva_83", phone: "79278632610" }] },
   ] as City[],
   partner: "Хотите стать представителем сока Витграсс в своём городе?",
