@@ -236,7 +236,7 @@ export const cities = {
     { name: "Кукмор", loc: "Кукморе", reps: [{ name: "Гелюся", ig: "zalyalieva_gelusa", phone: "79600455883", photo: "/img/rep/gelusya-kukmor.webp" }] },
     { name: "Лениногорск", loc: "Лениногорске", reps: [{ ig: "vitgrass_leninogorsk", phone: "79172420676", photo: "/img/rep/lyucia-bug.webp" }] },
     { name: "Москва", loc: "Москве", reps: [{ name: "Анастасия", ig: "moscow.vitgrass", phone: "79872218777", photo: "/img/rep/anastasia-msk.webp" }, { name: "Анастасия", ig: "greenliverussia", phone: "79139878776" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
-    { name: "Набережные Челны", loc: "Набережных Челнах", reps: [{ name: "Алеся · Экомаркет «Брусника»", ig: "ecobrusnika_nch", note: "пр. Сююмбике, 29, ТЦ «Апельсин», 1 этаж\nПн–Пт 10:00–19:00, Сб–Вс 11:00–18:00", map: "Набережные Челны, проспект Сююмбике, 29", photo: "/img/rep/alesya-nch.webp" }] },
+    { name: "Набережные Челны", loc: "Набережных Челнах", reps: [{ name: "Алеся · Экомаркет «Брусника»", ig: "ecobrusnika_nch", map: "Набережные Челны, проспект Сююмбике, 29", photo: "/img/rep/alesya-nch.webp" }] },
     { name: "Нижнекамск", loc: "Нижнекамске", reps: [{ name: "Лилия", ig: "lilya_vitgrass", phone: "79518936214", photo: "/img/rep/liliya-nk.webp" }] },
     { name: "Новосибирск", loc: "Новосибирске", reps: [{ ig: "greenliverussia", phone: "79139878776" }] },
     { name: "Нурлат", loc: "Нурлате", reps: [{ name: "Ольга", ig: "vitgrass_nurlat", phone: "79375713530", photo: "/img/rep/olga-nurlat.webp" }, { ig: "vitgrass_kazan_nurlat" }] },

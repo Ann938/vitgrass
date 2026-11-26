@@ -571,10 +571,10 @@ function CityItem({ city, onOpen }: { city: City; onOpen: (c: City) => void }) {
 const tel = (p: string) => `tel:+${p}`;
 const fmt = (p: string) => `+${p[0]} ${p.slice(1, 4)} ${p.slice(4, 7)}-${p.slice(7, 9)}-${p.slice(9)}`;
 const repTitle = (r: Rep) => r.name || "Представитель";
-const repSub = (r: Rep) => r.note || (r.phone ? fmt(r.phone) : "Принимает заказы");
+const repSub = (r: Rep) => r.note || (r.phone ? fmt(r.phone) : r.map ? "" : "Принимает заказы");
 // Instagram не показываем совсем (ни кнопкой, ни @ником). Представители только с Instagram скрыты
 // (данные в content.ts сохранены — вернуть, когда будут телефоны).
-const hasContact = (r: Rep) => !!(r.phone || r.vk || r.note);
+const hasContact = (r: Rep) => !!(r.phone || r.vk || r.note || r.map);
 // города без контактов остаются в списке со знаком «!» — в окне предлагаем написать Алине
 const shownCities = cities.items.map((c) => ({ ...c, reps: c.reps.filter(hasContact) }));
 const initials = (r: Rep) => (r.name || r.ig || "В").replace(/[^A-Za-zА-Яа-яЁё]/g, "").slice(0, 1).toUpperCase();
@@ -652,7 +652,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
                 <div>
                   <p className={s.repName}>{repTitle(r)}</p>
-                  <p className={s.repSub}>{repSub(r)}</p>
+                  {repSub(r) && <p className={s.repSub}>{repSub(r)}</p>}
                 </div>
               </div>
               {(r.phone || r.vk || r.map) && (
