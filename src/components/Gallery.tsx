@@ -162,13 +162,11 @@ function Mosaic() {
 function Strip() {
   const [i, setI] = useState<number | null>(null);
   const track = useRef<HTMLUListElement>(null);
-  const [prog, setProg] = useState(0);
   const [edge, setEdge] = useState({ start: true, end: false });
   const update = () => {
     const t = track.current;
     if (!t) return;
     const max = t.scrollWidth - t.clientWidth;
-    setProg(max > 0 ? t.scrollLeft / max : 0);
     setEdge({ start: t.scrollLeft < 4, end: t.scrollLeft > max - 4 });
   };
   const step = (d: number) => track.current?.scrollBy({ left: d * track.current.clientWidth * 0.7, behavior: "smooth" });
@@ -221,9 +219,6 @@ function Strip() {
           </li>
         ))}
       </ul>
-      <div className={g.progress} aria-hidden="true">
-        <span style={{ transform: `scaleX(${0.12 + prog * 0.88})` }} />
-      </div>
       <Lightbox i={i} setI={setI} />
     </section>
   );
@@ -339,76 +334,7 @@ function Stories() {
   );
 }
 
-// ---------- 4 · прогулка (горизонтальная прокрутка, привязанная к скроллу страницы) ----------
-// секция закрепляется на экране, а кадры едут влево, пока листаешь вниз — как прогулка по ферме
-function Walk() {
-  const wrap = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [i, setI] = useState<number | null>(null);
-  const [h, setH] = useState(0);
-  useEffect(() => {
-    const w = wrap.current,
-      t = track.current;
-    if (!w || !t) return;
-    const size = () => setH(t.scrollWidth - window.innerWidth + window.innerHeight);
-    let raf = 0;
-    const tick = () => {
-      raf = 0;
-      const r = w.getBoundingClientRect();
-      const max = t.scrollWidth - window.innerWidth;
-      const k = Math.min(1, Math.max(0, -r.top / (w.offsetHeight - window.innerHeight || 1)));
-      t.style.transform = `translate3d(${-k * max}px,0,0)`;
-      w.style.setProperty("--k", String(k));
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    size();
-    tick();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", size);
-    const ro = new ResizeObserver(size);
-    ro.observe(t);
-    return () => {
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", size);
-      ro.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-  return (
-    <section className={g.walk} id="gallery" ref={wrap} style={{ height: h ? `${h}px` : undefined }}>
-      <div className={g.walkSticky}>
-        <div className={g.walkTrack} ref={track}>
-          <div className={g.walkIntro}>
-            <h2 className={g.walkTitle}>{gallery.title}</h2>
-            <p className={g.lead}>{gallery.lead}</p>
-            <span className={g.walkHint}>
-              Листайте вниз <Arrow />
-            </span>
-          </div>
-          {items.map((it, k) => (
-            <figure key={k} className={g.walkItem} data-row={k % 3} style={{ "--ar": `${it.w} / ${it.h}` } as CSSProperties}>
-              <button type="button" onClick={() => setI(k)} aria-label={`Открыть: ${it.caption}`}>
-                {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" />}
-                {it.type === "video" && <Play />}
-              </button>
-              <figcaption>
-                <b>{String(k + 1).padStart(2, "0")}</b> {it.caption}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <div className={g.walkBar} aria-hidden="true">
-          <span />
-        </div>
-      </div>
-      <Lightbox i={i} setI={setI} />
-    </section>
-  );
-}
-
-// ---------- 5 · альбом (полароиды) ----------
+// ---------- 4 · альбом (полароиды) ----------
 // фото в белых рамках с подписью «от руки», слегка повёрнуты; при наведении выпрямляются и приподнимаются
 const TILT = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3];
 function Album() {
@@ -434,7 +360,7 @@ function Album() {
   );
 }
 
-// ---------- 6 · бегущая лента ----------
+// ---------- 5 · бегущая лента ----------
 // две бесконечные ленты едут навстречу друг другу; наведение — пауза, клик — полноэкранный просмотр
 function Marquee() {
   const [i, setI] = useState<number | null>(null);
@@ -466,7 +392,7 @@ function Marquee() {
   );
 }
 
-// ---------- 7 · карусель ----------
+// ---------- 6 · карусель ----------
 // листается свайпом/колесом/стрелками; кадр по центру крупный, соседи меньше —
 // размер меняется плавно прямо во время перелистывания (зависит от расстояния до центра)
 function Carousel() {
@@ -548,9 +474,9 @@ function Carousel() {
   );
 }
 
-export const GALLERY_VARIANTS = ["Мозаика", "Лента", "Истории", "Прогулка", "Альбом", "Бегущая лента", "Карусель"];
-export type GalleryV = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export const GALLERY_VARIANTS = ["Мозаика", "Лента", "Истории", "Альбом", "Бегущая лента", "Карусель"];
+export type GalleryV = 1 | 2 | 3 | 4 | 5 | 6;
 export default function Gallery({ v }: { v: GalleryV }) {
-  const C = [Mosaic, Strip, Stories, Walk, Album, Marquee, Carousel][v - 1];
+  const C = [Mosaic, Strip, Stories, Album, Marquee, Carousel][v - 1];
   return <C />;
 }

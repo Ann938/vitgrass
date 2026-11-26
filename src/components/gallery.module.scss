@@ -127,8 +127,8 @@
   &::-webkit-scrollbar { display: none; }
   &[data-drag] { cursor: grabbing; scroll-snap-type: none; user-select: none; }
   @include mobile {
-    --h: #{u(300)};
-    gap: u(8);
+    --h: #{u(280)};
+    gap: u(10);
     margin-right: calc((100vw - #{u(358)}) / -2);
     padding-right: calc((100vw - #{u(358)}) / 2);
   }
@@ -136,31 +136,31 @@
 .frame {
   flex: none;
   scroll-snap-align: start;
-  // ширина по пропорциям кадра, но не уже 0.6 и не шире 1.8 высоты
-  width: clamp(calc(var(--h) * 0.6), calc(var(--h) * var(--ar)), calc(var(--h) * 1.8));
+  // ширина по пропорциям кадра, но не уже 0.75 и не шире 1.6 высоты — ряд выглядит ровнее
+  width: clamp(calc(var(--h) * 0.75), calc(var(--h) * var(--ar)), calc(var(--h) * 1.6));
   > button {
     @extend %media-btn;
     height: var(--h);
-    border-radius: u(24);
+    border-radius: u(32);
     background: var(--soft);
-    @include mobile { border-radius: u(16); }
+    isolation: isolate;
+    // Safari иначе не обрезает видео по скруглению
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+    img,
+    video { border-radius: inherit; }
+    @include mobile { border-radius: u(20); }
   }
+  // на телефоне кадр не шире 1.1 высоты — справа выглядывает следующий, видно, что лента листается
+  @include mobile { width: clamp(calc(var(--h) * 0.75), calc(var(--h) * var(--ar)), calc(var(--h) * 1.1)); }
   p {
-    margin-top: u(12);
+    margin-top: u(14);
+    padding-inline: u(4);
     font-size: u(15);
     line-height: u(20);
-    color: var(--body);
-    b { color: var(--green); font-weight: 600; margin-right: u(6); }
+    color: var(--muted);
+    b { color: var(--heading); font-weight: 600; margin-right: u(8); }
+    @include mobile { margin-top: u(10); font-size: u(13); line-height: u(18); }
   }
-}
-.progress {
-  height: u(3);
-  margin-top: u(32);
-  border-radius: u(2);
-  background: var(--soft);
-  overflow: hidden;
-  span { display: block; height: 100%; background: var(--green); transform-origin: left; transition: transform 0.2s; }
-  @include mobile { margin-top: u(20); }
 }
 
 // ---------- 3 · истории ----------
@@ -405,102 +405,7 @@
   }
 }
 
-// ---------- 4 · прогулка ----------
-.walk {
-  position: relative;
-  min-height: 100vh;
-  @include mobile { min-height: 100svh; }
-}
-.walkSticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  @include mobile { height: 100svh; }
-}
-.walkTrack {
-  display: flex;
-  align-items: center;
-  gap: u(40);
-  width: max-content;
-  padding-left: calc((100vw - #{u(1280)}) / 2);
-  padding-right: u(120);
-  will-change: transform;
-  @include mobile { gap: u(16); padding-left: u(16); padding-right: u(40); }
-}
-.walkIntro {
-  flex: none;
-  width: u(520);
-  @include mobile { width: u(300); }
-}
-.walkTitle {
-  @include display;
-  font-size: u(72);
-  line-height: u(78);
-  color: var(--heading);
-  @include mobile { font-size: u(40); line-height: u(46); }
-}
-.walkHint {
-  display: inline-flex;
-  align-items: center;
-  gap: u(8);
-  margin-top: u(32);
-  color: var(--green);
-  font-weight: 600;
-  font-size: u(15);
-  svg { width: u(20); height: u(20); fill: none; stroke: currentColor; stroke-width: 2; transform: rotate(90deg); animation: nudge 1.6s ease-in-out infinite; }
-}
-@keyframes nudge { 50% { translate: 0 u(4); } }
-.walkItem {
-  flex: none;
-  --h: #{u(420)};
-  width: clamp(calc(var(--h) * 0.66), calc(var(--h) * var(--ar)), calc(var(--h) * 1.6));
-  // кадры чуть гуляют по вертикали — живее, чем ровная линия
-  &[data-row="0"] { translate: 0 u(-40); }
-  &[data-row="2"] { translate: 0 u(40); --h: #{u(360)}; }
-  > button {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: var(--h);
-    border-radius: u(28);
-    overflow: hidden;
-    cursor: zoom-in;
-    img, video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 0.9s var(--ease); }
-    @include hover { img, video { transform: scale(1.12); } }
-  }
-  figcaption {
-    margin-top: u(14);
-    font-size: u(15);
-    color: var(--body);
-    b { color: var(--green); margin-right: u(6); }
-  }
-  @include mobile {
-    --h: #{u(300)};
-    &[data-row="0"] { translate: 0 u(-20); }
-    &[data-row="2"] { translate: 0 u(20); --h: #{u(260)}; }
-    > button { border-radius: u(18); }
-    figcaption { font-size: u(13); }
-  }
-}
-.walkBar {
-  position: absolute;
-  left: 50%;
-  bottom: u(40);
-  width: u(240);
-  height: u(3);
-  border-radius: u(2);
-  background: var(--soft);
-  transform: translateX(-50%);
-  overflow: hidden;
-  span { display: block; height: 100%; background: var(--green); transform: scaleX(var(--k, 0)); transform-origin: left; }
-  @include mobile { bottom: u(24); width: u(160); }
-}
-
-// ---------- 5 · альбом ----------
+// ---------- 4 · альбом ----------
 .album {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -547,7 +452,7 @@
   @include mobile { font-size: u(16); line-height: u(18); padding: u(6) u(2) u(4); }
 }
 
-// ---------- 6 · бегущая лента ----------
+// ---------- 5 · бегущая лента ----------
 .marqueeSec {
   @include section;
   overflow: hidden;
@@ -601,7 +506,7 @@
   @include mobile { display: none; }
 }
 
-// ---------- 7 · карусель: размер кадра плавно зависит от расстояния до центра ----------
+// ---------- 6 · карусель: размер кадра плавно зависит от расстояния до центра ----------
 .car {
   display: flex;
   align-items: center;
