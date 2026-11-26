@@ -63,18 +63,6 @@ export const products = {
   lead: "Собственное семейное производство в Республике Татарстан",
   items: [
     {
-      tags: ["Цельнозерновая", "5 кг"],
-      name: "Мука из фиолетовой пшеницы",
-      img: "/img/p-flour-violet.webp",
-      cta: "Оформить заказ",
-      href: "https://ozon.ru/t/k43Aaew",
-      // две кнопки маркетплейсов вместо одной (26.11)
-      shops: [
-        { mp: "wb", label: "Wildberries", href: "https://www.wildberries.ru/catalog/134541815/detail.aspx" },
-        { mp: "ozon", label: "Ozon", href: "https://ozon.ru/t/k43Aaew" },
-      ],
-    },
-    {
       tags: ["Витграсс", "Порционный сок"],
       name: "Замороженный сок из ростков пшеницы",
       img: "/img/p-juice.webp",
@@ -90,6 +78,18 @@ export const products = {
       shops: [
         { mp: "wb", label: "Wildberries", href: "https://www.wildberries.ru/catalog/176001274/detail.aspx" },
         { mp: "ozon", label: "Ozon", href: "https://www.ozon.ru/product/vitgrass-kapsuly-kurs-na-30-dney-molodye-rostki-pshenitsy-poroshok-v-rastitelnyh-kapsulah-1375975257/" },
+      ],
+    },
+    {
+      tags: ["Цельнозерновая", "5 кг"],
+      name: "Мука из фиолетовой пшеницы",
+      img: "/img/p-flour-violet.webp",
+      cta: "Оформить заказ",
+      href: "https://ozon.ru/t/k43Aaew",
+      // две кнопки маркетплейсов вместо одной (26.11)
+      shops: [
+        { mp: "wb", label: "Wildberries", href: "https://www.wildberries.ru/catalog/134541815/detail.aspx" },
+        { mp: "ozon", label: "Ozon", href: "https://ozon.ru/t/k43Aaew" },
       ],
     },
     {
