@@ -275,27 +275,70 @@ function Hero() {
 type Crop = { crop?: { w: number; h: number; l: number; t: number } };
 const cropStyle = (c: Crop["crop"]) => (c ? { width: `${c.w}%`, height: `${c.h}%`, left: `${c.l}%`, top: `${c.t}%` } : undefined);
 
-// значки маркетплейсов на кнопках (кнопки — в цветах сайта, значки — в фирменных цветах площадок)
-const MP_LOGO = {
-  wb: (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <defs>
-        <linearGradient id="mp-wb" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#cb11ab" />
-          <stop offset="1" stopColor="#481173" />
-        </linearGradient>
-      </defs>
-      <rect width="24" height="24" rx="6" fill="url(#mp-wb)" />
-      <text x="12" y="16" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff" fontFamily="Arial, sans-serif">WB</text>
-    </svg>
-  ),
-  ozon: (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect width="24" height="24" rx="6" fill="#005bff" />
-      <circle cx="12" cy="12" r="5.2" fill="none" stroke="#fff" strokeWidth="2.6" />
-    </svg>
-  ),
-};
+// Кнопки маркетплейсов (26.11). buy — тестовые варианты для сравнения (/test-buy-1..3):
+// 1 — «Купить на» + две светлые плашки с названиями площадок в их цветах;
+// 2 — одна зелёная «Купить», по нажатию в карточке раскрывается выбор площадки;
+// 3 — главная зелёная «Купить на Wildberries» + текстовая ссылка «или на Ozon».
+type Shop = { mp: string; label: string; href: string };
+type Buy = 1 | 2 | 3;
+const BuyCtx = createContext<Buy>(1);
+const Mark = ({ mp }: { mp: string }) => (
+  <span className={s.mpMark} data-mp={mp}>
+    {mp === "wb" ? "wildberries" : "OZON"}
+  </span>
+);
+
+function ShopButtons({ shops }: { shops: Shop[] }) {
+  const v = useContext(BuyCtx);
+  const [open, setOpen] = useState(false);
+  if (v === 3) {
+    const [main, ...rest] = shops;
+    return (
+      <div className={s.buy3}>
+        <A href={main.href} className={s.btnPrimary} aria-label={`Купить на ${main.label}`}>
+          Купить на {main.label}
+        </A>
+        {rest.map((m) => (
+          <A key={m.mp} href={m.href} className={s.buy3Link}>
+            или на {m.label} →
+          </A>
+        ))}
+      </div>
+    );
+  }
+  if (v === 2) {
+    return (
+      <div className={s.buy2} data-open={open || undefined}>
+        {open ? (
+          <div className={s.buy2List}>
+            {shops.map((m) => (
+              <A key={m.mp} href={m.href} className={s.buy2Row} aria-label={`Купить на ${m.label}`}>
+                <Mark mp={m.mp} />
+                <span className={s.buy2Arrow}>→</span>
+              </A>
+            ))}
+          </div>
+        ) : (
+          <button type="button" className={s.btnPrimary} onClick={() => setOpen(true)}>
+            Купить
+          </button>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className={s.buy1}>
+      <p>Купить на</p>
+      <div>
+        {shops.map((m) => (
+          <A key={m.mp} href={m.href} className={s.buy1Tile} aria-label={`Купить на ${m.label}`}>
+            <Mark mp={m.mp} />
+          </A>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Products() {
   return (
@@ -325,14 +368,7 @@ function Products() {
               <h3 className={s.productName}>{p.name}</h3>
             </div>
             {"shops" in p && p.shops ? (
-              <div className={s.mpBtns}>
-                {p.shops.map((m) => (
-                  <A key={m.mp} href={m.href} className={`${s.btnPrimary} ${s.btnMp}`} aria-label={`Купить на ${m.label}`}>
-                    {MP_LOGO[m.mp as keyof typeof MP_LOGO]}
-                    {m.label}
-                  </A>
-                ))}
-              </div>
+              <ShopButtons shops={p.shops} />
             ) : (
               <A href={p.href} className={s.btnPrimary}>
                 {p.cta}
@@ -1058,7 +1094,7 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 }
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
-export default function Landing({ brand = "", bg }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field" }) {
+export default function Landing({ brand = "", bg, buy = 1 }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; buy?: Buy }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
@@ -1067,7 +1103,9 @@ export default function Landing({ brand = "", bg }: { brand?: "" | "bodai"; bg?:
       <Header />
       <main>
         <Hero />
-        <Products />
+        <BuyCtx.Provider value={buy}>
+          <Products />
+        </BuyCtx.Provider>
         <Compound />
         <Advantages />
         <Cities />

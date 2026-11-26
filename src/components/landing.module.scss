@@ -276,20 +276,76 @@
   gap: u(8);
   p { @include type-lead; }
 }
-// кнопки маркетплейсов в карточке: две в ряд, фирменные цвета WB и Ozon — их узнают сразу
-.mpBtns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: u(8);
-  width: 100%;
-  margin-top: auto;
+// ---------- кнопки маркетплейсов (варианты 1–3, см. ShopButtons) ----------
+// названия площадок их фирменным начертанием и цветом (WB — градиент, Ozon — синий)
+.mpMark {
+  font: 800 u(18) / 1 Arial, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  &[data-mp="wb"] {
+    background: linear-gradient(90deg, #cb11ab, #481173);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  &[data-mp="ozon"] { color: #005bff; letter-spacing: 0.02em; }
 }
-.product .btnMp {
-  width: 100%;
-  margin-top: 0;
+.buy1 {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
   gap: u(8);
-  padding-inline: u(8);
-  svg { flex: none; width: u(24); height: u(24); }
+  p { font-size: u(14); color: var(--muted); }
+  > div { display: grid; grid-template-columns: 1fr 1fr; gap: u(8); }
+}
+.buy1Tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: u(60);
+  border-radius: u(100);
+  background: var(--card);
+  box-shadow: inset 0 0 0 u(1.5) var(--soft);
+  transition: box-shadow 0.3s, transform 0.2s var(--ease);
+  @include hover { box-shadow: inset 0 0 0 u(1.5) var(--green); }
+  &:active { transform: scale(0.98); }
+  @include mobile { height: u(48); }
+}
+.buy2 {
+  margin-top: auto;
+  .btnPrimary { width: 100%; }
+}
+.buy2List { display: flex; flex-direction: column; gap: u(8); animation: buy2In 0.35s var(--ease); }
+@keyframes buy2In { from { opacity: 0; transform: translateY(u(6)); } }
+.buy2Row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: u(52);
+  padding-inline: u(24);
+  border-radius: u(100);
+  background: var(--soft);
+  color: var(--heading);
+  transition: background 0.3s;
+  @include hover { background: #d8e2cc; }
+  @include mobile { height: u(48); }
+}
+.buy2Arrow { font-size: u(20); }
+.buy3 {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(12);
+  .btnPrimary { width: 100%; }
+}
+.buy3Link {
+  font-weight: 500;
+  font-size: u(16);
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: u(4);
+  text-decoration-thickness: u(1);
+  @include hover { text-decoration-color: transparent; }
 }
 .productImg {
   position: relative;
