@@ -261,7 +261,7 @@
   display: flex;
   flex-direction: column;
   gap: u(24);
-  min-height: u(470);
+  min-height: u(436); // как карточка 234:297 в макете
   transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
   @include hover {
     box-shadow: 0 u(16) u(40) rgba(41, 70, 56, 0.1);
