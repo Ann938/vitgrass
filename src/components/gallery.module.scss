@@ -1,0 +1,741 @@
+@use "styles/core" as *;
+
+// Галерея — три варианта (см. Gallery.tsx)
+.section {
+  @include container;
+  @include section;
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: u(24);
+  margin-bottom: u(40);
+  @include mobile { margin-bottom: u(24); }
+}
+.h2 { @include type-h2; }
+.lead {
+  @include type-lead;
+  margin-top: u(8);
+  max-width: u(760);
+}
+
+.play {
+  position: absolute;
+  top: u(16);
+  right: u(16);
+  display: grid;
+  place-items: center;
+  width: u(40);
+  height: u(40);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
+  svg { width: u(18); height: u(18); fill: var(--green); margin-left: u(2); }
+  @include mobile { top: u(10); right: u(10); width: u(32); height: u(32); svg { width: u(14); height: u(14); } }
+}
+
+// общее для кликабельного кадра
+%media-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: zoom-in;
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+  @include hover { img, video { transform: scale(1.04); } }
+  &:focus-visible { outline: u(2) solid var(--green); outline-offset: u(3); }
+}
+
+// ---------- 1 · мозаика ----------
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: u(230);
+  grid-auto-flow: dense;
+  gap: u(16);
+  @include mobile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: u(150);
+    gap: u(8);
+  }
+}
+.tile {
+  border-radius: u(24);
+  overflow: hidden;
+  background: var(--soft);
+  &[data-size="big"] { grid-column: span 2; grid-row: span 2; }
+  &[data-size="tall"] { grid-row: span 2; }
+  &[data-size="wide"] { grid-column: span 2; }
+  @include mobile { border-radius: u(16); }
+  > button { @extend %media-btn; }
+}
+// подпись выезжает снизу при наведении (на МВ видна всегда на крупных)
+.cap {
+  position: absolute;
+  inset: auto 0 0;
+  padding: u(40) u(20) u(16);
+  background: linear-gradient(to top, rgba(0, 30, 10, 0.6), transparent);
+  color: #fff;
+  font-weight: 500;
+  font-size: u(15);
+  line-height: u(20);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(u(8));
+  transition: opacity 0.35s, transform 0.45s var(--ease);
+  .tile:hover & { opacity: 1; transform: none; }
+  @include mobile { display: none; }
+}
+
+// ---------- 2 · лента ----------
+.arrows { display: flex; gap: u(8); flex: none; @include mobile { display: none; } }
+.btnIcon {
+  display: grid;
+  place-items: center;
+  width: u(48);
+  height: u(48);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 u(1.5) var(--soft);
+  color: var(--green);
+  transition: background 0.3s, box-shadow 0.3s, opacity 0.3s, transform 0.2s var(--ease);
+  svg { width: u(22); height: u(22); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @include hover { box-shadow: inset 0 0 0 u(1.5) var(--green); }
+  &:active { transform: scale(0.94); }
+  &:disabled { opacity: 0.4; cursor: default; box-shadow: inset 0 0 0 u(1.5) var(--soft); }
+}
+.strip {
+  --h: #{u(440)};
+  display: flex;
+  gap: u(16);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  // лента уходит за правый край экрана
+  margin-right: calc((100vw - #{u(1280)}) / -2);
+  padding-right: calc((100vw - #{u(1280)}) / 2);
+  cursor: grab;
+  &::-webkit-scrollbar { display: none; }
+  &[data-drag] { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  @include mobile {
+    --h: #{u(300)};
+    gap: u(8);
+    margin-right: calc((100vw - #{u(358)}) / -2);
+    padding-right: calc((100vw - #{u(358)}) / 2);
+  }
+}
+.frame {
+  flex: none;
+  scroll-snap-align: start;
+  // ширина по пропорциям кадра, но не уже 0.6 и не шире 1.8 высоты
+  width: clamp(calc(var(--h) * 0.6), calc(var(--h) * var(--ar)), calc(var(--h) * 1.8));
+  > button {
+    @extend %media-btn;
+    height: var(--h);
+    border-radius: u(24);
+    background: var(--soft);
+    @include mobile { border-radius: u(16); }
+  }
+  p {
+    margin-top: u(12);
+    font-size: u(15);
+    line-height: u(20);
+    color: var(--body);
+    b { color: var(--green); font-weight: 600; margin-right: u(6); }
+  }
+}
+.progress {
+  height: u(3);
+  margin-top: u(32);
+  border-radius: u(2);
+  background: var(--soft);
+  overflow: hidden;
+  span { display: block; height: 100%; background: var(--green); transform-origin: left; transition: transform 0.2s; }
+  @include mobile { margin-top: u(20); }
+}
+
+// ---------- 3 · истории ----------
+.stories {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: u(16);
+  @include mobile {
+    display: flex;
+    gap: u(8);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-right: calc((100vw - #{u(358)}) / -2);
+    padding-right: calc((100vw - #{u(358)}) / 2);
+    &::-webkit-scrollbar { display: none; }
+  }
+}
+.story {
+  aspect-ratio: 9 / 16;
+  border-radius: u(24);
+  overflow: hidden;
+  background: var(--soft);
+  @include mobile { flex: none; width: u(150); border-radius: u(16); scroll-snap-align: start; }
+  > button {
+    @extend %media-btn;
+    cursor: pointer;
+    // кольцо как у сторис при наведении
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 u(3) var(--yellow);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    @include hover { &::after { opacity: 1; } }
+  }
+}
+.storyTag {
+  position: absolute;
+  top: u(14);
+  left: u(14);
+  padding: u(4) u(12);
+  border-radius: u(100);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--green);
+  font-weight: 600;
+  font-size: u(13);
+  line-height: u(20);
+  @include mobile { top: u(10); left: u(10); padding: u(2) u(10); font-size: u(12); }
+}
+.storyCap {
+  position: absolute;
+  inset: auto 0 0;
+  padding: u(48) u(16) u(16);
+  background: linear-gradient(to top, rgba(0, 30, 10, 0.65), transparent);
+  color: #fff;
+  font-weight: 500;
+  font-size: u(15);
+  line-height: u(20);
+  text-align: left;
+  @include mobile { padding: u(36) u(10) u(10); font-size: u(13); line-height: u(17); }
+}
+
+// ---------- полноэкранный просмотр ----------
+.lb {
+  position: fixed;
+  z-index: 300;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 20, 12, 0.97);
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes zoomIn { from { opacity: 0; transform: scale(0.97); } }
+.lbTop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: u(20) u(24);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: u(15);
+}
+.lbClose,
+.svHead button {
+  display: grid;
+  place-items: center;
+  width: u(44);
+  height: u(44);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transition: background 0.3s;
+  svg { width: u(22); height: u(22); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @include hover { background: rgba(255, 255, 255, 0.22); }
+}
+.lbMedia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(16);
+  animation: zoomIn 0.4s var(--ease);
+  img,
+  video {
+    max-width: min(86vw, #{u(1200)});
+    max-height: 78vh;
+    border-radius: u(16);
+    object-fit: contain;
+  }
+  figcaption { color: rgba(255, 255, 255, 0.85); font-size: u(16); line-height: u(22); text-align: center; padding-inline: u(16); }
+  @include mobile { img, video { max-width: 100vw; border-radius: 0; } }
+}
+.lbPrev,
+.lbNext {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: u(56);
+  height: u(56);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transform: translateY(-50%);
+  transition: background 0.3s;
+  svg { width: u(26); height: u(26); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @include hover { background: rgba(255, 255, 255, 0.24); }
+  @include mobile { display: none; } // на телефоне — свайп
+}
+.lbPrev { left: u(24); }
+.lbNext { right: u(24); }
+
+// плеер историй
+.sv {
+  position: fixed;
+  z-index: 300;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 20, 12, 0.97);
+  animation: fadeIn 0.3s;
+}
+.svCard {
+  position: relative;
+  height: min(92vh, #{u(860)});
+  aspect-ratio: 9 / 16;
+  border-radius: u(20);
+  overflow: hidden;
+  background: #000;
+  animation: zoomIn 0.4s var(--ease);
+  user-select: none;
+  img,
+  video { width: 100%; height: 100%; object-fit: cover; }
+  @include mobile { height: 100dvh; width: 100vw; aspect-ratio: auto; border-radius: 0; }
+}
+.svBars {
+  position: absolute;
+  top: u(12);
+  left: u(12);
+  right: u(12);
+  display: flex;
+  gap: u(4);
+  span { flex: 1; height: u(3); border-radius: u(2); background: rgba(255, 255, 255, 0.35); overflow: hidden; }
+  i { display: block; height: 100%; background: #fff; transform-origin: left; }
+}
+.svHead {
+  position: absolute;
+  top: u(24);
+  left: u(16);
+  right: u(12);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  b { font-weight: 600; font-size: u(15); }
+}
+.svCap {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: u(64) u(20) u(28);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+  color: #fff;
+  font-weight: 500;
+  font-size: u(17);
+  line-height: u(24);
+  pointer-events: none;
+}
+// зоны касания: левая треть — назад, остальное — вперёд
+.svPrev,
+.svNext { position: absolute; top: u(80); bottom: 0; z-index: 1; }
+.svPrev { left: 0; width: 33%; }
+.svNext { right: 0; width: 67%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lbMedia, .svCard, .lb, .sv { animation: none; }
+}
+
+// ---------- 4 · витрина ----------
+.cf {
+  position: relative;
+  height: u(520);
+  @include mobile { height: u(260); }
+}
+.cfItem {
+  --w: #{u(720)};
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--w);
+  height: 100%;
+  border-radius: u(28);
+  overflow: hidden;
+  background: var(--soft);
+  // смещение по позиции: центр — 0, соседи уходят вбок и уменьшаются
+  transform: translateX(calc(-50% + var(--o) * var(--w) * 0.62)) scale(calc(1 - var(--a) * 0.16));
+  z-index: calc(10 - var(--a));
+  filter: brightness(calc(1 - var(--a) * 0.22)) saturate(calc(1 - var(--a) * 0.2));
+  transition: transform 0.8s var(--ease), filter 0.8s var(--ease), opacity 0.6s;
+  cursor: pointer;
+  &[data-far] { opacity: 0; pointer-events: none; }
+  &[data-on] { cursor: zoom-in; box-shadow: 0 u(24) u(60) rgba(0, 40, 15, 0.22); }
+  img,
+  video { width: 100%; height: 100%; object-fit: cover; }
+  @include mobile {
+    --w: #{u(290)};
+    border-radius: u(18);
+    transform: translateX(calc(-50% + var(--o) * var(--w) * 0.8)) scale(calc(1 - var(--a) * 0.14));
+  }
+}
+.cfCap {
+  margin-top: u(28);
+  text-align: center;
+  font-weight: 500;
+  font-size: u(18);
+  line-height: u(26);
+  color: var(--heading);
+  animation: capIn 0.6s var(--ease);
+  b {
+    display: inline-block;
+    margin-right: u(10);
+    padding: u(2) u(12);
+    border-radius: u(100);
+    background: var(--soft);
+    color: var(--green);
+    font-size: u(13);
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  @include mobile { margin-top: u(16); font-size: u(15); line-height: u(22); }
+}
+@keyframes capIn { from { opacity: 0; transform: translateY(u(8)); } }
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: u(6);
+  margin-top: u(20);
+  button {
+    width: u(8);
+    height: u(8);
+    border-radius: u(8);
+    background: var(--soft);
+    transition: width 0.5s var(--ease), background 0.3s;
+    &[data-on] { width: u(28); background: var(--green); }
+  }
+}
+
+// ---------- 5 · прогулка ----------
+.walk {
+  position: relative;
+  min-height: 100vh;
+  @include mobile { min-height: 100svh; }
+}
+.walkSticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  @include mobile { height: 100svh; }
+}
+.walkTrack {
+  display: flex;
+  align-items: center;
+  gap: u(40);
+  width: max-content;
+  padding-left: calc((100vw - #{u(1280)}) / 2);
+  padding-right: u(120);
+  will-change: transform;
+  @include mobile { gap: u(16); padding-left: u(16); padding-right: u(40); }
+}
+.walkIntro {
+  flex: none;
+  width: u(520);
+  @include mobile { width: u(300); }
+}
+.walkTitle {
+  @include display;
+  font-size: u(72);
+  line-height: u(78);
+  color: var(--heading);
+  @include mobile { font-size: u(40); line-height: u(46); }
+}
+.walkHint {
+  display: inline-flex;
+  align-items: center;
+  gap: u(8);
+  margin-top: u(32);
+  color: var(--green);
+  font-weight: 600;
+  font-size: u(15);
+  svg { width: u(20); height: u(20); fill: none; stroke: currentColor; stroke-width: 2; transform: rotate(90deg); animation: nudge 1.6s ease-in-out infinite; }
+}
+@keyframes nudge { 50% { translate: 0 u(4); } }
+.walkItem {
+  flex: none;
+  --h: #{u(420)};
+  width: clamp(calc(var(--h) * 0.66), calc(var(--h) * var(--ar)), calc(var(--h) * 1.6));
+  // кадры чуть гуляют по вертикали — живее, чем ровная линия
+  &[data-row="0"] { translate: 0 u(-40); }
+  &[data-row="2"] { translate: 0 u(40); --h: #{u(360)}; }
+  > button {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--h);
+    border-radius: u(28);
+    overflow: hidden;
+    cursor: zoom-in;
+    img, video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 0.9s var(--ease); }
+    @include hover { img, video { transform: scale(1.12); } }
+  }
+  figcaption {
+    margin-top: u(14);
+    font-size: u(15);
+    color: var(--body);
+    b { color: var(--green); margin-right: u(6); }
+  }
+  @include mobile {
+    --h: #{u(300)};
+    &[data-row="0"] { translate: 0 u(-20); }
+    &[data-row="2"] { translate: 0 u(20); --h: #{u(260)}; }
+    > button { border-radius: u(18); }
+    figcaption { font-size: u(13); }
+  }
+}
+.walkBar {
+  position: absolute;
+  left: 50%;
+  bottom: u(40);
+  width: u(240);
+  height: u(3);
+  border-radius: u(2);
+  background: var(--soft);
+  transform: translateX(-50%);
+  overflow: hidden;
+  span { display: block; height: 100%; background: var(--green); transform: scaleX(var(--k, 0)); transform-origin: left; }
+  @include mobile { bottom: u(24); width: u(160); }
+}
+
+// ---------- 6 · альбом ----------
+.album {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: u(36) u(24);
+  padding: u(16) u(8);
+  @include mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(20) u(12); padding: u(8) u(4); }
+}
+.polaroid {
+  > button {
+    display: block;
+    width: 100%;
+    padding: u(12) u(12) u(4);
+    background: #fffdf8;
+    border-radius: u(4);
+    box-shadow: 0 u(2) u(4) rgba(0, 0, 0, 0.06), 0 u(14) u(30) rgba(30, 50, 20, 0.12);
+    rotate: var(--r);
+    transition: rotate 0.5s var(--ease), transform 0.5s var(--ease), box-shadow 0.5s;
+    cursor: zoom-in;
+    @include hover {
+      rotate: 0deg;
+      transform: translateY(u(-8)) scale(1.04);
+      box-shadow: 0 u(4) u(8) rgba(0, 0, 0, 0.06), 0 u(28) u(50) rgba(30, 50, 20, 0.2);
+      position: relative;
+      z-index: 2;
+    }
+    @include mobile { padding: u(8) u(8) u(2); }
+  }
+}
+.polaroidImg {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--soft);
+  img, video { width: 100%; height: 100%; object-fit: cover; }
+}
+.hand {
+  display: block;
+  padding: u(8) u(4) u(6);
+  font-size: u(22);
+  line-height: u(24);
+  color: #2c3a2e;
+  text-align: center;
+  @include mobile { font-size: u(16); line-height: u(18); padding: u(6) u(2) u(4); }
+}
+
+// ---------- 7 · раскрытие ----------
+.panels {
+  display: flex;
+  gap: u(10);
+  height: u(540);
+  @include mobile { flex-direction: column; height: u(640); gap: u(6); }
+}
+.panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: u(24);
+  overflow: hidden;
+  background: var(--soft);
+  transition: flex 0.8s var(--ease);
+  &[data-on] { flex: 7; }
+  @include mobile { border-radius: u(16); &[data-on] { flex: 5; } }
+  > button {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    img, video { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.85) brightness(0.8); transition: filter 0.8s var(--ease); }
+    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 30, 10, 0.65), transparent 55%); }
+  }
+  &[data-on] > button { cursor: zoom-in; img, video { filter: none; } }
+}
+// тема поперёк узкой полосы
+.panelTag {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: u(24);
+  color: #fff;
+  font-weight: 600;
+  font-size: u(15);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  transition: opacity 0.4s;
+  .panel[data-on] & { opacity: 0; }
+  @include mobile { writing-mode: horizontal-tb; transform: none; left: u(16); bottom: auto; top: 50%; translate: 0 -50%; font-size: u(14); }
+}
+.panelCap {
+  position: absolute;
+  z-index: 1;
+  left: u(28);
+  right: u(28);
+  bottom: u(24);
+  display: flex;
+  align-items: baseline;
+  gap: u(12);
+  color: #fff;
+  font-weight: 500;
+  font-size: u(20);
+  line-height: u(28);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(u(12));
+  transition: opacity 0.4s, transform 0.6s var(--ease);
+  b { font-size: u(14); opacity: 0.8; }
+  .panel[data-on] & { opacity: 1; transform: none; transition-delay: 0.35s; }
+  @include mobile { left: u(16); right: u(16); bottom: u(14); font-size: u(15); line-height: u(20); }
+}
+
+// ---------- 8 · бегущая лента ----------
+.marqueeSec {
+  @include section;
+  overflow: hidden;
+}
+.marqueeHead {
+  @include container;
+  margin-bottom: u(40);
+  text-align: center;
+  .lead { margin-inline: auto; }
+  @include mobile { margin-bottom: u(24); }
+}
+.marquee {
+  overflow: hidden;
+  & + & { margin-top: u(16); @include mobile { margin-top: u(8); } }
+  ul {
+    display: flex;
+    gap: u(16);
+    width: max-content;
+    animation: run 60s linear infinite;
+    @include mobile { gap: u(8); animation-duration: 45s; }
+  }
+  &[data-rev] ul { animation-direction: reverse; }
+  @include hover { ul { animation-play-state: paused; } }
+}
+@keyframes run { to { transform: translateX(calc(-50% - #{u(8)})); } }
+.mItem {
+  flex: none;
+  --h: #{u(300)};
+  height: var(--h);
+  width: clamp(calc(var(--h) * 0.7), calc(var(--h) * var(--ar)), calc(var(--h) * 1.7));
+  border-radius: u(24);
+  overflow: hidden;
+  background: var(--soft);
+  @include mobile { --h: #{u(170)}; border-radius: u(14); }
+  > button { @extend %media-btn; }
+}
+.mCap {
+  position: absolute;
+  left: u(16);
+  bottom: u(16);
+  padding: u(6) u(14);
+  border-radius: u(100);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--heading);
+  font-weight: 500;
+  font-size: u(14);
+  opacity: 0;
+  transform: translateY(u(6));
+  transition: opacity 0.3s, transform 0.4s var(--ease);
+  .mItem:hover & { opacity: 1; transform: none; }
+  @include mobile { display: none; }
+}
+
+// ---------- 9 · карусель: размер кадра плавно зависит от расстояния до центра ----------
+.car {
+  display: flex;
+  align-items: center;
+  gap: u(20);
+  height: u(500);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  // половина экрана слева и справа, чтобы первый и последний кадр вставали по центру
+  padding-inline: calc(50vw - #{u(260)});
+  margin-inline: calc((100vw - #{u(1280)}) / -2);
+  &::-webkit-scrollbar { display: none; }
+  @include mobile {
+    gap: u(10);
+    height: u(380);
+    padding-inline: calc(50vw - #{u(130)});
+    margin-inline: calc((100vw - #{u(358)}) / -2);
+  }
+}
+.carItem {
+  flex: none;
+  width: u(520);
+  height: u(440);
+  scroll-snap-align: center;
+  border-radius: u(28);
+  overflow: hidden;
+  background: var(--soft);
+  // --s задаётся из JS: 1 в центре, меньше по краям
+  transform: scale(calc(0.72 + var(--s, 0) * 0.28));
+  filter: brightness(calc(0.72 + var(--s, 0) * 0.28));
+  will-change: transform;
+  > button { @extend %media-btn; }
+  @include mobile { width: u(260); height: u(340); border-radius: u(18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee ul { animation: none; }
+  .cfItem, .panel { transition: none; }
+}

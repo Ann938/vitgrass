@@ -1,7 +1,14 @@
 // Все тексты и ссылки сайта. Ссылки взяты со старого сайта vitgrassalina.ru.
 
-const PHONE = "79375826866";
-const wa = (text?: string) => `https://wa.me/${PHONE}${text ? `?text=${encodeURIComponent(`Добрый день! ${text}`)}` : ""}`;
+export const PHONE = "79375826866";
+// 26.11 WhatsApp заменён на MAX по номеру Алины. Ссылки на чат MAX по номеру нет:
+// кнопка с MAX_HREF копирует номер, показывает подсказку и открывает MAX (см. A и MaxToast в Landing.tsx).
+// Готовый текст сообщения в MAX не передать — параметр оставлен, чтобы не трогать вызовы.
+export const MAX_HREF = "https://max.ru/";
+// MAX_ON = false — пока ждём ссылку на профиль Алины в MAX, кнопки работают через WhatsApp, как раньше
+export const MAX_ON = false;
+const wa = (text?: string) =>
+  MAX_ON ? MAX_HREF : `https://wa.me/${PHONE}${text ? `?text=${encodeURIComponent(`Добрый день! ${text}`)}` : ""}`;
 
 export const links = {
   phone: `tel:+${PHONE}`,
@@ -352,5 +359,25 @@ export const contacts = {
   lead: "Если есть вопросы, свяжитесь с нами.",
   leadMobile: "Есть вопрос о соке, муке или заказе? Напишите нам — поможем разобраться.",
   call: "Позвонить",
-  write: "Написать",
+  write: MAX_ON ? "Написать в MAX" : "Написать",
+};
+
+// ---------- галерея фото и видео (26.11, черновик на временных кадрах сайта — потом заменим своими) ----------
+// type: img | video; w/h — пропорции кадра (для раскладки); vert — вертикальная версия ролика для сторис
+export type GalleryItem = { type: "img" | "video"; src: string; poster?: string; vert?: string; w: number; h: number; caption: string; tag: string };
+export const gallery = {
+  title: "Загляните на нашу ферму",
+  lead: "Фото и видео с наших полей, теплиц и производства — как есть, без постановки",
+  items: [
+    { type: "video", src: "/video/hero-1.mp4", poster: "/img/hero-1.webp", vert: "/video/hero-1-m.mp4", w: 16, h: 9, caption: "Теплица: ростки пшеницы на стеллажах", tag: "Теплица" },
+    { type: "img", src: "/img/story.webp", w: 2, h: 3, caption: "Алина на семейном поле", tag: "Семья" },
+    { type: "img", src: "/img/p-juice.webp", w: 3, h: 2, caption: "Свежий сок в порционных капсулах", tag: "Сок" },
+    { type: "img", src: "/img/heart.webp", w: 1, h: 1, caption: "Ростки пшеницы на седьмой день", tag: "Ростки" },
+    { type: "video", src: "/video/hero-2.mp4", poster: "/img/hero-2.webp", vert: "/video/hero-2-m.mp4", w: 16, h: 9, caption: "Мука из фиолетовой пшеницы", tag: "Мельница" },
+    { type: "img", src: "/img/contact-bg.webp", w: 2400, h: 865, caption: "Поле в июне", tag: "Поле" },
+    { type: "img", src: "/img/p-partners-full.webp", w: 816, h: 730, caption: "Наши представители из разных городов", tag: "Команда" },
+    { type: "img", src: "/img/p-flour-violet.webp", w: 840, h: 746, caption: "Цельнозерновая мука, 5 кг", tag: "Мука" },
+    { type: "img", src: "/img/reviews-bg.webp", w: 1024, h: 572, caption: "Ростки крупным планом", tag: "Ростки" },
+    { type: "img", src: "/img/p-caps.webp", w: 3, h: 2, caption: "Сублимированный сок в капсулах", tag: "Капсулы" },
+  ] as GalleryItem[],
 };

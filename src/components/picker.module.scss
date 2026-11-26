@@ -1,0 +1,64 @@
+@use "styles/core" as *;
+
+// плавающий переключатель вариантов галереи (только на странице /gallery)
+.bar {
+  position: fixed;
+  z-index: 250;
+  left: 50%;
+  bottom: u(20);
+  display: flex;
+  align-items: center;
+  gap: u(4);
+  max-width: calc(100vw - #{u(24)});
+  padding: u(6);
+  border-radius: u(100);
+  background: rgba(0, 46, 16, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 u(16) u(40) rgba(0, 0, 0, 0.25);
+  transform: translateX(-50%);
+  @include mobile { bottom: u(12); }
+}
+.list {
+  display: flex;
+  gap: u(2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+.opt {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: u(6);
+  height: u(40);
+  padding-inline: u(14);
+  border-radius: u(100);
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+  font-size: u(14);
+  white-space: nowrap;
+  transition: background 0.3s, color 0.3s;
+  b { font-weight: 700; color: var(--yellow); }
+  @media (hover: hover) { &:hover { background: rgba(255, 255, 255, 0.1); color: #fff; } }
+  &[data-on] { background: var(--yellow); color: #003e15; b { color: #003e15; } }
+  // на телефоне подписи только у выбранного
+  @include mobile {
+    height: u(36);
+    padding-inline: u(12);
+    span { display: none; }
+    &[data-on] span { display: inline; }
+  }
+}
+.step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: u(40);
+  height: u(40);
+  border-radius: 50%;
+  color: #fff;
+  font-size: u(22);
+  line-height: 1;
+  @media (hover: hover) { &:hover { background: rgba(255, 255, 255, 0.12); } }
+  @include mobile { width: u(32); height: u(36); }
+}

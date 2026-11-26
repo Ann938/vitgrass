@@ -9,6 +9,9 @@ import {
   faq,
   hero,
   links,
+  MAX_HREF,
+  MAX_ON,
+  PHONE,
   nav,
   products,
   reviews,
@@ -17,6 +20,7 @@ import {
   type City,
   type Rep,
 } from "@/content";
+import Gallery, { type GalleryV } from "./Gallery";
 import s from "./landing.module.scss";
 import { callIcon, closeWhiteIcon, routeIcon } from "./repIcons";
 
@@ -25,12 +29,45 @@ const src = (p: string) => (p.startsWith("/") ? base + p : p);
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
 const ext = (href: string) => /^https?:/.test(href);
 
-// ссылка: внешние — в новой вкладке
+// ссылка: внешние — в новой вкладке; ссылка на MAX ещё и копирует номер Алины (чата по номеру у MAX нет)
+const copyMax = () => {
+  navigator.clipboard?.writeText(`+${PHONE}`).catch(() => {});
+  window.dispatchEvent(new Event("max-copied"));
+};
 function A({ href, className, children, ...rest }: { href: string; className?: string; children: ReactNode } & Record<string, unknown>) {
   return (
-    <a href={href} className={className} {...(ext(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
+    <a
+      href={href}
+      className={className}
+      {...(ext(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(href === MAX_HREF ? { onClick: copyMax } : {})}
+      {...rest}
+    >
       {children}
     </a>
+  );
+}
+
+// подсказка после нажатия на кнопку MAX
+function MaxToast() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const show = () => {
+      setOn(true);
+      clearTimeout(t);
+      t = setTimeout(() => setOn(false), 4000);
+    };
+    window.addEventListener("max-copied", show);
+    return () => {
+      window.removeEventListener("max-copied", show);
+      clearTimeout(t);
+    };
+  }, []);
+  return (
+    <p className={s.maxToast} data-on={on || undefined} role="status" aria-live="polite">
+      Номер Алины скопирован — вставьте его в&nbsp;поиск MAX
+    </p>
   );
 }
 
@@ -1048,12 +1085,14 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 }
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
-export default function Landing({ brand = "", bg }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field" }) {
+// gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
+export default function Landing({ brand = "", bg, gallery }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
     <div className={brand === "bodai" ? s.bodai : undefined} style={brand ? undefined : { display: "contents" }}>
       {bg && <BgLayers bg={bg} />}
+      {MAX_ON && <MaxToast />}
       <Header />
       <main>
         <Hero />
@@ -1062,6 +1101,7 @@ export default function Landing({ brand = "", bg }: { brand?: "" | "bodai"; bg?:
         <Advantages />
         <Cities />
         <Story />
+        {gallery && <Gallery v={gallery} />}
         <Reviews />
         <Faq />
         <Contacts />
