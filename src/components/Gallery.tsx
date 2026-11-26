@@ -339,79 +339,7 @@ function Stories() {
   );
 }
 
-// ---------- 4 · витрина (coverflow) ----------
-// крупный кадр по центру, соседи меньше и в тени; сам листается раз в 5 с, пауза при наведении
-function Showcase() {
-  const [c, setC] = useState(0);
-  const [i, setI] = useState<number | null>(null);
-  const [hold, setHold] = useState(false);
-  const n = items.length;
-  const go = (d: number) => setC((x) => (x + d + n) % n);
-  useEffect(() => {
-    if (hold || i !== null) return;
-    const t = setTimeout(() => setC((x) => (x + 1) % n), 5000);
-    return () => clearTimeout(t);
-  }, [c, hold, i, n]);
-  const x0 = useRef(0);
-  return (
-    <section className={g.section} id="gallery">
-      <Head title={gallery.title}>
-        <div className={g.arrows}>
-          <button type="button" className={g.btnIcon} aria-label="Назад" onClick={() => go(-1)}>
-            <Arrow dir={-1} />
-          </button>
-          <button type="button" className={g.btnIcon} aria-label="Вперёд" onClick={() => go(1)}>
-            <Arrow />
-          </button>
-        </div>
-      </Head>
-      <div
-        className={g.cf}
-        onMouseEnter={() => setHold(true)}
-        onMouseLeave={() => setHold(false)}
-        onTouchStart={(e) => (x0.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - x0.current;
-          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-        }}
-      >
-        {items.map((it, k) => {
-          let o = k - c;
-          if (o > n / 2) o -= n;
-          if (o < -n / 2) o += n;
-          return (
-            <button
-              key={k}
-              type="button"
-              className={g.cfItem}
-              data-far={Math.abs(o) > 2 || undefined}
-              data-on={o === 0 || undefined}
-              style={{ "--o": o, "--a": Math.abs(o) } as CSSProperties}
-              aria-label={o === 0 ? `Открыть: ${it.caption}` : it.caption}
-              tabIndex={o === 0 ? 0 : -1}
-              onClick={() => (o === 0 ? setI(k) : go(o))}
-            >
-              {it.type === "video" && o === 0 ? <AutoVideo it={it} /> : <img src={src(it.poster || it.src)} alt="" loading="lazy" />}
-              {it.type === "video" && <Play />}
-            </button>
-          );
-        })}
-      </div>
-      <p className={g.cfCap} key={c}>
-        <b>{items[c].tag}</b>
-        {items[c].caption}
-      </p>
-      <div className={g.dots}>
-        {items.map((_, k) => (
-          <button key={k} type="button" aria-label={`Кадр ${k + 1}`} data-on={k === c || undefined} onClick={() => setC(k)} />
-        ))}
-      </div>
-      <Lightbox i={i} setI={setI} />
-    </section>
-  );
-}
-
-// ---------- 5 · прогулка (горизонтальная прокрутка, привязанная к скроллу страницы) ----------
+// ---------- 4 · прогулка (горизонтальная прокрутка, привязанная к скроллу страницы) ----------
 // секция закрепляется на экране, а кадры едут влево, пока листаешь вниз — как прогулка по ферме
 function Walk() {
   const wrap = useRef<HTMLElement>(null);
@@ -480,7 +408,7 @@ function Walk() {
   );
 }
 
-// ---------- 6 · альбом (полароиды) ----------
+// ---------- 5 · альбом (полароиды) ----------
 // фото в белых рамках с подписью «от руки», слегка повёрнуты; при наведении выпрямляются и приподнимаются
 const TILT = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 3];
 function Album() {
@@ -506,48 +434,7 @@ function Album() {
   );
 }
 
-// ---------- 7 · раскрытие (панели-аккордеон) ----------
-// узкие полосы с темой; наведённая (или выбранная) раскрывается; сами перелистываются раз в 4,5 с
-function Panels() {
-  const [a, setA] = useState(0);
-  const [hold, setHold] = useState(false);
-  const [i, setI] = useState<number | null>(null);
-  useEffect(() => {
-    if (hold || i !== null) return;
-    const t = setTimeout(() => setA((x) => (x + 1) % items.length), 4500);
-    return () => clearTimeout(t);
-  }, [a, hold, i]);
-  return (
-    <section className={g.section} id="gallery">
-      <Head title={gallery.title} />
-      <ul className={g.panels} onMouseLeave={() => setHold(false)}>
-        {items.map((it, k) => (
-          <li
-            key={k}
-            className={g.panel}
-            data-on={k === a || undefined}
-            onMouseEnter={() => {
-              setHold(true);
-              setA(k);
-            }}
-          >
-            <button type="button" onClick={() => (k === a ? setI(k) : setA(k))} aria-label={k === a ? `Открыть: ${it.caption}` : it.tag}>
-              {it.type === "video" && k === a ? <AutoVideo it={it} /> : <img src={src(it.poster || it.src)} alt="" loading="lazy" />}
-              <span className={g.panelTag}>{it.tag}</span>
-              <span className={g.panelCap}>
-                <b>{String(k + 1).padStart(2, "0")}</b>
-                {it.caption}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <Lightbox i={i} setI={setI} />
-    </section>
-  );
-}
-
-// ---------- 8 · бегущая лента ----------
+// ---------- 6 · бегущая лента ----------
 // две бесконечные ленты едут навстречу друг другу; наведение — пауза, клик — полноэкранный просмотр
 function Marquee() {
   const [i, setI] = useState<number | null>(null);
@@ -579,7 +466,7 @@ function Marquee() {
   );
 }
 
-// ---------- 9 · карусель ----------
+// ---------- 7 · карусель ----------
 // листается свайпом/колесом/стрелками; кадр по центру крупный, соседи меньше —
 // размер меняется плавно прямо во время перелистывания (зависит от расстояния до центра)
 function Carousel() {
@@ -661,9 +548,9 @@ function Carousel() {
   );
 }
 
-export const GALLERY_VARIANTS = ["Мозаика", "Лента", "Истории", "Витрина", "Прогулка", "Альбом", "Раскрытие", "Бегущая лента", "Карусель"];
-export type GalleryV = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export const GALLERY_VARIANTS = ["Мозаика", "Лента", "Истории", "Прогулка", "Альбом", "Бегущая лента", "Карусель"];
+export type GalleryV = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export default function Gallery({ v }: { v: GalleryV }) {
-  const C = [Mosaic, Strip, Stories, Showcase, Walk, Album, Panels, Marquee, Carousel][v - 1];
+  const C = [Mosaic, Strip, Stories, Walk, Album, Marquee, Carousel][v - 1];
   return <C />;
 }

@@ -367,38 +367,7 @@
   .lbMedia, .svCard, .lb, .sv { animation: none; }
 }
 
-// ---------- 4 · витрина ----------
-.cf {
-  position: relative;
-  height: u(520);
-  @include mobile { height: u(260); }
-}
-.cfItem {
-  --w: #{u(720)};
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--w);
-  height: 100%;
-  border-radius: u(28);
-  overflow: hidden;
-  background: var(--soft);
-  // смещение по позиции: центр — 0, соседи уходят вбок и уменьшаются
-  transform: translateX(calc(-50% + var(--o) * var(--w) * 0.62)) scale(calc(1 - var(--a) * 0.16));
-  z-index: calc(10 - var(--a));
-  filter: brightness(calc(1 - var(--a) * 0.22)) saturate(calc(1 - var(--a) * 0.2));
-  transition: transform 0.8s var(--ease), filter 0.8s var(--ease), opacity 0.6s;
-  cursor: pointer;
-  &[data-far] { opacity: 0; pointer-events: none; }
-  &[data-on] { cursor: zoom-in; box-shadow: 0 u(24) u(60) rgba(0, 40, 15, 0.22); }
-  img,
-  video { width: 100%; height: 100%; object-fit: cover; }
-  @include mobile {
-    --w: #{u(290)};
-    border-radius: u(18);
-    transform: translateX(calc(-50% + var(--o) * var(--w) * 0.8)) scale(calc(1 - var(--a) * 0.14));
-  }
-}
+// ---------- подпись и точки под каруселью ----------
 .cfCap {
   margin-top: u(28);
   text-align: center;
@@ -436,7 +405,7 @@
   }
 }
 
-// ---------- 5 · прогулка ----------
+// ---------- 4 · прогулка ----------
 .walk {
   position: relative;
   min-height: 100vh;
@@ -531,7 +500,7 @@
   @include mobile { bottom: u(24); width: u(160); }
 }
 
-// ---------- 6 · альбом ----------
+// ---------- 5 · альбом ----------
 .album {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -578,73 +547,7 @@
   @include mobile { font-size: u(16); line-height: u(18); padding: u(6) u(2) u(4); }
 }
 
-// ---------- 7 · раскрытие ----------
-.panels {
-  display: flex;
-  gap: u(10);
-  height: u(540);
-  @include mobile { flex-direction: column; height: u(640); gap: u(6); }
-}
-.panel {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  border-radius: u(24);
-  overflow: hidden;
-  background: var(--soft);
-  transition: flex 0.8s var(--ease);
-  &[data-on] { flex: 7; }
-  @include mobile { border-radius: u(16); &[data-on] { flex: 5; } }
-  > button {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-    img, video { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.85) brightness(0.8); transition: filter 0.8s var(--ease); }
-    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 30, 10, 0.65), transparent 55%); }
-  }
-  &[data-on] > button { cursor: zoom-in; img, video { filter: none; } }
-}
-// тема поперёк узкой полосы
-.panelTag {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: u(24);
-  color: #fff;
-  font-weight: 600;
-  font-size: u(15);
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg);
-  transition: opacity 0.4s;
-  .panel[data-on] & { opacity: 0; }
-  @include mobile { writing-mode: horizontal-tb; transform: none; left: u(16); bottom: auto; top: 50%; translate: 0 -50%; font-size: u(14); }
-}
-.panelCap {
-  position: absolute;
-  z-index: 1;
-  left: u(28);
-  right: u(28);
-  bottom: u(24);
-  display: flex;
-  align-items: baseline;
-  gap: u(12);
-  color: #fff;
-  font-weight: 500;
-  font-size: u(20);
-  line-height: u(28);
-  text-align: left;
-  opacity: 0;
-  transform: translateY(u(12));
-  transition: opacity 0.4s, transform 0.6s var(--ease);
-  b { font-size: u(14); opacity: 0.8; }
-  .panel[data-on] & { opacity: 1; transform: none; transition-delay: 0.35s; }
-  @include mobile { left: u(16); right: u(16); bottom: u(14); font-size: u(15); line-height: u(20); }
-}
-
-// ---------- 8 · бегущая лента ----------
+// ---------- 6 · бегущая лента ----------
 .marqueeSec {
   @include section;
   overflow: hidden;
@@ -698,7 +601,7 @@
   @include mobile { display: none; }
 }
 
-// ---------- 9 · карусель: размер кадра плавно зависит от расстояния до центра ----------
+// ---------- 7 · карусель: размер кадра плавно зависит от расстояния до центра ----------
 .car {
   display: flex;
   align-items: center;
@@ -737,5 +640,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .marquee ul { animation: none; }
-  .cfItem, .panel { transition: none; }
 }
