@@ -332,7 +332,6 @@
   gap: u(32);
   .h2 { font-size: u(44); line-height: u(54); text-align: center; }
 }
-.heartM,
 .inside,
 .propIcon {
   display: none;
@@ -914,22 +913,6 @@
     gap: u(24);
     overflow: visible;
     .h2 { font-size: u(28); line-height: u(34); text-align: center; }
-  }
-  // сердце из ростков — главный визуал блока, на мягком зелёном свечении
-  .heartM {
-    display: grid;
-    place-items: center;
-    position: relative;
-    height: u(250);
-    margin-block: u(-4) u(-8);
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 8% 14%;
-      border-radius: 50%;
-      background: radial-gradient(closest-side, rgba(131, 199, 35, 0.35), rgba(131, 199, 35, 0));
-    }
-    img { position: relative; height: u(250); width: auto; max-width: none; animation: sway 7s ease-in-out infinite; }
   }
   .propIcon {
     display: grid;

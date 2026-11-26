@@ -383,9 +383,7 @@ function Compound() {
       <h2 className={s.h2} data-reveal>
         {compound.title}
       </h2>
-      <div className={s.heartM} aria-hidden="true" data-reveal>
-        <img src={src("/img/heart.webp")} alt="" loading="lazy" />
-      </div>
+      {/* на МВ сердце убрано 26.11 (на ДВ останется, позже заменим картинку) */}
       <div className={s.compoundRow}>
         <ul className={s.propCol}>
           {compound.left.map((c, k) => (
