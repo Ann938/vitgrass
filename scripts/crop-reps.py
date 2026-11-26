@@ -24,6 +24,7 @@ spec = {
  'настя москва +7 987 221 87 77.webp': ('anastasia-msk', 1280, 745, 680, 520),
  'лариса казань.webp': ('larisa-kzn', 1080, 485, 720, 600),
  'алсу алексеевск.webp': ('alsu-alekseevsk', 1080, 530, 815, 170),
+ 'оля оренбург.webp': ('olga-oren', 1440, 840, 640, 560),
 }
 names = os.listdir(SRC)
 tiles = []
