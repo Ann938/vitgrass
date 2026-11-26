@@ -284,13 +284,12 @@
   width: 100%;
   margin-top: auto;
 }
-.btnMp {
-  @include btn-base;
-  @include drop(rgba(255, 255, 255, 0.22));
+.product .btnMp {
+  width: 100%;
+  margin-top: 0;
+  gap: u(8);
   padding-inline: u(8);
-  color: #fff;
-  &[data-mp="wb"] { background: #cb11ab; }
-  &[data-mp="ozon"] { background: #005bff; }
+  svg { flex: none; width: u(24); height: u(24); }
 }
 .productImg {
   position: relative;

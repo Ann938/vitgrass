@@ -275,6 +275,28 @@ function Hero() {
 type Crop = { crop?: { w: number; h: number; l: number; t: number } };
 const cropStyle = (c: Crop["crop"]) => (c ? { width: `${c.w}%`, height: `${c.h}%`, left: `${c.l}%`, top: `${c.t}%` } : undefined);
 
+// значки маркетплейсов на кнопках (кнопки — в цветах сайта, значки — в фирменных цветах площадок)
+const MP_LOGO = {
+  wb: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="mp-wb" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#cb11ab" />
+          <stop offset="1" stopColor="#481173" />
+        </linearGradient>
+      </defs>
+      <rect width="24" height="24" rx="6" fill="url(#mp-wb)" />
+      <text x="12" y="16" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff" fontFamily="Arial, sans-serif">WB</text>
+    </svg>
+  ),
+  ozon: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" rx="6" fill="#005bff" />
+      <circle cx="12" cy="12" r="5.2" fill="none" stroke="#fff" strokeWidth="2.6" />
+    </svg>
+  ),
+};
+
 function Products() {
   return (
     <section className={s.products} id="products">
@@ -305,7 +327,8 @@ function Products() {
             {"shops" in p && p.shops ? (
               <div className={s.mpBtns}>
                 {p.shops.map((m) => (
-                  <A key={m.mp} href={m.href} className={s.btnMp} data-mp={m.mp} aria-label={`Купить на ${m.label}`}>
+                  <A key={m.mp} href={m.href} className={`${s.btnPrimary} ${s.btnMp}`} aria-label={`Купить на ${m.label}`}>
+                    {MP_LOGO[m.mp as keyof typeof MP_LOGO]}
                     {m.label}
                   </A>
                 ))}
