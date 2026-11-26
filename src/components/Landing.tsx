@@ -278,9 +278,10 @@ const cropStyle = (c: Crop["crop"]) => (c ? { width: `${c.w}%`, height: `${c.h}%
 function Products() {
   return (
     <section className={s.products} id="products">
-      <h2 className={s.h2} data-reveal>
-        {products.title}
-      </h2>
+      <div className={s.productsHead} data-reveal>
+        <h2 className={s.h2}>{products.title}</h2>
+        <p>{products.lead}</p>
+      </div>
       <ul className={s.productGrid}>
         {products.items.map((p, k) => (
           <li key={p.name} className={s.product} data-accent={p.accent || undefined} data-reveal style={d(k % 3)}>
@@ -301,9 +302,19 @@ function Products() {
               </p>
               <h3 className={s.productName}>{p.name}</h3>
             </div>
-            <A href={p.href} className={s.btnPrimary}>
-              {p.cta}
-            </A>
+            {"shops" in p && p.shops ? (
+              <div className={s.mpBtns}>
+                {p.shops.map((m) => (
+                  <A key={m.mp} href={m.href} className={s.btnMp} data-mp={m.mp} aria-label={`Купить на ${m.label}`}>
+                    {m.label}
+                  </A>
+                ))}
+              </div>
+            ) : (
+              <A href={p.href} className={s.btnPrimary}>
+                {p.cta}
+              </A>
+            )}
           </li>
         ))}
       </ul>

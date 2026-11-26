@@ -47,7 +47,7 @@ export const slides = [
   {
     title: "Цельнозерновая мука с наших полей",
     titleMobile: "Цельнозерновая мука с наших полей",
-    lead: "Из отборного зерна на мельнице по старинной технологии.|Доставка по всей России через Ozon",
+    lead: "Из отборного зерна на мельнице по старинной технологии.|Доставка по всей России через Wildberries и Ozon",
     poster: "/img/hero-2.webp",
     posterMobile: "/img/hero-2-m.webp",
     video: "/video/hero-2.mp4",
@@ -60,6 +60,7 @@ export const hero = { order: "Оформить заказ", consult: "Беспл
 
 export const products = {
   title: "Наша продукция",
+  lead: "Собственное семейное производство в Республике Татарстан",
   items: [
     {
       tags: ["Цельнозерновая", "5 кг"],
@@ -67,6 +68,11 @@ export const products = {
       img: "/img/p-flour-violet.webp",
       cta: "Оформить заказ",
       href: "https://ozon.ru/t/k43Aaew",
+      // две кнопки маркетплейсов вместо одной (26.11)
+      shops: [
+        { mp: "wb", label: "Wildberries", href: "https://www.wildberries.ru/catalog/134541815/detail.aspx" },
+        { mp: "ozon", label: "Ozon", href: "https://ozon.ru/t/k43Aaew" },
+      ],
     },
     {
       tags: ["Витграсс", "Порционный сок"],
@@ -81,6 +87,10 @@ export const products = {
       img: "/img/p-caps.webp",
       cta: "Оформить заказ",
       href: "https://www.wildberries.ru/catalog/176001274/detail.aspx?targetUrl=SN",
+      shops: [
+        { mp: "wb", label: "Wildberries", href: "https://www.wildberries.ru/catalog/176001274/detail.aspx" },
+        { mp: "ozon", label: "Ozon", href: "https://www.ozon.ru/product/vitgrass-kapsuly-kurs-na-30-dney-molodye-rostki-pshenitsy-poroshok-v-rastitelnyh-kapsulah-1375975257/" },
+      ],
     },
     {
       tags: ["Для дома", "40x40 см"],
@@ -226,7 +236,7 @@ export const cities = {
     { name: "Кукмор", loc: "Кукморе", reps: [{ name: "Гелюся", ig: "zalyalieva_gelusa", phone: "79600455883", photo: "/img/rep/gelusya-kukmor.webp" }] },
     { name: "Лениногорск", loc: "Лениногорске", reps: [{ ig: "vitgrass_leninogorsk", phone: "79172420676", photo: "/img/rep/lyucia-bug.webp" }] },
     { name: "Москва", loc: "Москве", reps: [{ name: "Анастасия", ig: "moscow.vitgrass", phone: "79872218777", photo: "/img/rep/anastasia-msk.webp" }, { name: "Анастасия", ig: "greenliverussia", phone: "79139878776" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
-    { name: "Набережные Челны", loc: "Набережных Челнах", reps: [{ ig: "ecobrusnika_nch", phone: "79600470749" }] },
+    { name: "Набережные Челны", loc: "Набережных Челнах", reps: [{ name: "Алеся · Экомаркет «Брусника»", ig: "ecobrusnika_nch", note: "пр. Сююмбике, 29, ТЦ «Апельсин», 1 этаж\nПн–Пт 10:00–19:00, Сб–Вс 11:00–18:00", map: "Набережные Челны, проспект Сююмбике, 29", photo: "/img/rep/alesya-nch.webp" }] },
     { name: "Нижнекамск", loc: "Нижнекамске", reps: [{ name: "Лилия", ig: "lilya_vitgrass", phone: "79518936214", photo: "/img/rep/liliya-nk.webp" }] },
     { name: "Новосибирск", loc: "Новосибирске", reps: [{ ig: "greenliverussia", phone: "79139878776" }] },
     { name: "Нурлат", loc: "Нурлате", reps: [{ name: "Ольга", ig: "vitgrass_nurlat", phone: "79375713530", photo: "/img/rep/olga-nurlat.webp" }, { ig: "vitgrass_kazan_nurlat" }] },

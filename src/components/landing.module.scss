@@ -270,6 +270,28 @@
   &[data-accent] { background: var(--soft); }
   .btnPrimary { width: 100%; margin-top: auto; }
 }
+.productsHead {
+  display: flex;
+  flex-direction: column;
+  gap: u(8);
+  p { @include type-lead; }
+}
+// кнопки маркетплейсов в карточке: две в ряд, фирменные цвета WB и Ozon — их узнают сразу
+.mpBtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: u(8);
+  width: 100%;
+  margin-top: auto;
+}
+.btnMp {
+  @include btn-base;
+  @include drop(rgba(255, 255, 255, 0.22));
+  padding-inline: u(8);
+  color: #fff;
+  &[data-mp="wb"] { background: #cb11ab; }
+  &[data-mp="ozon"] { background: #005bff; }
+}
 .productImg {
   position: relative;
   height: u(216);
@@ -1449,7 +1471,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
 }
 .repWho { display: flex; align-items: center; gap: u(12); min-width: 0; padding: u(2) u(4) 0; > div { min-width: 0; } }
 .repName { font: 700 u(20) / u(26) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
-.repSub { margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
+.repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {
   flex: none;
   display: grid;
