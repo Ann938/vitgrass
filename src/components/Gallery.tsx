@@ -392,91 +392,9 @@ function Marquee() {
   );
 }
 
-// ---------- 6 · карусель ----------
-// листается свайпом/колесом/стрелками; кадр по центру крупный, соседи меньше —
-// размер меняется плавно прямо во время перелистывания (зависит от расстояния до центра)
-function Carousel() {
-  const track = useRef<HTMLUListElement>(null);
-  const [i, setI] = useState<number | null>(null);
-  const [c, setC] = useState(0);
-  useEffect(() => {
-    const t = track.current;
-    if (!t) return;
-    let raf = 0;
-    const tick = () => {
-      raf = 0;
-      const mid = t.getBoundingClientRect().left + t.clientWidth / 2;
-      let best = 0,
-        bestD = Infinity;
-      [...t.children].forEach((el, k) => {
-        const r = (el as HTMLElement).getBoundingClientRect();
-        const d = Math.abs(r.left + r.width / 2 - mid);
-        const s = Math.max(0, 1 - d / (r.width * 1.1));
-        (el as HTMLElement).style.setProperty("--s", s.toFixed(3));
-        if (d < bestD) {
-          bestD = d;
-          best = k;
-        }
-      });
-      setC(best);
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    tick();
-    t.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => {
-      t.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-  const to = (k: number) => {
-    const t = track.current;
-    const el = t?.children[Math.max(0, Math.min(items.length - 1, k))] as HTMLElement | undefined;
-    if (!t || !el) return;
-    t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
-  };
-  return (
-    <section className={g.section} id="gallery">
-      <Head title={gallery.title}>
-        <div className={g.arrows}>
-          <button type="button" className={g.btnIcon} aria-label="Назад" disabled={c === 0} onClick={() => to(c - 1)}>
-            <Arrow dir={-1} />
-          </button>
-          <button type="button" className={g.btnIcon} aria-label="Вперёд" disabled={c === items.length - 1} onClick={() => to(c + 1)}>
-            <Arrow />
-          </button>
-        </div>
-      </Head>
-      <ul className={g.car} ref={track}>
-        {items.map((it, k) => (
-          <li key={k} className={g.carItem}>
-            <button type="button" onClick={() => (k === c ? setI(k) : to(k))} aria-label={k === c ? `Открыть: ${it.caption}` : it.caption}>
-              {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" />}
-              {it.type === "video" && <Play />}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className={g.cfCap} key={c}>
-        <b>{items[c].tag}</b>
-        {items[c].caption}
-      </p>
-      <div className={g.dots}>
-        {items.map((_, k) => (
-          <button key={k} type="button" aria-label={`Кадр ${k + 1}`} data-on={k === c || undefined} onClick={() => to(k)} />
-        ))}
-      </div>
-      <Lightbox i={i} setI={setI} />
-    </section>
-  );
-}
-
-export const GALLERY_VARIANTS = ["Мозаика", "Лента", "Истории", "Альбом", "Бегущая лента", "Карусель"];
-export type GalleryV = 1 | 2 | 3 | 4 | 5 | 6;
+export const GALLERY_VARIANTS = ["Мозаика", "Лента", "Истории", "Альбом", "Бегущая лента"];
+export type GalleryV = 1 | 2 | 3 | 4 | 5;
 export default function Gallery({ v }: { v: GalleryV }) {
-  const C = [Mosaic, Strip, Stories, Album, Marquee, Carousel][v - 1];
+  const C = [Mosaic, Strip, Stories, Album, Marquee][v - 1];
   return <C />;
 }

@@ -367,44 +367,6 @@
   .lbMedia, .svCard, .lb, .sv { animation: none; }
 }
 
-// ---------- подпись и точки под каруселью ----------
-.cfCap {
-  margin-top: u(28);
-  text-align: center;
-  font-weight: 500;
-  font-size: u(18);
-  line-height: u(26);
-  color: var(--heading);
-  animation: capIn 0.6s var(--ease);
-  b {
-    display: inline-block;
-    margin-right: u(10);
-    padding: u(2) u(12);
-    border-radius: u(100);
-    background: var(--soft);
-    color: var(--green);
-    font-size: u(13);
-    font-weight: 600;
-    vertical-align: middle;
-  }
-  @include mobile { margin-top: u(16); font-size: u(15); line-height: u(22); }
-}
-@keyframes capIn { from { opacity: 0; transform: translateY(u(8)); } }
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: u(6);
-  margin-top: u(20);
-  button {
-    width: u(8);
-    height: u(8);
-    border-radius: u(8);
-    background: var(--soft);
-    transition: width 0.5s var(--ease), background 0.3s;
-    &[data-on] { width: u(28); background: var(--green); }
-  }
-}
-
 // ---------- 4 · альбом ----------
 .album {
   display: grid;
@@ -504,43 +466,6 @@
   transition: opacity 0.3s, transform 0.4s var(--ease);
   .mItem:hover & { opacity: 1; transform: none; }
   @include mobile { display: none; }
-}
-
-// ---------- 6 · карусель: размер кадра плавно зависит от расстояния до центра ----------
-.car {
-  display: flex;
-  align-items: center;
-  gap: u(20);
-  height: u(500);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  // половина экрана слева и справа, чтобы первый и последний кадр вставали по центру
-  padding-inline: calc(50vw - #{u(260)});
-  margin-inline: calc((100vw - #{u(1280)}) / -2);
-  &::-webkit-scrollbar { display: none; }
-  @include mobile {
-    gap: u(10);
-    height: u(380);
-    padding-inline: calc(50vw - #{u(130)});
-    margin-inline: calc((100vw - #{u(358)}) / -2);
-  }
-}
-.carItem {
-  flex: none;
-  width: u(520);
-  height: u(440);
-  scroll-snap-align: center;
-  border-radius: u(28);
-  overflow: hidden;
-  background: var(--soft);
-  // --s задаётся из JS: 1 в центре, меньше по краям
-  transform: scale(calc(0.72 + var(--s, 0) * 0.28));
-  filter: brightness(calc(0.72 + var(--s, 0) * 0.28));
-  will-change: transform;
-  > button { @extend %media-btn; }
-  @include mobile { width: u(260); height: u(340); border-radius: u(18); }
 }
 
 @media (prefers-reduced-motion: reduce) {
