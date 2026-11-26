@@ -367,7 +367,7 @@ export const contacts = {
 export type GalleryItem = { type: "img" | "video"; src: string; poster?: string; vert?: string; w: number; h: number; caption: string; tag: string };
 export const gallery = {
   title: "Загляните на нашу ферму",
-  lead: "Фото и видео с наших полей, теплиц и производства — как есть, без постановки",
+  lead: "Фото и видео с наших полей, теплиц и производства",
   items: [
     { type: "video", src: "/video/hero-1.mp4", poster: "/img/hero-1.webp", vert: "/video/hero-1-m.mp4", w: 16, h: 9, caption: "Теплица: ростки пшеницы на стеллажах", tag: "Теплица" },
     { type: "img", src: "/img/story.webp", w: 2, h: 3, caption: "Алина на семейном поле", tag: "Семья" },
