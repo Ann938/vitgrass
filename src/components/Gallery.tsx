@@ -3,7 +3,7 @@
 // Галерея фото и видео — три варианта на выбор (черновик 26.11, /test-gallery-1..3):
 // 1 «Мозаика»  — плитки разного размера, видео играют беззвучно в зоне видимости, клик — полноэкранный просмотр;
 // 2 «Лента»    — горизонтальная лента крупных кадров со стрелками и перетаскиванием, клик — полноэкранный просмотр;
-// 3 «Истории»  — вертикальные карточки как сторис, клик — полноэкранный плеер с полосками и автоперелистыванием.
+// 3 «Истории»  — вертикальные карточки как сторис (без надписей на кадрах — её просьба 26.11), клик — полноэкранный плеер с полосками и автоперелистыванием.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE } from "react";
 import { gallery, type GalleryItem } from "@/content";
 import { Caveat } from "next/font/google";
@@ -305,14 +305,13 @@ function StoryViewer({ i, setI }: { i: number | null; setI: (n: number | null) =
           ))}
         </div>
         <div className={g.svHead}>
-          <b>{it.tag}</b>
+          <span />
           <button type="button" aria-label="Закрыть" onClick={() => setI(null)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
         </div>
-        <p className={g.svCap}>{it.caption}</p>
         <button type="button" className={g.svPrev} aria-label="Предыдущая" onClick={() => go(-1)} />
         <button type="button" className={g.svNext} aria-label="Следующая" onClick={() => go(1)} />
       </div>
@@ -330,9 +329,7 @@ function Stories() {
           <li key={k} className={g.story} data-reveal style={{ "--d": k % 5 } as CSSProperties}>
             <button type="button" onClick={() => setI(k)} aria-label={`Смотреть: ${it.caption}`}>
               {it.type === "video" ? <AutoVideo it={it} vert /> : <img src={src(it.src)} alt="" loading="lazy" />}
-              <span className={g.storyTag}>{it.tag}</span>
               {it.type === "video" && <Play />}
-              <span className={g.storyCap}>{it.caption}</span>
             </button>
           </li>
         ))}
