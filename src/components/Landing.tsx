@@ -498,12 +498,12 @@ function ProductsAlt({ v }: { v: number }) {
   );
 }
 
-function Products() {
-  // черновик: варианты витрины по ?pv=1..3 (читаем после загрузки, чтобы не расходиться с серверной версией)
-  const [pv, setPv] = useState(0);
+function Products({ v = 0 }: { v?: number }) {
+  // черновик: варианты витрины — отдельные страницы /vitrina-1..3 (проп productsV у Landing)
+  const [pv, setPv] = useState(v);
   useEffect(() => {
-    const v = Number(new URLSearchParams(window.location.search).get("pv")) || 0;
-    if (v) setPv(v);
+    const q = Number(new URLSearchParams(window.location.search).get("pv")) || 0;
+    if (q) setPv(q);
   }, []);
   if (pv >= 1 && pv <= 3) return <ProductsAlt v={pv} />;
   return (
@@ -2335,7 +2335,7 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
 // gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
-export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean; withMap?: boolean }) {
+export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean; withMap?: boolean; productsV?: number }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
@@ -2345,7 +2345,7 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
       <Header />
       <main>
         <Hero />
-        <Products />
+        <Products v={productsV} />
         <Compound />
         <Advantages />
         {withStats && <Stats />}
