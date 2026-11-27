@@ -249,7 +249,7 @@ export const cities = {
     { name: "Нурлат", loc: "Нурлате", reps: [{ name: "Ольга", ig: "vitgrass_nurlat", phone: "79375713530", photo: "/img/rep/olga-nurlat.webp" }, { ig: "vitgrass_kazan_nurlat" }] },
     { name: "Октябрьский", loc: "Октябрьском", reps: [{ name: "Юля", ig: "vitgrass_okt", phone: "79174092689", photo: "/img/rep/yulia-okt.webp" }] },
     { name: "Оренбург", loc: "Оренбурге", reps: [{ name: "Кристина", ig: "kris.vitgrass.oren", phone: "79022488885", photo: "/img/rep/kristina-oren.webp" }, { name: "Ольга", ig: "tumanova_vitgrass", phone: "79878954205", photo: "/img/rep/olga-oren.webp" }] },
-    { name: "Самара", loc: "Самаре", reps: [{ name: "Эльвира", ig: "vitgrass_samara", phone: "79198095200", photo: "/img/rep/elvira-smr.webp" }, { ig: "alexsandra_matyushkina", phone: "79272064642" }] },
+    { name: "Самара", loc: "Самаре", reps: [{ name: "Эльвира", ig: "vitgrass_samara", phone: "79198095200", photo: "/img/rep/elvira-smr.webp" }, { name: "Александра", ig: "alexsandra_matyushkina", phone: "79272064642", photo: "/img/rep/aleksandra-smr.webp" }] },
     { name: "Санкт-Петербург", loc: "Санкт-Петербурге", reps: [{ ig: "greenliverussia", phone: "79139878776" }] },
     { name: "Сарманово", loc: "Сарманово", reps: [{ name: "Дания", ig: "vitgrass_sarmanovo", phone: "79172519101" }] },
     { name: "Танайка", loc: "Танайке", reps: [{ name: "Юлия", ig: "juliasavina_vitgrass", phone: "79172351453" }] },
