@@ -369,8 +369,8 @@ export const contacts = {
 // type: img | video; w/h — пропорции кадра (для раскладки); vert — вертикальная версия ролика для сторис
 export type GalleryItem = { type: "img" | "video"; src: string; poster?: string; vert?: string; sound?: boolean; w: number; h: number; caption: string; tag: string };
 export const gallery = {
-  title: "Загляните на нашу ферму",
-  lead: "Фото и видео с наших полей, цеха и кухни",
+  title: "Как мы живём и работаем",
+  lead: "Фото и видео с полей, из цеха и от наших клиентов",
   // 27.11: часть кадров — со старого сайта vitgrassalina.ru (public/img/old), пока Алина не пришлёт новые
   items: [
     // 27.11: ролики от Алины (cloud.mail.ru), вертикальные, со звуком — public/video/story-*.mp4
