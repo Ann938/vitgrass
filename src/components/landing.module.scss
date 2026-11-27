@@ -1371,7 +1371,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
 }
 .repBox {
   position: relative;
-  width: u(880);
+  width: u(940);
   max-width: 100%;
   max-height: calc(100dvh - #{u(48)});
   overflow: auto;
@@ -1380,7 +1380,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   box-shadow: 0 u(24) u(64) rgba(0, 30, 10, 0.3);
   outline: none;
   animation: repUp 0.45s var(--ease);
-  &[data-one] { width: u(520); .repGrid { grid-template-columns: minmax(0, 1fr); } }
+  &[data-one] { width: u(560); .repGrid { grid-template-columns: minmax(0, 1fr); } }
 }
 // шапка на фото травы под затемнением — как блок «Стать партнёром»
 .repTop {
@@ -1445,11 +1445,6 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   animation-delay: calc(var(--d, 0) * 70ms + 150ms);
 }
 .repWho { display: flex; align-items: center; gap: u(12); min-width: 0; padding: u(2) u(4) 0; > div { min-width: 0; } }
-// варианты «магазин + имя» (27.11, временно): 1 — тег рядом с именем, 4 — строка со значком магазина
-.repNameRow { display: flex; flex-wrap: wrap; align-items: center; gap: u(4) u(8); }
-.repTag { padding: u(3) u(10); border-radius: u(20); background: var(--soft); font: 600 u(12) / u(16) var(--font-sans), system-ui, sans-serif; color: var(--heading); white-space: nowrap; }
-.repShop { display: flex; align-items: center; gap: u(6); margin-top: u(2); font: 600 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--green, var(--heading)); img { width: u(16); height: u(16); flex: none; } }
-.repPlace { margin-bottom: u(2); font: 500 u(13) / u(18) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repName { font: 700 u(20) / u(26) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
 .repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {
