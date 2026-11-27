@@ -1586,9 +1586,7 @@ function CapsPage() {
             ))}
           </p>
           <p className={s.pInfo}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1" />
-            </svg>
+            <i aria-hidden="true" />
             {c.ctaNote}
           </p>
           <ul className={s.pFacts}>
@@ -1691,9 +1689,7 @@ function JuicePage() {
             ))}
           </p>
           <p className={s.pInfo}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1" />
-            </svg>
+            <i aria-hidden="true" />
             {j.ctaNote}
           </p>
           <ul className={s.pFacts}>
@@ -1863,9 +1859,7 @@ function FlourPage() {
             ))}
           </p>
           <p className={s.pInfo}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1" />
-            </svg>
+            <i aria-hidden="true" />
             {f.ctaNote}
           </p>
           <ul className={s.pFacts}>

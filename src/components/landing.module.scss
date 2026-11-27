@@ -2642,3 +2642,5 @@ li:last-child > .pJNum { background: var(--yellow); }
   .pCmpAct { padding: u(14) u(10) 0; }
 }
 @include mobile { .pCmpAct { align-self: stretch; } }
+// значок у строки о покупке: зелёный кружок с жёлтой галочкой (как пункты списков на сайте)
+.pInfo > i { flex: none; width: u(20); height: u(20); border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffed00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center / u(12) no-repeat; }
