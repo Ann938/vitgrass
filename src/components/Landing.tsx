@@ -1956,7 +1956,6 @@ function CapsPage() {
       <WhatCenter title={c.what.title} lead={c.what.lead} points={c.what.points} />
       <Compound />
 
-      <DoseCourse title={c.dose.title} lead={c.dose.lead} days={c.dose.days} perDay={c.dose.perDay} />
 
       <CrossBanner data={c.cross} />
 
