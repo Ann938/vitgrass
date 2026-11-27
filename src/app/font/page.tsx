@@ -5,5 +5,5 @@ import Landing from "@/components/Landing";
 export const metadata: Metadata = { robots: { index: false, follow: false }, title: "Шрифт брендбука — тест" };
 
 export default function Page() {
-  return <Landing brand="bodai" withStats brandFont />;
+  return <Landing brand="bodai" withStats gallery={3} productsV={5} brandFont />;
 }

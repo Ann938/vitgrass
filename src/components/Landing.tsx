@@ -2451,11 +2451,11 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
 // gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
-export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean; withMap?: boolean; productsV?: number }) {
+export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean | "lora" | "playfair" | "prata"; withMap?: boolean; productsV?: number }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
-    <div className={[brand === "bodai" ? s.bodai : "", brandFont ? s.brandFont : ""].join(" ").trim() || undefined} style={brand ? undefined : { display: "contents" }}>
+    <div className={[brand === "bodai" ? s.bodai : "", brandFont ? s.brandFont : ""].join(" ").trim() || undefined} data-serif={typeof brandFont === "string" ? brandFont : undefined} style={brand ? undefined : { display: "contents" }}>
       {bg && <BgLayers bg={bg} />}
       {MAX_ON && <MaxToast />}
       <Header />

@@ -477,3 +477,8 @@
 .story { outline: u(3) solid transparent; outline-offset: u(3); transition: outline-color 0.3s; }
 @media (hover: hover) { .story:hover, .story:focus-within { outline-color: var(--yellow); } }
 .stories { padding: u(6); margin: u(-6); @include mobile { padding-block: u(6); margin-block: u(-6); } }
+
+// 28.11: на МВ лента историй листается только вбок — вертикальной прокрутки внутри нет
+// (overflow-x: auto сам включал overflow-y: auto; кольцо вокруг истории не обрезается за счёт отступа)
+// лишние ~20px по высоте — сдвиг карточек при появлении (data-reveal), его и отрезаем
+.stories { @include mobile { overflow-y: hidden; overscroll-behavior-x: contain; } }

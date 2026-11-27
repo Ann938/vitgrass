@@ -3170,3 +3170,15 @@ li:last-child > .pJNum { background: var(--yellow); }
   @include hover { &:hover { background: var(--green); svg { stroke: #fff; transform: translateY(u(-2)); } } }
   @include mobile { right: u(16); bottom: u(16); width: u(44); height: u(44); }
 }
+
+// 28.11: цифры по центру между линиями (все ячейки одинаково)
+.statsGrid { li, li:first-child { align-items: center; text-align: center; padding: 0 u(16); } }
+// витрина-5: от строки с цифрами до кнопок +12px
+.scrList .scrActs { margin-top: u(20); }
+
+// тест 28.11: заголовки антиквой «как в логотипе», текст и кнопки — Commissioner (брендбук). Страницы /font-1..3
+.brandFont[data-serif] :is(h1, h2, h3) { letter-spacing: 0; }
+.brandFont[data-serif="lora"] { :is(h1, h2, h3) { font-family: var(--font-lora), serif; font-weight: 600; } }
+.brandFont[data-serif="playfair"] { :is(h1, h2, h3) { font-family: var(--font-playfair), serif; font-weight: 600; } }
+.brandFont[data-serif="prata"] { :is(h1, h2, h3) { font-family: var(--font-prata), serif; font-weight: 400; } }
+.brandFont[data-serif] :is(h1, h2, h3) { font-variant-numeric: lining-nums; }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Commissioner, Inter, Manrope, Montserrat_Alternates } from "next/font/google";
+import { Commissioner, Inter, Lora, Manrope, Montserrat_Alternates, Playfair_Display, Prata } from "next/font/google";
 import { site } from "@/content";
 import "@/styles/globals.scss";
 
@@ -27,6 +27,11 @@ const comm = Commissioner({
   weight: ["400", "500", "600"],
 });
 
+// тест 28.11: заголовки антиквой «как в логотипе» (логотип BODAI — контрастная антиква с засечками), текст — Commissioner
+const lora = Lora({ variable: "--font-lora", subsets: ["latin", "cyrillic"], weight: ["500", "600"] });
+const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin", "cyrillic"], weight: ["500", "600"] });
+const prata = Prata({ variable: "--font-prata", subsets: ["latin", "cyrillic"], weight: ["400"] });
+
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
@@ -44,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${display.variable} ${sans.variable} ${btn.variable} ${comm.variable}`}>
+    <html lang="ru" className={`${display.variable} ${sans.variable} ${btn.variable} ${comm.variable} ${lora.variable} ${playfair.variable} ${prata.variable}`}>
       <body>{children}</body>
     </html>
   );
