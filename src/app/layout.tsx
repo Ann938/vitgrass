@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Montserrat_Alternates } from "next/font/google";
+import { Commissioner, Inter, Manrope, Montserrat_Alternates } from "next/font/google";
 import { site } from "@/content";
 import "@/styles/globals.scss";
 
@@ -20,6 +20,13 @@ const btn = Inter({
   weight: ["500"],
 });
 
+// шрифт брендбука BODAI (гайдлайн, стр. 15): заголовки Commissioner Medium, текст Regular — тест на /font (27.11)
+const comm = Commissioner({
+  variable: "--font-comm",
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600"],
+});
+
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
@@ -37,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${display.variable} ${sans.variable} ${btn.variable}`}>
+    <html lang="ru" className={`${display.variable} ${sans.variable} ${btn.variable} ${comm.variable}`}>
       <body>{children}</body>
     </html>
   );

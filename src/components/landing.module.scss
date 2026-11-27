@@ -1805,3 +1805,11 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   &[data-on] { opacity: 1; transform: translate(-50%, 0); }
   @include mobile { font-size: u(14); line-height: u(20); padding: u(12) u(20); }
 }
+
+// тест 27.11: шрифт брендбука BODAI — Commissioner (заголовки Medium, текст Regular). Только на /font.
+.brandFont {
+  --font-display: var(--font-comm);
+  --font-sans: var(--font-comm);
+  --font-btn: var(--font-comm);
+  :is(h1, h2, h3) { font-weight: 500; letter-spacing: -0.01em; }
+}
