@@ -236,7 +236,7 @@ export const cities = {
     { name: "Балаково", loc: "Балаково", reps: [{ name: "Алена", phone: "79267932606" }] },
     { name: "Белебей", loc: "Белебее", reps: [{ name: "Регина", ig: "vitgrass_tmz", phone: "79874765333", photo: "/img/rep/regina-tmz.webp" }] },
     { name: "Бугульма", loc: "Бугульме", reps: [{ name: "Люция", ig: "vitgrass_bugulma", phone: "79172420676", photo: "/img/rep/lyucia-bug.webp" }] },
-    { name: "Димитровград", loc: "Димитровграде", reps: [{ name: "Эльвира", ig: "vitgrass_dimitrovgrad", phone: "79020046546" }] },
+    { name: "Димитровград", loc: "Димитровграде", reps: [{ name: "Эльвира", ig: "vitgrass_dimitrovgrad", phone: "79020046546", photo: "/img/rep/elvira-dmg.webp" }] },
     { name: "Елабуга", loc: "Елабуге", reps: [{ name: "Резеда", ig: "vitgrass_elb", phone: "79274888982", photo: "/img/rep/rezeda-elb.webp" }, { name: "Лейсан", ig: "morkovka_eco_market", phone: "79033184826" }] },
     { name: "Заинск", loc: "Заинске", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
     { name: "Казань", loc: "Казани", reps: [{ name: "Айгуль", ig: "vitgrass_kzn", phone: "79272457778", photo: "/img/rep/aigul-kzn.webp" }, { name: "Эльмира", ig: "vitgrass_kazan_nurlat", phone: "79053711104", photo: "/img/rep/elmira-kzn.webp" }, { name: "Гузель", ig: "pro_vitgrass", phone: "79276766003" }, { name: "Лариса", ig: "rasvet_kzn", phone: "79376186753", photo: "/img/rep/larisa-kzn.webp" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179" }] },
