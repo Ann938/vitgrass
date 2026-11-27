@@ -1440,7 +1440,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   .repWho { flex: 1; }
   .repChips { flex: none; }
   .repChip { height: u(40); padding-inline: u(16); gap: u(6); font-size: u(14); img { width: u(16); height: u(16); } }
-  &[data-stack] { flex-direction: column; align-items: stretch; gap: u(16); .repWho { flex: none; } .repChips { flex: auto; margin-top: auto; } }
+  &[data-stack] { flex-direction: column; align-items: stretch; gap: u(16); .repWho { flex: none; } .repChips { flex: none; margin-top: auto; } }
   animation: repCard 0.5s var(--ease) both;
   animation-delay: calc(var(--d, 0) * 70ms + 150ms);
 }
