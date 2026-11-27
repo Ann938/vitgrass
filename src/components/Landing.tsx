@@ -1353,9 +1353,9 @@ function Versus({
         <dl>
           {data.rows.map(([h, a, b]) => (
             <div key={h}>
-              <dd>{a}</dd>
+              <dd data-who="Сок">{a}</dd>
               <dt>{h}</dt>
-              <dd>{b}</dd>
+              <dd data-who="Капсулы">{b}</dd>
             </div>
           ))}
         </dl>
@@ -1476,7 +1476,6 @@ function CapsPage() {
       </section>
 
       <WhatCenter title={c.what.title} lead={c.what.lead} points={c.what.points} />
-      <Steps title={c.steps.title} lead={c.steps.lead} items={c.steps.items} />
       <Compound />
 
       <section className={s.pDose}>
@@ -1500,7 +1499,6 @@ function CapsPage() {
             ))}
           </ul>
         </div>
-        <p className={s.pNote}>{c.dose.note}</p>
       </section>
 
       <Versus
@@ -1614,7 +1612,6 @@ function JuicePage() {
 
       <WhatCenter title={j.what.title} lead={j.what.lead} points={j.what.points} />
 
-      <Steps title={j.steps.title} lead={j.steps.lead} items={j.steps.items} />
 
       <Compound />
 
@@ -1640,7 +1637,6 @@ function JuicePage() {
             ))}
           </ul>
         </div>
-        <p className={s.pNote}>{j.dose.note}</p>
       </section>
 
       <ThawCard data={j.thaw} />

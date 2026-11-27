@@ -2471,3 +2471,20 @@ li:last-child > .pJNum { background: var(--yellow); }
   .pGalMain img { height: u(520); }
 }
 @media (min-width: 1024px) { .pHeroText h1 { font-size: u(42); line-height: 1.15; } }
+
+// МВ (27.11): заголовок «Свойства…» — слева, как остальные заголовки на телефоне
+@include mobile { .compound .h2 { text-align: left; } }
+
+// МВ (27.11): сравнение читается строками — подпись строки сверху, ниже два значения
+// с метками «Сок» / «Капсулы» в цвет своего товара
+@include mobile {
+  .pVsBox dl > div {
+    display: flex; flex-direction: column; align-items: stretch; gap: u(8); padding: u(14) 0;
+    dt { order: -1; align-self: flex-start; justify-self: auto; font-size: u(13); }
+    dd, dd:first-child { display: grid; grid-template-columns: u(76) 1fr; gap: u(10); align-items: baseline; text-align: left; font-size: u(14); }
+    dd::before { content: attr(data-who); justify-self: start; padding: u(2) u(8); border-radius: u(100); font: 700 u(11) / 1.4 var(--font-sans), system-ui, sans-serif; }
+    dd:first-child::before { background: var(--green); color: #fff; }
+    dd:last-child::before { background: var(--soft); color: var(--green); }
+  }
+  .pVsTop .pVsProd:first-child img { box-shadow: 0 0 0 u(4) var(--green); }
+}
