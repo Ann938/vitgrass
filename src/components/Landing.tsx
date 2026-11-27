@@ -1288,19 +1288,21 @@ function JuicePage() {
         </div>
       </section>
 
-      {/* путь: зерно → стакан */}
-      <section className={s.pPath}>
+      {/* путь: зерно → польза — фото-карточки по шагам */}
+      <section className={s.pJourney}>
         <div className={s.pHead} data-reveal>
           <h2 className={s.h2}>{j.steps.title}</h2>
           <p>{j.steps.lead}</p>
         </div>
         <ol>
-          {j.steps.items.map(([ic, t, x], k) => (
+          {j.steps.items.map(([img, t, x], k) => (
             <li key={t} data-reveal style={d(k)}>
-              <PIcon k={ic} />
-              <small>Шаг {k + 1}</small>
-              <h3>{t}</h3>
-              <p>{x}</p>
+              <img src={src(img)} alt={t} loading="lazy" />
+              <span className={s.pJNum}>{String(k + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{t}</h3>
+                <p>{x}</p>
+              </div>
             </li>
           ))}
         </ol>

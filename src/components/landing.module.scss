@@ -2117,3 +2117,33 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
 // финальная плашка на тёмном фоне: главная кнопка жёлтая, контурная — белая
 .pFinal .btnPrimary { background: var(--yellow); color: var(--green); }
 .pFinal .btnOutlineGreen { box-shadow: inset 0 0 0 u(1.5) #fff; color: #fff; }
+
+// «От зерна до пользы» (27.11): фото-карточки шагов; ДВ — 5 в ряд с линией прогресса, МВ — листаются пальцем
+.pJourney {
+  @include container;
+  @include section;
+  display: flex;
+  flex-direction: column;
+  gap: u(36);
+  ol { list-style: none; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: u(16); padding-bottom: u(28); }
+  // линия под карточками, «прорисовывается» при появлении
+  ol::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: u(4); border-radius: u(4); background: linear-gradient(90deg, var(--green), #2e7d32 60%, var(--yellow)); transform-origin: left; transform: scaleX(0); transition: transform 1.6s var(--ease) 0.3s; }
+  ol:has(li[data-revealed])::after { transform: scaleX(1); }
+  li { position: relative; overflow: hidden; height: u(440); border-radius: u(28); background: var(--green); color: #fff; isolation: isolate; }
+  li::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 30, 10, 0) 35%, rgba(0, 30, 10, 0.88) 100%); }
+  li > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+  @include hover { li:hover > img { transform: scale(1.07); } }
+  li > div { position: absolute; left: 0; right: 0; bottom: 0; padding: u(20); display: flex; flex-direction: column; gap: u(6); }
+  li h3 { font: 700 u(19) / 1.25 var(--font-sans), system-ui, sans-serif; }
+  li p { font: 500 u(14) / 1.4 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.82); }
+  // последний шаг — итог: жёлтая рамка
+  li:last-child { box-shadow: inset 0 0 0 u(3) var(--yellow); }
+  @include mobile {
+    gap: u(20);
+    ol { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: u(12); margin-inline: u(-16); padding: 0 u(16) u(20); scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+    ol::after { left: u(16); right: u(16); }
+    li { flex: 0 0 78%; height: u(400); scroll-snap-align: start; border-radius: u(24); }
+  }
+}
+.pJNum { position: absolute; top: u(16); left: u(16); padding: u(6) u(12); border-radius: u(100); background: rgba(255, 255, 255, 0.92); color: var(--green); font: 700 u(15) / 1 var(--font-display), system-ui, sans-serif; }
+li:last-child > .pJNum { background: var(--yellow); }
