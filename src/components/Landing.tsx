@@ -1737,6 +1737,18 @@ function FlourLd() {
 // галерея товара: большое фото + превью, смена кадра с плавным появлением
 function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
   const [i, setI] = useState(0);
+  // стрелки ← → на клавиатуре листают фото (если фокус не в поле ввода и не открыто окно)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, [role=dialog]") || document.querySelector("[role=dialog]")) return;
+      e.preventDefault();
+      setI((k) => (k + (e.key === "ArrowRight" ? 1 : -1) + imgs.length) % imgs.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [imgs.length]);
   return (
     <div className={s.pGal} data-reveal>
       <div className={s.pGalMain}>
