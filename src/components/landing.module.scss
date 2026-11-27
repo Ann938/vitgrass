@@ -2488,3 +2488,14 @@ li:last-child > .pJNum { background: var(--yellow); }
   }
   .pVsTop .pVsProd:first-child img { box-shadow: 0 0 0 u(4) var(--green); }
 }
+// «Другие продукты» (27.11): фото и название — ссылки, «Подробнее о продукте» под названием
+.pOtherImg { display: block; overflow: hidden; border-radius: u(20); img { transition: transform 0.6s var(--ease); } @include hover { img { transform: scale(1.05); } } }
+.pOthers h3 a { color: inherit; @include hover { text-decoration: underline; text-underline-offset: u(4); } }
+.pOthers li > div { gap: u(10); }
+.pOthers .productMore { margin: 0 0 u(4); }
+// сравнение: у «обычного» товара без фото — серый круг со значком
+.pVsBlank { display: grid; place-items: center; width: u(220); height: u(220); border-radius: 50%; background: #ececec; box-shadow: 0 0 0 u(8) var(--soft);
+  .pIco { width: u(72); height: u(72); background: #d9d9d9; svg { width: u(34); height: u(34); stroke: #8a8d86; } }
+  @include mobile { width: u(110); height: u(110); box-shadow: 0 0 0 u(5) var(--soft); .pIco { width: u(44); height: u(44); svg { width: u(22); height: u(22); } } }
+}
+.pVsBtns > div > div { width: 100%; max-width: u(360); > * { flex: 1; } }

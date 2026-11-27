@@ -1328,7 +1328,7 @@ function Versus({
   juiceAction,
   capsAction,
 }: {
-  data: { title: string; lead: string; juice: { name: string; img: string }; caps: { name: string; img: string }; rows: [string, string, string][] };
+  data: { title: string; lead: string; juice: { name: string; img: string; tag: string }; caps: { name: string; img: string; tag: string }; rows: [string, string, string][] };
   juiceAction: ReactNode;
   capsAction: ReactNode;
 }) {
@@ -1346,16 +1346,22 @@ function Versus({
           </div>
           <span className={s.pVsMark}>или</span>
           <div className={s.pVsProd}>
-            <img src={src(data.caps.img)} alt={data.caps.name} loading="lazy" />
+            {data.caps.img ? (
+              <img src={src(data.caps.img)} alt={data.caps.name} loading="lazy" />
+            ) : (
+              <span className={s.pVsBlank} aria-hidden="true">
+                <PIcon k="bread" />
+              </span>
+            )}
             <h3>{data.caps.name}</h3>
           </div>
         </div>
         <dl>
           {data.rows.map(([h, a, b]) => (
             <div key={h}>
-              <dd data-who="Сок">{a}</dd>
+              <dd data-who={data.juice.tag}>{a}</dd>
               <dt>{h}</dt>
-              <dd data-who="Капсулы">{b}</dd>
+              <dd data-who={data.caps.tag}>{b}</dd>
             </div>
           ))}
         </dl>
@@ -1434,11 +1440,40 @@ const Eyebrow = ({ text }: { text: string }) => (
   </p>
 );
 
+// карточка в «Другие продукты BODAI»: фото и название ведут на страницу товара, ниже «Подробнее» и покупка
+type OtherP = { name: string; img: string; page?: string; shops?: Shop[] };
+function OtherCard({ p, k }: { p: OtherP; k: number }) {
+  const href = `${base}/${p.page}/`;
+  const name = p.name.replace(/ /g, " ");
+  return (
+    <li data-reveal style={d(k)}>
+      <a href={href} className={s.pOtherImg} aria-label={name}>
+        <img src={src(p.img)} alt={name} loading="lazy" />
+      </a>
+      <div>
+        <h3>
+          <a href={href}>{name}</a>
+        </h3>
+        <a href={href} className={s.productMore}>
+          Подробнее о продукте
+        </a>
+        {p.shops ? (
+          <ShopButtons shops={p.shops} />
+        ) : (
+          <a href={`${base}/${juicePage.slug}/#cities`} className={s.btnPrimary}>
+            Выбрать представителя
+          </a>
+        )}
+      </div>
+    </li>
+  );
+}
+const productList = () => products.items as unknown as OtherP[];
+
 // ---------- страница «Сублимированный сок в капсулах» (/sublimirovannyj-sok) ----------
 function CapsPage() {
   const c = capsPage;
   const caps = products.items.find((p) => "page" in p && p.page === c.slug) as unknown as { shops: Shop[] };
-  const flour = products.items.find((p) => "page" in p && p.page === "muka-fioletovaya") as unknown as { name: string; img: string; shops: Shop[] };
   return (
     <>
       <ProductLd name={c.h1} desc={c.seo.description} imgs={c.imgs} slug={c.slug} crumb={c.crumb} category="Сок ростков пшеницы сублимированный" faqItems={c.faq.items} />
@@ -1527,22 +1562,11 @@ function CapsPage() {
           {c.others}
         </h2>
         <ul>
-          <li data-reveal>
-            <img src={src(juicePage.img)} alt={juicePage.h1} loading="lazy" />
-            <div>
-              <h3>Замороженный сок</h3>
-              <a href={`${base}/${juicePage.slug}/`} className={s.btnPrimary}>
-                Подробнее
-              </a>
-            </div>
-          </li>
-          <li data-reveal style={d(1)}>
-            <img src={src(flour.img)} alt={flour.name} loading="lazy" />
-            <div>
-              <h3>Мука из фиолетовой пшеницы</h3>
-              <ShopButtons shops={flour.shops} />
-            </div>
-          </li>
+          {productList()
+            .filter((p) => p.page && ["sok-vitgrass", "muka-fioletovaya"].includes(p.page))
+            .map((p, k) => (
+              <OtherCard key={p.name} p={p} k={k} />
+            ))}
         </ul>
       </section>
     </>
@@ -1570,7 +1594,6 @@ export function ProductCaps() {
 
 function JuicePage() {
   const j = juicePage;
-  const others = products.items.filter((p) => "shops" in p && p.shops) as unknown as { name: string; img: string; shops: Shop[] }[];
   return (
     <>
       <JuiceLd />
@@ -1664,15 +1687,11 @@ function JuicePage() {
           {j.others}
         </h2>
         <ul>
-          {others.map((p, k) => (
-            <li key={p.name} data-reveal style={d(k)}>
-              <img src={src(p.img)} alt={p.name} loading="lazy" />
-              <div>
-                <h3>{p.name}</h3>
-                <ShopButtons shops={p.shops} />
-              </div>
-            </li>
-          ))}
+          {productList()
+            .filter((p) => p.page && ["sublimirovannyj-sok", "muka-fioletovaya"].includes(p.page))
+            .map((p, k) => (
+              <OtherCard key={p.name} p={p} k={k} />
+            ))}
         </ul>
       </section>
     </>
@@ -1764,12 +1783,6 @@ function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
 function FlourPage() {
   const f = flourPage;
   const flour = products.items.find((p) => p.name.startsWith("Мука")) as unknown as { shops: Shop[] };
-  const others = products.items.filter((p) => ("shops" in p && p.shops && !p.name.startsWith("Мука")) || p.name === "Замороженный сок") as unknown as {
-    name: string;
-    img: string;
-    shops?: Shop[];
-    page?: string;
-  }[];
   return (
     <>
       <FlourLd />
@@ -1806,50 +1819,9 @@ function FlourPage() {
         </div>
       </section>
 
-      <section className={s.pWhat}>
-        <img src={src(f.what.img)} alt="Цельнозерновая мука из фиолетовой пшеницы" loading="lazy" data-reveal />
-        <div data-reveal style={d(1)}>
-          <h2 className={s.h2}>{f.what.title}</h2>
-          <blockquote>{f.what.quote}</blockquote>
-          {f.what.text.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
-      </section>
+      <WhatCenter title={f.what.title} lead={f.what.lead} points={f.what.points} />
 
-      <section className={s.pThaw}>
-        <h2 className={s.h2} data-reveal>
-          {f.perks.title}
-        </h2>
-        <ul className={s.pThawGrid}>
-          {f.perks.items.map(([ic, t, x], k) => (
-            <li key={t} data-reveal style={d(k)}>
-              <PIcon k={ic} />
-              <h3>{t}</h3>
-              <p>{x}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className={s.pCompare}>
-        <div className={s.pHead} data-reveal>
-          <h2 className={s.h2}>{f.price.title}</h2>
-          <p>{f.price.lead}</p>
-        </div>
-        <div className={s.pVs2}>
-          {[f.price.us, f.price.them].map((c, k) => (
-            <article key={c.name} data-us={k === 0 || undefined} data-reveal style={d(k)}>
-              <h3>{c.name}</h3>
-              <ul>
-                {c.items.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
+      <Versus data={f.price} juiceAction={<ShopButtons shops={flour.shops} />} capsAction={null} />
 
       <section className={s.pBake}>
         <div className={s.pHead} data-reveal>
@@ -1884,21 +1856,11 @@ function FlourPage() {
           {f.others}
         </h2>
         <ul>
-          {others.map((p, k) => (
-            <li key={p.name} data-reveal style={d(k)}>
-              <img src={src(p.img)} alt={p.name} loading="lazy" />
-              <div>
-                <h3>{p.name}</h3>
-                {p.shops ? (
-                  <ShopButtons shops={p.shops} />
-                ) : (
-                  <a href={`${base}/${p.page}/`} className={s.btnPrimary}>
-                    Подробнее
-                  </a>
-                )}
-              </div>
-            </li>
-          ))}
+          {productList()
+            .filter((p) => p.page && ["sok-vitgrass", "sublimirovannyj-sok"].includes(p.page))
+            .map((p, k) => (
+              <OtherCard key={p.name} p={p} k={k} />
+            ))}
         </ul>
       </section>
     </>
