@@ -2442,3 +2442,32 @@ li:last-child > .pJNum { background: var(--yellow); }
   &:focus-visible { outline: u(3) solid var(--yellow); outline-offset: u(3); }
   @include mobile { right: u(16); bottom: u(16); width: u(48); height: u(48); }
 }
+
+// первый экран товара, ред. 3 (27.11): крошки и блок выше; крошки в одну строку с многоточием;
+// ДВ — заголовок по верху фото, кнопки по низу фото; МВ — превью фото плотнее
+.pMain { padding-top: 0; }
+.crumbs {
+  flex-wrap: nowrap;
+  padding-top: u(16);
+  white-space: nowrap;
+  > * { flex: none; }
+  > [aria-current] { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  @include mobile { padding-top: u(12); font-size: u(13); gap: u(6); }
+}
+.pHero { padding-top: u(16); @include mobile { padding-top: u(12); } }
+@media (min-width: 1024px) {
+  .pHero { align-items: stretch; }
+  .pHeroText { height: 100%; }
+  .pBuy, .pBuyShops { margin-top: auto; }
+}
+@include mobile {
+  .pGalThumbs { gap: u(6); }
+  .pGal { gap: u(8); }
+}
+// ДВ: фото фиксированной высоты задаёт блок; текст тянется на всю высоту, кнопки + подпись прижаты к низу фото
+@media (min-width: 1024px) {
+  .pGal, .pHeroImg { align-self: start; }
+  .pHeroText { align-self: stretch; }
+  .pGalMain img { height: u(520); }
+}
+@media (min-width: 1024px) { .pHeroText h1 { font-size: u(42); line-height: 1.15; } }
