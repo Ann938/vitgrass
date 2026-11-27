@@ -1254,8 +1254,7 @@ function WhatCenter({ title, lead, points }: { title: string; lead: string; poin
         </p>
         <ul>
           {points.map(([ic, t, x], k) => (
-            <li key={t} data-reveal style={d(k + 2)}>
-              <PIcon k={ic} />
+            <li key={t} data-reveal style={d(k + 2)} data-ic={ic}>
               <h3>{t}</h3>
               <p>{x}</p>
             </li>

@@ -2644,3 +2644,20 @@ li:last-child > .pJNum { background: var(--yellow); }
 @include mobile { .pCmpAct { align-self: stretch; } }
 // значок у строки о покупке: зелёный кружок с жёлтой галочкой (как пункты списков на сайте)
 .pInfo > i { flex: none; width: u(20); height: u(20); border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffed00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center / u(12) no-repeat; }
+// «Что такое…» (27.11): без значков — жёлтая черта над пунктом и тонкие разделители между колонками
+.pWhatCBox {
+  ul { gap: 0; margin-top: u(8); }
+  li { align-items: flex-start; text-align: left; padding: u(4) u(28); gap: u(10); }
+  li + li { border-left: 1px solid rgba(0, 62, 21, 0.12); }
+  li::before { content: ""; width: u(32); height: u(4); border-radius: u(4); background: var(--yellow); margin-bottom: u(6); }
+  h3 { font-size: u(20); }
+  li p { max-width: none; font-size: u(15); }
+  @include mobile {
+    ul { grid-template-columns: 1fr; gap: 0; margin-top: 0; }
+    li { padding: u(16) 0; }
+    li + li { border-left: 0; border-top: 1px solid rgba(0, 62, 21, 0.12); }
+    li::before { width: u(24); margin-bottom: u(2); }
+    h3 { font-size: u(17); }
+    li p { font-size: u(14); }
+  }
+}
