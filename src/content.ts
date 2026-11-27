@@ -492,7 +492,7 @@ export const juicePage = {
     text: "Тот же сок ростков пшеницы, только сухой и в капсулах.",
     img: "/img/p-caps.webp",
     page: "sublimirovannyj-sok",
-    more: "Подробнее о капсулах",
+    more: "Подробнее о товаре",
   },
   others: "Другие продукты BODAI",
 };
@@ -639,7 +639,7 @@ export const capsPage = {
     text: "Свежий сок холодного отжима со сладким весенним вкусом. Привезёт представитель в вашем городе.",
     img: "/img/p-juice.webp",
     page: "sok-vitgrass",
-    more: "Подробнее о замороженном соке",
+    more: "Подробнее о товаре",
   },
   others: "Другие продукты BODAI",
 };

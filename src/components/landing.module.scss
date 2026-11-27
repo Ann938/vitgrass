@@ -2828,7 +2828,7 @@ li:last-child > .pJNum { background: var(--yellow); }
   > div { display: flex; flex-direction: column; gap: u(14); }
   h2 { @include display; font-size: u(36); line-height: 1.2; color: #fff; text-wrap: balance; }
   p { font: 500 u(18) / 1.5 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.8); max-width: u(560); }
-  .btnPrimary { background: var(--yellow); color: var(--green); }
+  // кнопка — btnSecondary: жёлтая, при наведении зелёная капля (28.11, раньше ховера не было видно)
   @include mobile { grid-template-columns: 1fr; gap: u(18); padding: u(12) u(12) u(22); border-radius: u(28); > img { height: u(200); border-radius: u(20); } > div { padding: 0 u(8); } h2 { font-size: u(24); } p { font-size: u(15); } }
 }
 .pCrossBtns { display: flex; gap: u(10); flex-wrap: wrap; margin-top: u(8); @include mobile { > * { width: 100%; } } }
@@ -3182,3 +3182,16 @@ li:last-child > .pJNum { background: var(--yellow); }
 .brandFont[data-serif="playfair"] { :is(h1, h2, h3) { font-family: var(--font-playfair), serif; font-weight: 600; } }
 .brandFont[data-serif="prata"] { :is(h1, h2, h3) { font-family: var(--font-prata), serif; font-weight: 400; } }
 .brandFont[data-serif] :is(h1, h2, h3) { font-variant-numeric: lining-nums; }
+
+// попап, ред. 28.11: представители и «Магазины и офисы» — отдельными группами
+.repGrid { display: flex; flex-direction: column; gap: u(24); }
+.repGroup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(16); @include mobile { grid-template-columns: 1fr; gap: u(12); } }
+.repBox[data-one] .repGroup { grid-template-columns: 1fr; }
+.repGroupTitle { grid-column: 1 / -1; margin-bottom: u(-4); font: 700 u(13) / 1.2 var(--font-sans), system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+// у места фото/значок — скруглённый квадрат, чтобы отличалось от людей
+.repCard[data-place] .repPhoto { border-radius: u(16); }
+.placeIcon {
+  flex: none; display: grid; place-items: center; width: u(56); height: u(56); border-radius: u(16); background: var(--soft);
+  svg { width: u(26); height: u(26); fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}
+.repCard[data-place] .repSub + .repSub { margin-top: u(6); }

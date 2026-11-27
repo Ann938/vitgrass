@@ -1154,6 +1154,43 @@ function RepWho({ r }: { r: Rep }) {
   );
 }
 
+// магазин/офис/клуб — отдельной группой «Где купить» (28.11): своя карточка, у всех одна схема строк
+const isPlace = (r: Rep) => !!r.place || /^(Магазин|Экомаркет|Офис|Фитнес|Аптека)/.test(r.name || "");
+function PlaceWho({ r }: { r: Rep }) {
+  const title = r.place || r.name || "Магазин";
+  const who = [r.place ? r.name : "", r.phone ? fmt(r.phone) : ""].filter(Boolean).join(" · ");
+  return (
+    <div>
+      <p className={s.repName}>{title}</p>
+      {who && <p className={s.repSub}>{who}</p>}
+      {(r.note || r.map) && (
+        <p className={s.repSub}>
+          {r.map ? (
+            <A href={mapHref(r.map)} className={s.repAddrLink} title="Открыть маршрут">
+              <span>
+                <img src={routeIcon} alt="" width={16} height={16} />
+              </span>
+              {r.note || "Маршрут"}
+            </A>
+          ) : (
+            r.note
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+// значок магазина вместо фото, если фото нет
+function PlaceIcon() {
+  return (
+    <span className={s.placeIcon} aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5 12v8h14v-8M10 20v-5h4v5" />
+      </svg>
+    </span>
+  );
+}
+
 function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1167,6 +1204,9 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
     };
   }, [onClose]);
   const n = city.reps.length;
+  const people = city.reps.filter((r) => !isPlace(r));
+  const places = city.reps.filter(isPlace);
+  const order = [...people, ...places]; // индекс карточки = порядок замера stack
   // ДВ: кнопка сбоку от имени, если имя и подпись помещаются в строку; иначе кнопки вниз —
   // и у соседа по ряду тоже, чтобы ряд был ровным (договорились 27.11). Две кнопки — всегда вниз.
   const grid = useRef<HTMLDivElement>(null);
@@ -1175,13 +1215,18 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
     const measure = () => {
       const el = grid.current;
       if (!el) return;
-      const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-rep]"));
-      const wraps = cards.map((c) => {
-        if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
-        return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
-      });
       const cols = n > 1 && window.matchMedia("(min-width: 1024px)").matches ? 2 : 1;
-      setStack(wraps.map((_, i) => wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
+      // ряды считаем внутри каждой группы (представители / где купить)
+      const res: boolean[] = [];
+      el.querySelectorAll<HTMLElement>("[data-group]").forEach((g) => {
+        const cards = Array.from(g.querySelectorAll<HTMLElement>("[data-rep]"));
+        const wraps = cards.map((c) => {
+          if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
+          return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
+        });
+        wraps.forEach((_, i) => res.push(wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
+      });
+      setStack(res);
     };
     measure();
   }, [city, n]);
@@ -1218,37 +1263,48 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
               </div>
             </div>
           )}
-          {city.reps.map((r, k) => (
-            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
-              <div className={s.repWho}>
-                {/* фото есть не у всех: без фото круг не показываем */}
-                {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
-                <RepWho r={r} />
+          {[people, places].map((list, gi) =>
+            list.length ? (
+              <div key={gi} className={s.repGroup} data-group="" data-places={gi === 1 || undefined}>
+                {gi === 1 && people.length > 0 && <p className={s.repGroupTitle}>Магазины и офисы</p>}
+                {list.map((r) => {
+                  const k = order.indexOf(r);
+                  const place = gi === 1;
+                  return (
+                    <div key={k} className={s.repCard} data-rep="" data-place={place || undefined} data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
+                      <div className={s.repWho}>
+                        {/* фото есть не у всех: у человека без фото круг не показываем, у места — значок магазина */}
+                        {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : null}
+                        {place ? <PlaceWho r={r} /> : <RepWho r={r} />}
+                      </div>
+                      {(r.phone || r.vk || r.map) && (
+                        <div className={s.repChips}>
+                          {r.phone && (
+                            <a href={tel(r.phone)} className={s.repChip}>
+                              <img src={callIcon} alt="" width={24} height={24} />
+                              <span className={s.chipTxt}>Позвонить</span>
+                            </a>
+                          )}
+                          {r.map && !r.phone && (
+                            <A href={mapHref(r.map)} className={s.repChip}>
+                              <img src={routeIcon} alt="" width={24} height={24} />
+                              <span className={s.chipTxt}>Маршрут</span>
+                            </A>
+                          )}
+                          {r.vk && (
+                            <A href={r.vk} className={s.repChip} aria-label="ВКонтакте" title="ВКонтакте">
+                              <img src={vkIcon} alt="" width={24} height={24} />
+                              <span className={s.chipTxt}>ВКонтакте</span>
+                            </A>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-              {(r.phone || r.vk || r.map) && (
-                <div className={s.repChips}>
-                  {r.phone && (
-                    <a href={tel(r.phone)} className={s.repChip}>
-                      <img src={callIcon} alt="" width={24} height={24} />
-                      <span className={s.chipTxt}>Позвонить</span>
-                    </a>
-                  )}
-                  {r.map && !r.phone && (
-                    <A href={mapHref(r.map)} className={s.repChip}>
-                      <img src={routeIcon} alt="" width={24} height={24} />
-                      <span className={s.chipTxt}>Маршрут</span>
-                    </A>
-                  )}
-                  {r.vk && (
-                    <A href={r.vk} className={s.repChip} aria-label="ВКонтакте" title="ВКонтакте">
-                      <img src={vkIcon} alt="" width={24} height={24} />
-                      <span className={s.chipTxt}>ВКонтакте</span>
-                    </A>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+            ) : null,
+          )}
         </div>
       </div>
     </div>
@@ -1822,7 +1878,7 @@ function CrossBanner({ data, action }: { data: { title: string; text: string; im
           <h2>{data.title}</h2>
           <p>{data.text}</p>
           <div className={s.pCrossBtns}>
-            <a href={`${base}/${data.page}/`} className={s.btnPrimary}>
+            <a href={`${base}/${data.page}/`} className={s.btnSecondary}>
               {data.more}
             </a>
             {action}
@@ -2168,7 +2224,7 @@ function JuicePage() {
       <WhatCenter title={j.what.title} lead={j.what.lead} points={j.what.points} />
 
 
-      <Compound />
+      <Compound alt />
 
       {/* как принимать: шаги привыкания + советы */}
       <DoseGlasses title={j.dose.title} lead={j.dose.lead} items={j.dose.items} />
