@@ -2127,7 +2127,7 @@ function CapsPage() {
       </section>
 
       <WhatCenter title={c.what.title} lead={c.what.lead} points={c.what.points} />
-      <Compound />
+      <Compound alt />
 
 
       <CrossBanner data={c.cross} />
