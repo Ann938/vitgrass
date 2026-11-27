@@ -16,6 +16,7 @@ import {
   products,
   reviews,
   slides,
+  stats,
   story,
   type City,
   type Rep,
@@ -572,6 +573,73 @@ function Advantages() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// ---------- блок «в цифрах» (черновик 27.11, только на /stats) ----------
+// Числа считаются от нуля, когда блок попадает в экран (один раз); при reduced-motion — сразу итог.
+const fmtNum = (n: number) => n.toLocaleString("ru-RU").replace(/ /g, " ");
+const pl = (n: number, one: string, few: string, many: string) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
+function CountUp({ to, run, suffix = "" }: { to: number; run: boolean; suffix?: string }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setV(to);
+    let raf = 0;
+    const t0 = performance.now();
+    const dur = 1800;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      setV(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, to]);
+  return (
+    <>
+      {fmtNum(v)}
+      {suffix}
+    </>
+  );
+}
+function Stats() {
+  const box = useRef<HTMLElement>(null);
+  const [run, setRun] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setRun(true), io.disconnect()), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const cityN = cities.items.length;
+  const repN = new Set(cities.items.flatMap((c) => c.reps.map((r) => r.phone || r.ig || r.name))).size;
+  const items: [number, string, string][] = [
+    [3000, "+", "довольных клиентов"],
+    [20000, "", "порций сока в месяц"],
+    [cityN, "", `${pl(cityN, "город", "города", "городов")}, где можно купить сок`],
+    [repN, "", `${pl(repN, "представитель", "представителя", "представителей")} по всей России`],
+  ];
+  return (
+    <section ref={box} className={s.stats}>
+      <div className={s.statsBox}>
+        <div className={s.statsHead} data-reveal>
+          <h2>{stats.title}</h2>
+          <p>{stats.lead}</p>
+        </div>
+        <ul className={s.statsGrid}>
+          {items.map(([n, suf, label], k) => (
+            <li key={label} data-reveal style={d(k)}>
+              <b>
+                <CountUp to={n} run={run} suffix={suf} />
+              </b>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -1138,7 +1206,7 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
 // gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
-export default function Landing({ brand = "", bg, gallery }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV }) {
+export default function Landing({ brand = "", bg, gallery, withStats }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
@@ -1151,6 +1219,7 @@ export default function Landing({ brand = "", bg, gallery }: { brand?: "" | "bod
         <Products />
         <Compound />
         <Advantages />
+        {withStats && <Stats />}
         <Cities />
         <Story />
         {gallery && <Gallery v={gallery} />}
