@@ -646,10 +646,12 @@ function RepWho({ r }: { r: Rep }) {
         <p className={s.repName}>{r.place || repTitle(r)}</p>
         {r.place && <p className={s.repSub}>{repTitle(r)}</p>}
         <p className={s.repSub}>
-          <A href={mapHref(r.map)} className={s.repMapIco} aria-label="Маршрут" title="Маршрут">
-            <img src={routeIcon} alt="" width={16} height={16} />
+          <A href={mapHref(r.map)} className={s.repAddrLink} title="Открыть маршрут">
+            <span>
+              <img src={routeIcon} alt="" width={16} height={16} />
+            </span>
+            {r.note || "Маршрут"}
           </A>
-          {r.note || "Маршрут"}
         </p>
       </div>
     );
@@ -683,13 +685,13 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   useLayoutEffect(() => {
     const measure = () => {
       const el = grid.current;
-      if (!el || !window.matchMedia("(min-width: 1024px)").matches) return setStack([]);
+      if (!el) return;
       const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-rep]"));
       const wraps = cards.map((c) => {
         if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
         return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
       });
-      const cols = n > 1 ? 2 : 1;
+      const cols = n > 1 && window.matchMedia("(min-width: 1024px)").matches ? 2 : 1;
       setStack(wraps.map((_, i) => wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
     };
     measure();
