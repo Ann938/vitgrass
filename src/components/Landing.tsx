@@ -1300,12 +1300,6 @@ function ThawCard({ data }: { data: { title: string; lead: string; badge: string
         <p>{data.lead}</p>
       </div>
       <div className={s.pThawCard} data-reveal>
-        <div className={s.pThawRibbon}>
-          <PIcon k="timer" />
-          <p>
-            <b>{data.badge[0]}</b> — {data.badge[1]}
-          </p>
-        </div>
         <ul>
           {data.items.map(([ic, time, t, x], k) => (
             <li key={t} data-reveal style={d(k)}>
@@ -1316,13 +1310,17 @@ function ThawCard({ data }: { data: { title: string; lead: string; badge: string
             </li>
           ))}
         </ul>
+        <p className={s.pThawFoot}>
+          <PIcon k="snow" />
+          {data.note}
+        </p>
       </div>
-      <p className={s.pNote}>{data.note}</p>
     </section>
   );
 }
 
-// Сравнение «сок против капсул»: товары по краям, посередине названия строк, значения — к своему товару
+// Сравнение двух товаров (как «сравнить модели»): ДВ — две карточки, параметры ровно напротив друг друга
+// (CSS subgrid); МВ — переключатель сверху и одна карточка на всю ширину.
 function Versus({
   data,
   juiceAction,
@@ -1332,44 +1330,47 @@ function Versus({
   juiceAction: ReactNode;
   capsAction: ReactNode;
 }) {
+  const [tab, setTab] = useState(0);
+  const cols = [
+    { ...data.juice, vals: data.rows.map((r) => r[1]), action: juiceAction },
+    { ...data.caps, vals: data.rows.map((r) => r[2]), action: capsAction },
+  ];
   return (
-    <section className={s.pVersus}>
+    <section className={s.pCmp}>
       <div className={s.pHead} data-reveal>
         <h2 className={s.h2}>{data.title}</h2>
         <p>{data.lead}</p>
       </div>
-      <div className={s.pVsBox} data-reveal>
-        <div className={s.pVsTop}>
-          <div className={s.pVsProd}>
-            <img src={src(data.juice.img)} alt={data.juice.name} loading="lazy" />
-            <h3>{data.juice.name}</h3>
-          </div>
-          <span className={s.pVsMark}>или</span>
-          <div className={s.pVsProd}>
-            {data.caps.img ? (
-              <img src={src(data.caps.img)} alt={data.caps.name} loading="lazy" />
-            ) : (
-              <span className={s.pVsBlank} aria-hidden="true">
-                <PIcon k="bread" />
-              </span>
-            )}
-            <h3>{data.caps.name}</h3>
-          </div>
-        </div>
-        <dl>
-          {data.rows.map(([h, a, b]) => (
-            <div key={h}>
-              <dd data-who={data.juice.tag}>{a}</dd>
-              <dt>{h}</dt>
-              <dd data-who={data.caps.tag}>{b}</dd>
+      <div className={s.pCmpTabs} role="tablist" aria-label="Что сравнить">
+        {cols.map((c, k) => (
+          <button key={c.name} type="button" role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>
+            {c.tag}
+          </button>
+        ))}
+      </div>
+      <div className={s.pCmpGrid} style={{ "--rows": data.rows.length } as CSSProperties}>
+        {cols.map((c, k) => (
+          <article key={c.name} className={s.pCmpCol} data-main={k === 0 || undefined} data-on={tab === k || undefined} data-reveal style={d(k)}>
+            <div className={s.pCmpPic}>
+              {c.img ? (
+                <img src={src(c.img)} alt={c.name} loading="lazy" />
+              ) : (
+                <span className={s.pVsBlank} aria-hidden="true">
+                  <PIcon k="bread" />
+                </span>
+              )}
+              <span className={s.pCmpTag}>{c.tag}</span>
             </div>
-          ))}
-        </dl>
-        <div className={s.pVsBtns}>
-          <div>{juiceAction}</div>
-          <span />
-          <div>{capsAction}</div>
-        </div>
+            <h3>{c.name}</h3>
+            {c.vals.map((v, i) => (
+              <div key={data.rows[i][0]} className={s.pCmpRow}>
+                <small>{data.rows[i][0]}</small>
+                <p>{v}</p>
+              </div>
+            ))}
+            <div className={s.pCmpAct}>{c.action}</div>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -1470,6 +1471,95 @@ function OtherCard({ p, k }: { p: OtherP; k: number }) {
 }
 const productList = () => products.items as unknown as OtherP[];
 
+// хук: true, когда элемент впервые попал в экран (для запуска анимаций один раз)
+function useSeen<T extends HTMLElement>(threshold = 0.35) {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setSeen(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), io.disconnect()), { threshold });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, seen] as const;
+}
+
+// «Как принимать» (сок): три стакана наполняются до 15 / 30 / 90 мл, числа считаются вместе с уровнем
+function DoseGlasses({ title, lead, items }: { title: string; lead: string; items: [number, string, string][] }) {
+  const [ref, seen] = useSeen<HTMLDivElement>();
+  const max = Math.max(...items.map((x) => x[0]));
+  return (
+    <section className={s.pDose}>
+      <div ref={ref} className={s.pDoseBox} data-seen={seen || undefined}>
+        <div className={s.pDoseHead} data-reveal>
+          <h2>{title}</h2>
+          <p>{lead}</p>
+        </div>
+        <ol className={s.pGlasses}>
+          {items.map(([ml, a, b], k) => (
+            <li key={a} style={{ "--lvl": ml / max, "--d": k } as CSSProperties}>
+              <div className={s.pGlass} aria-hidden="true">
+                <span className={s.pLiquid}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className={s.pGlassMark} />
+              </div>
+              <b>
+                {k === items.length - 1 ? "до " : ""}
+                <CountUp to={ml} run={seen} suffix=" мл" />
+              </b>
+              <span>{a}</span>
+              <p>{b}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// «Как принимать» (капсулы): календарь курса — 30 дней по 2 капсулы, дни «закрашиваются» по очереди
+function DoseCourse({ title, lead, days, perDay }: { title: string; lead: string; days: number; perDay: number }) {
+  const [ref, seen] = useSeen<HTMLDivElement>();
+  return (
+    <section className={s.pDose}>
+      <div ref={ref} className={`${s.pDoseBox} ${s.pCourse}`} data-seen={seen || undefined}>
+        <div className={s.pDoseHead} data-reveal>
+          <h2>{title}</h2>
+          <p>{lead}</p>
+          <div className={s.pCourseSum}>
+            <b>
+              <CountUp to={perDay} run={seen} />
+            </b>
+            <span>капсулы в день</span>
+            <em>×</em>
+            <b>
+              <CountUp to={days} run={seen} />
+            </b>
+            <span>дней курса</span>
+          </div>
+        </div>
+        <ol className={s.pDays} aria-hidden="true">
+          {Array.from({ length: days }, (_, k) => (
+            <li key={k} style={{ "--d": k } as CSSProperties}>
+              <small>{k + 1}</small>
+              <span>
+                {Array.from({ length: perDay }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 // ---------- страница «Сублимированный сок в капсулах» (/sublimirovannyj-sok) ----------
 function CapsPage() {
   const c = capsPage;
@@ -1518,28 +1608,7 @@ function CapsPage() {
       <WhatCenter title={c.what.title} lead={c.what.lead} points={c.what.points} />
       <Compound />
 
-      <section className={s.pDose}>
-        <div className={s.pDoseBox}>
-          <div className={s.pDoseHead} data-reveal>
-            <h2>{c.dose.title}</h2>
-            <p>{c.dose.lead}</p>
-          </div>
-          <ol className={`${s.pLadder} ${s.pLadderFlat}`}>
-            {c.dose.items.map(([n, a, b], k) => (
-              <li key={a} data-reveal style={d(k)}>
-                <b>{n}</b>
-                <span>{a}</span>
-                <p>{b}</p>
-              </li>
-            ))}
-          </ol>
-          <ul className={s.pTips} data-reveal>
-            {c.dose.tips.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <DoseCourse title={c.dose.title} lead={c.dose.lead} days={c.dose.days} perDay={c.dose.perDay} />
 
       <Versus
         data={juicePage.compare}
@@ -1649,28 +1718,7 @@ function JuicePage() {
       <Compound />
 
       {/* как принимать: шаги привыкания + советы */}
-      <section className={s.pDose} id="dose">
-        <div className={s.pDoseBox}>
-          <div className={s.pDoseHead} data-reveal>
-            <h2>{j.dose.title}</h2>
-            <p>{j.dose.lead}</p>
-          </div>
-          <ol className={s.pLadder}>
-            {j.dose.items.map(([n, a, b], k) => (
-              <li key={a} data-reveal style={d(k)}>
-                <b>{n}</b>
-                <span>{a}</span>
-                <p>{b}</p>
-              </li>
-            ))}
-          </ol>
-          <ul className={s.pTips} data-reveal>
-            {j.dose.tips.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <DoseGlasses title={j.dose.title} lead={j.dose.lead} items={j.dose.items} />
 
       <ThawCard data={j.thaw} />
 
