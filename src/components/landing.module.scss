@@ -2499,3 +2499,11 @@ li:last-child > .pJNum { background: var(--yellow); }
   @include mobile { width: u(110); height: u(110); box-shadow: 0 0 0 u(5) var(--soft); .pIco { width: u(44); height: u(44); svg { width: u(22); height: u(22); } } }
 }
 .pVsBtns > div > div { width: 100%; max-width: u(360); > * { flex: 1; } }
+// подпись о покупке — под описанием товара, а не у кнопки (27.11)
+.pInfo {
+  display: flex; align-items: center; gap: u(8); margin-top: u(-6);
+  font: 600 u(14) / 1.35 var(--font-sans), system-ui, sans-serif; color: var(--green);
+  svg { flex: none; width: u(20); height: u(20); fill: none; stroke: var(--green); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+}
+.pBuy > a { min-width: u(320); }
+.pFacts b { white-space: nowrap; } @include mobile { .pFacts b { font-size: u(18); } }

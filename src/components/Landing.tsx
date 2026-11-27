@@ -1495,6 +1495,12 @@ function CapsPage() {
               <span key={t}>{t}</span>
             ))}
           </p>
+          <p className={s.pInfo}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1" />
+            </svg>
+            {c.ctaNote}
+          </p>
           <ul className={s.pFacts}>
             {c.facts.map(([n, t]) => (
               <li key={t}>
@@ -1505,7 +1511,6 @@ function CapsPage() {
           </ul>
           <div className={s.pBuyShops}>
             <ShopButtons shops={caps.shops} />
-            <p>{c.ctaNote}</p>
           </div>
         </div>
       </section>
@@ -1616,6 +1621,12 @@ function JuicePage() {
               <span key={t}>{t}</span>
             ))}
           </p>
+          <p className={s.pInfo}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1" />
+            </svg>
+            {j.ctaNote}
+          </p>
           <ul className={s.pFacts}>
             {j.facts.map(([n, t]) => (
               <li key={t}>
@@ -1628,7 +1639,6 @@ function JuicePage() {
             <a href="#cities" className={s.btnPrimary}>
               {j.cta}
             </a>
-            <p>{j.ctaNote}</p>
           </div>
         </div>
       </section>
@@ -1804,6 +1814,12 @@ function FlourPage() {
               <span key={t}>{t}</span>
             ))}
           </p>
+          <p className={s.pInfo}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1" />
+            </svg>
+            {f.ctaNote}
+          </p>
           <ul className={s.pFacts}>
             {f.facts.map(([n, t]) => (
               <li key={t}>
@@ -1814,7 +1830,6 @@ function FlourPage() {
           </ul>
           <div className={s.pBuyShops}>
             <ShopButtons shops={flour.shops} />
-            <p>{f.ctaNote}</p>
           </div>
         </div>
       </section>
