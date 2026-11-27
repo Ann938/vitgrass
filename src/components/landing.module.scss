@@ -1429,17 +1429,18 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
 }
 // ДВ: фото + имя и телефон слева, «Позвонить» справа в одну строку (окно шире — u(880), чтобы
 // с фото в две колонки кнопка помещалась). МВ — кнопка на всю ширину под именем.
-// 27.11: кнопки всегда строкой внизу карточки на всю ширину — длинные имена («Фарида · фитнес-клуб XFIT»)
-// не ломаются в три строки, все карточки одинаковые; в ряду сетки кнопки выровнены по низу.
+// ДВ: кнопка сбоку от имени, если всё помещается в строку; data-stack (ставит JS, когда имя/подпись
+// переносятся или кнопок две) — кнопки строкой внизу на всю ширину, у соседа по ряду тоже (27.11).
 .repCard {
   @include card(24, 16);
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: u(16);
-  .repWho { flex: none; }
-  .repChips { margin-top: auto; }
-  .repChip { height: u(44); padding-inline: u(16); gap: u(6); font-size: u(15); img { width: u(18); height: u(18); } }
+  align-items: center;
+  justify-content: space-between;
+  gap: u(12);
+  .repWho { flex: 1; }
+  .repChips { flex: none; }
+  .repChip { height: u(40); padding-inline: u(16); gap: u(6); font-size: u(14); img { width: u(16); height: u(16); } }
+  &[data-stack] { flex-direction: column; align-items: stretch; gap: u(16); .repWho { flex: none; } .repChips { flex: auto; margin-top: auto; } }
   animation: repCard 0.5s var(--ease) both;
   animation-delay: calc(var(--d, 0) * 70ms + 150ms);
 }
@@ -1547,7 +1548,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   .repLead { margin-top: u(4); font-size: u(14); line-height: u(19); }
   .repGrid { grid-template-columns: minmax(0, 1fr); gap: u(12); padding: u(16) u(16) u(24); }
   .repCard { flex-direction: column; align-items: stretch; .repChips { flex: auto; } }
-  .repCard[data-two] .repWho { flex-basis: auto; }
+  .repCard .repWho { flex: none; }
   .repPhoto { width: u(56); height: u(56); }
   .repName { font-size: u(18); line-height: u(24); }
   .repChip, .repCard .repChip { height: u(46); font-size: u(15); img { width: u(18); height: u(18); } }

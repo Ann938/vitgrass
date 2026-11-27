@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   advantages,
   cities,
@@ -647,6 +647,24 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
     };
   }, [onClose]);
   const n = city.reps.length;
+  // ДВ: кнопка сбоку от имени, если имя и подпись помещаются в строку; иначе кнопки вниз —
+  // и у соседа по ряду тоже, чтобы ряд был ровным (договорились 27.11). Две кнопки — всегда вниз.
+  const grid = useRef<HTMLDivElement>(null);
+  const [stack, setStack] = useState<boolean[]>([]);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = grid.current;
+      if (!el || !window.matchMedia("(min-width: 1024px)").matches) return setStack([]);
+      const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-rep]"));
+      const wraps = cards.map((c) => {
+        if (c.querySelectorAll("a").length > 1) return true;
+        return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
+      });
+      const cols = n > 1 ? 2 : 1;
+      setStack(wraps.map((_, i) => wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
+    };
+    measure();
+  }, [city, n]);
   const title = n > 1 ? `Представители в ${city.loc}` : `Заказать в ${city.loc}`;
   const lead = !n ? "Контакты представителя уточняются" : n > 1 ? "Выберите, с кем связаться для заказа" : "Свяжитесь с представителем для заказа";
   return (
@@ -664,7 +682,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
           </div>
           <p className={s.repLead}>{lead}</p>
         </div>
-        <div className={s.repGrid}>
+        <div ref={grid} className={s.repGrid}>
           {!n && (
             <div className={s.repCard} style={d(0)}>
               <div className={s.repWho}>
@@ -681,7 +699,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
             </div>
           )}
           {city.reps.map((r, k) => (
-            <div key={k} className={s.repCard} data-photo={r.photo ? "" : undefined} data-two={[r.phone, r.map, r.vk].filter(Boolean).length > 1 || undefined} style={d(k)}>
+            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
               <div className={s.repWho}>
                 {/* фото есть не у всех: без фото круг не показываем */}
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
