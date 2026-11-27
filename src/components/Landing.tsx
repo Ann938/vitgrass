@@ -1619,24 +1619,29 @@ const Eyebrow = ({ text }: { text: string }) => (
   </p>
 );
 
-// карточка в «Другие продукты BODAI»: фото и название ведут на страницу товара, ниже «Подробнее» и покупка
-type OtherP = { name: string; img: string; page?: string; shops?: Shop[] };
+// карточка в «Другие продукты BODAI» — как на главной (фото, теги, название) + «Подробнее»
+type OtherP = { name: string; img: string; page?: string; tags: string[]; shops?: Shop[] };
 function OtherCard({ p, k }: { p: OtherP; k: number }) {
   const href = `${base}/${p.page}/`;
   const name = p.name.replace(/ /g, " ");
   return (
-    <li data-reveal style={d(k)}>
-      <a href={href} className={s.pOtherImg} aria-label={name}>
+    <li className={s.product} data-reveal style={d(k)}>
+      <a href={href} className={s.productImg} aria-label={name}>
         <img src={src(p.img)} alt={name} loading="lazy" />
       </a>
-      <div>
-        <h3>
-          <a href={href}>{name}</a>
+      <div className={s.productText}>
+        <p className={s.tags}>
+          {p.tags.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </p>
+        <h3 className={s.productName}>
+          <a href={href}>{p.name}</a>
         </h3>
-        <a href={href} className={s.btnPrimary}>
-          Подробнее
-        </a>
       </div>
+      <a href={href} className={s.btnPrimary}>
+        Подробнее
+      </a>
     </li>
   );
 }
@@ -1783,7 +1788,7 @@ function CapsPage() {
         <h2 className={s.h2} data-reveal>
           {c.others}
         </h2>
-        <ul>
+        <ul className={s.productGrid}>
           {productList()
             .filter((p) => p.page && ["sok-vitgrass", "muka-fioletovaya"].includes(p.page))
             .map((p, k) => (
@@ -1877,7 +1882,7 @@ function JuicePage() {
         <h2 className={s.h2} data-reveal>
           {j.others}
         </h2>
-        <ul>
+        <ul className={s.productGrid}>
           {productList()
             .filter((p) => p.page && ["sublimirovannyj-sok", "muka-fioletovaya"].includes(p.page))
             .map((p, k) => (
@@ -2048,7 +2053,7 @@ function FlourPage() {
         <h2 className={s.h2} data-reveal>
           {f.others}
         </h2>
-        <ul>
+        <ul className={s.productGrid}>
           {productList()
             .filter((p) => p.page && ["sok-vitgrass", "sublimirovannyj-sok"].includes(p.page))
             .map((p, k) => (
