@@ -398,9 +398,73 @@ function PartnerBanner() {
     </div>
   );
 }
+// плитка партнёров для бенто (вариант 4)
+function PartnerTile() {
+  const b = showcase.partner;
+  const pp = products.items.find((y) => y.name.startsWith("Хотите")) as unknown as { img: string; href: string };
+  return (
+    <div className={s.bentoPartner}>
+      <img src={src(pp.img)} alt="Представители Витграсс" loading="lazy" />
+      <div>
+        <span className={s.svTag}>{b.tag}</span>
+        <h3>{b.title}</h3>
+        <p>{b.text.replace("{n}", String(cityCount()))}</p>
+        <A href={pp.href} className={s.btnPrimary}>
+          {b.cta}
+        </A>
+      </div>
+    </div>
+  );
+}
+
+// вариант 5: скролл-сцена — слева закреплённое фото меняется, справа описания продуктов (на МВ — обычный список)
+function ScrollShow({ items }: { items: ShowP[] }) {
+  const [act, setAct] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const els = Array.from(list.current?.children ?? []) as HTMLElement[];
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setAct(els.indexOf(e.target as HTMLElement))), { rootMargin: "-45% 0px -45% 0px" });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className={s.scr}>
+      <div className={s.scrPin}>
+        <div className={s.scrFrame}>
+          {items.map((p, k) => (
+            <img key={p.name} src={src(p.img)} alt={k === act ? p.name : ""} data-on={k === act || undefined} />
+          ))}
+          <span className={s.scrCount}>
+            {String(act + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+          </span>
+        </div>
+      </div>
+      <ol ref={list} className={s.scrList}>
+        {items.map((p, k) => (
+          <li key={p.name} data-on={k === act || undefined}>
+            <img className={s.scrMobImg} src={src(p.img)} alt="" loading="lazy" />
+            <p className={s.tags}>
+              {p.tags.map((x) => (
+                <span key={x}>{x}</span>
+              ))}
+            </p>
+            <h3>{p.name}</h3>
+            <p className={s.svText}>{p.text}</p>
+            <ul className={s.svPoints}>
+              {p.points.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <ShowActions p={p} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function ProductsAlt({ v }: { v: number }) {
   const items = showItems();
-  const [tab, setTab] = useState(0);
   return (
     <section className={s.products} id="products" data-pv={v}>
       <div className={s.productsHead} data-reveal>
@@ -410,21 +474,34 @@ function ProductsAlt({ v }: { v: number }) {
 
       {v === 1 && (
         <ul className={s.svCards}>
-          {items.map((p, k) => (
-            <li key={p.name} data-reveal style={d(k % 4)}>
-              <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.svCardImg}>
-                <img src={src(p.img)} alt={p.name} loading="lazy" />
-              </a>
-              <p className={s.tags}>
-                {p.tags.map((x) => (
-                  <span key={x}>{x}</span>
-                ))}
-              </p>
-              <h3>{p.name}</h3>
-              <p className={s.svText}>{p.text}</p>
-              <ShowActions p={p} />
-            </li>
-          ))}
+          {items.map((p, k) => {
+            const href = p.page ? `${base}/${p.page}/` : undefined;
+            return (
+              <li key={p.name} data-reveal style={d(k % 4)}>
+                <h3>{href ? <a href={href}>{p.name}</a> : p.name}</h3>
+                <div className={s.svCardImg}>
+                  <img src={src(p.img)} alt={p.name} loading="lazy" />
+                  {href && (
+                    <a href={href} className={s.svArrow} aria-label={`Подробнее: ${p.name}`}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 17 17 7M8 7h9v9" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+                <p className={s.svText}>{p.text}</p>
+                <div className={s.svActs}>
+                  {p.shops ? (
+                    <ShopButtons shops={p.shops} />
+                  ) : (
+                    <A href={p.href} className={s.btnPrimary}>
+                      {p.cta}
+                    </A>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -456,44 +533,34 @@ function ProductsAlt({ v }: { v: number }) {
         </ul>
       )}
 
-      {v === 3 && (
-        <div className={s.svTabsWrap} data-reveal>
-          <div className={s.svTabs} role="tablist">
-            {items.map((p, k) => (
-              <button key={p.name} type="button" role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>
-                <img src={src(p.img)} alt="" />
-                <span>{p.name}</span>
-              </button>
-            ))}
-          </div>
-          {items.map((p, k) =>
-            k === tab ? (
-              <div key={p.name} className={s.svStage}>
-                <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.svStageImg}>
-                  <img src={src(p.img)} alt={p.name} />
-                </a>
-                <div>
-                  <p className={s.tags}>
-                    {p.tags.map((x) => (
-                      <span key={x}>{x}</span>
-                    ))}
-                  </p>
-                  <h3>{p.name}</h3>
-                  <p className={s.svText}>{p.text}</p>
-                  <ul className={s.svPoints}>
-                    {p.points.map((x) => (
-                      <li key={x}>{x}</li>
-                    ))}
-                  </ul>
-                  <ShowActions p={p} />
-                </div>
+      {v === 4 && (
+        <ul className={s.bento}>
+          {items.map((p, k) => (
+            <li key={p.name} className={s.bentoTile} data-k={k} data-reveal style={d(k)}>
+              <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.bentoLink} aria-label={p.name}>
+                <img src={src(p.img)} alt="" loading="lazy" />
+              </a>
+              <div className={s.bentoText}>
+                <p className={s.tags}>
+                  {p.tags.map((x) => (
+                    <span key={x}>{x}</span>
+                  ))}
+                </p>
+                <h3>{p.name}</h3>
+                {k < 3 && <p className={s.svText}>{p.text}</p>}
+                <ShowActions p={p} />
               </div>
-            ) : null,
-          )}
-        </div>
+            </li>
+          ))}
+          <li className={s.bentoTile} data-k="p" data-reveal style={d(4)}>
+            <PartnerTile />
+          </li>
+        </ul>
       )}
 
-      <PartnerBanner />
+      {v === 5 && <ScrollShow items={items} />}
+
+      {v !== 4 && <PartnerBanner />}
     </section>
   );
 }
@@ -505,7 +572,7 @@ function Products({ v = 0 }: { v?: number }) {
     const q = Number(new URLSearchParams(window.location.search).get("pv")) || 0;
     if (q) setPv(q);
   }, []);
-  if (pv >= 1 && pv <= 3) return <ProductsAlt v={pv} />;
+  if (pv === 1 || pv === 2 || pv === 4 || pv === 5) return <ProductsAlt v={pv} />;
   return (
     <section className={s.products} id="products">
       <div className={s.productsHead} data-reveal>
