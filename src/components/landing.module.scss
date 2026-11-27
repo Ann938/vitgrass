@@ -2661,3 +2661,7 @@ li:last-child > .pJNum { background: var(--yellow); }
     li p { font-size: u(14); }
   }
 }
+// «Как принимать»: описание мельче и одной высоты — ровно в две строки у всех карточек
+.pGlasses p { font-size: u(14); line-height: u(20); min-height: u(40); max-width: u(240); }
+@include mobile { .pGlasses p { font-size: u(13); line-height: u(18); min-height: 0; max-width: none; } }
+.pGlasses p { text-wrap: balance; }
