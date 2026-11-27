@@ -1191,7 +1191,90 @@ function PlaceIcon() {
   );
 }
 
+// черновик 28.11: варианты карточки места в попапе — ?pl=2 строка во всю ширину, 3 адрес главный, 4 как у людей + кнопка-маршрут
+function PlaceAlt({ r, v, k }: { r: Rep; v: number; k: number }) {
+  const title = r.place || r.name || "Магазин";
+  const who = [r.place ? r.name : "", r.phone ? fmt(r.phone) : ""].filter(Boolean).join(" · ");
+  const icon = r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : <PlaceIcon />;
+  const call = r.phone && (
+    <a href={tel(r.phone)} className={s.repChip}>
+      <img src={callIcon} alt="" width={24} height={24} />
+      <span className={s.chipTxt}>Позвонить</span>
+    </a>
+  );
+  const route = r.map && (
+    <A href={mapHref(r.map)} className={s.repChip}>
+      <img src={routeIcon} alt="" width={24} height={24} />
+      <span className={s.chipTxt}>Маршрут</span>
+    </A>
+  );
+  const vk = r.vk && (
+    <A href={r.vk} className={s.repChip} aria-label="ВКонтакте">
+      <img src={vkIcon} alt="" width={24} height={24} />
+      <span className={s.chipTxt}>ВКонтакте</span>
+    </A>
+  );
+  if (v === 2)
+    return (
+      <div className={s.plRow} data-rep="" style={d(k)}>
+        {icon}
+        <div className={s.plMain}>
+          <p className={s.repName}>{title}</p>
+          {who && <p className={s.repSub}>{who}</p>}
+        </div>
+        <p className={s.plAddr}>
+          {r.note && <b>{r.note}</b>}
+        </p>
+        <div className={s.repChips}>
+          {call}
+          {route}
+          {vk}
+        </div>
+      </div>
+    );
+  if (v === 3)
+    return (
+      <div className={s.plAddrCard} data-rep="" style={d(k)}>
+        <div className={s.repWho}>
+          {icon}
+          <div>
+            <p className={s.plKind}>{title}</p>
+            <p className={s.repName}>{r.note || title}</p>
+            {who && <p className={s.repSub}>{who}</p>}
+          </div>
+        </div>
+        <div className={s.repChips}>
+          {call}
+          {route}
+          {vk}
+        </div>
+      </div>
+    );
+  // v4: как карточка человека, адрес — обычной строкой, маршрут — круглая кнопка рядом с «Позвонить»
+  return (
+    <div className={s.repCard} data-rep="" data-place="" style={d(k)}>
+      <div className={s.repWho}>
+        {icon}
+        <div>
+          <p className={s.repName}>{title}</p>
+          {(r.note || who) && <p className={s.repSub}>{r.note || who}</p>}
+        </div>
+      </div>
+      <div className={s.repChips}>
+        {call || vk}
+        {r.map && (
+          <A href={mapHref(r.map)} className={s.plRound} aria-label="Маршрут" title="Маршрут">
+            <img src={routeIcon} alt="" width={20} height={20} />
+          </A>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
+  const [pl, setPl] = useState(1);
+  useEffect(() => setPl(Number(new URLSearchParams(location.search).get("pl")) || 1), []);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     document.documentElement.style.overflow = "hidden";
@@ -1265,11 +1348,12 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
           )}
           {[people, places].map((list, gi) =>
             list.length ? (
-              <div key={gi} className={s.repGroup} data-group="" data-places={gi === 1 || undefined}>
+              <div key={gi} className={s.repGroup} data-group="" data-places={gi === 1 || undefined} data-pl={gi === 1 ? pl : undefined}>
                 {gi === 1 && people.length > 0 && <p className={s.repGroupTitle}>Магазины и офисы</p>}
                 {list.map((r) => {
                   const k = order.indexOf(r);
                   const place = gi === 1;
+                  if (place && pl > 1) return <PlaceAlt key={k} r={r} v={pl} k={k} />;
                   return (
                     <div key={k} className={s.repCard} data-rep="" data-place={place || undefined} data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
                       <div className={s.repWho}>
