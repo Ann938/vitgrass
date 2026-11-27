@@ -1912,7 +1912,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   }
 }
 
-// путь от зерна до стакана: значки на линии
+// путь от зерна до пользы: значки на линии
 .pPath {
   @include container;
   @include section;
@@ -2118,32 +2118,146 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
 .pFinal .btnPrimary { background: var(--yellow); color: var(--green); }
 .pFinal .btnOutlineGreen { box-shadow: inset 0 0 0 u(1.5) #fff; color: #fff; }
 
-// «От зерна до пользы» (27.11): фото-карточки шагов; ДВ — 5 в ряд с линией прогресса, МВ — листаются пальцем
+// «От зерна до пользы» (27.11): ДВ — пин-сцена, карточки едут горизонтально; МВ — свайп
 .pJourney {
-  @include container;
   @include section;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: u(36);
-  ol { list-style: none; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: u(16); padding-bottom: u(28); }
-  // линия под карточками, «прорисовывается» при появлении
-  ol::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: u(4); border-radius: u(4); background: linear-gradient(90deg, var(--green), #2e7d32 60%, var(--yellow)); transform-origin: left; transform: scaleX(0); transition: transform 1.6s var(--ease) 0.3s; }
-  ol:has(li[data-revealed])::after { transform: scaleX(1); }
-  li { position: relative; overflow: hidden; height: u(440); border-radius: u(28); background: var(--green); color: #fff; isolation: isolate; }
-  li::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 30, 10, 0) 35%, rgba(0, 30, 10, 0.88) 100%); }
-  li > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
-  @include hover { li:hover > img { transform: scale(1.07); } }
-  li > div { position: absolute; left: 0; right: 0; bottom: 0; padding: u(20); display: flex; flex-direction: column; gap: u(6); }
-  li h3 { font: 700 u(19) / 1.25 var(--font-sans), system-ui, sans-serif; }
-  li p { font: 500 u(14) / 1.4 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.82); }
-  // последний шаг — итог: жёлтая рамка
+  overflow: hidden;
+  min-height: 100vh;
+  ol { list-style: none; display: flex; gap: u(24); padding-inline: calc((100vw - #{u(1280)}) / 2); will-change: transform; }
+  li { position: relative; flex: 0 0 u(380); height: min(#{u(520)}, 62vh); border-radius: u(32); overflow: hidden; color: #fff; isolation: isolate; background: var(--green); }
+  li::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 30, 10, 0) 38%, rgba(0, 30, 10, 0.9) 100%); }
+  li > div:last-child { position: absolute; left: 0; right: 0; bottom: 0; padding: u(26); display: flex; flex-direction: column; gap: u(8); }
+  li h3 { font: 700 u(24) / 1.2 var(--font-sans), system-ui, sans-serif; }
+  li p { font: 500 u(15) / 1.45 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.85); }
   li:last-child { box-shadow: inset 0 0 0 u(3) var(--yellow); }
   @include mobile {
+    min-height: 0;
     gap: u(20);
-    ol { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: u(12); margin-inline: u(-16); padding: 0 u(16) u(20); scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
-    ol::after { left: u(16); right: u(16); }
-    li { flex: 0 0 78%; height: u(400); scroll-snap-align: start; border-radius: u(24); }
+    ol { overflow-x: auto; scroll-snap-type: x mandatory; gap: u(12); padding-inline: u(16); scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+    li { flex: 0 0 78%; height: u(400); scroll-snap-align: center; border-radius: u(24); }
+    li h3 { font-size: u(20); }
+    li p { font-size: u(14); }
   }
 }
-.pJNum { position: absolute; top: u(16); left: u(16); padding: u(6) u(12); border-radius: u(100); background: rgba(255, 255, 255, 0.92); color: var(--green); font: 700 u(15) / 1 var(--font-display), system-ui, sans-serif; }
+.pJTop { @include container; display: flex; align-items: flex-end; justify-content: space-between; gap: u(24); }
+.pJImg { position: absolute; inset: 0; z-index: -2; overflow: hidden; img { width: 116%; max-width: none; height: 100%; margin-left: -8%; object-fit: cover; } }
+.pJCount {
+  display: flex; align-items: baseline; gap: u(8); flex: none;
+  > span { @include display; font-size: u(56); line-height: 1; color: var(--heading); font-variant-numeric: tabular-nums; }
+  i { font-style: normal; font: 600 u(18) / 1 var(--font-sans), system-ui, sans-serif; color: var(--muted); }
+  b { display: block; width: u(160); height: u(4); margin-left: u(12); border-radius: u(4); background: rgba(0, 62, 21, 0.12); overflow: hidden; align-self: center; }
+  b span { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--yellow)); transform: scaleX(0); transform-origin: left; }
+  @include mobile { display: none; }
+}
+.pJNum { position: absolute; top: u(18); left: u(18); padding: u(7) u(13); border-radius: u(100); background: rgba(255, 255, 255, 0.92); color: var(--green); font: 700 u(15) / 1 var(--font-display), system-ui, sans-serif; }
 li:last-child > .pJNum { background: var(--yellow); }
+
+// первый экран товара: строка доверия над заголовком, теги — под описанием (27.11)
+.pEyebrow {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: u(8);
+  padding: u(7) u(14) u(7) u(10);
+  border-radius: u(100);
+  background: var(--soft);
+  font: 600 u(14) / 1.3 var(--font-sans), system-ui, sans-serif;
+  color: var(--green);
+  svg { flex: none; width: u(18); height: u(18); fill: none; stroke: var(--green); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  @include mobile { font-size: u(13); }
+}
+.pHeroText h1 { margin-top: u(-4); }
+.pTags { margin-top: u(-4); }
+
+// текст первого экрана — по верху фото (27.11)
+.pHero { align-items: start; }
+
+// «Что такое сок витграсс» (27.11): фото закреплено, пункт в центре экрана — крупный и тёмный
+.pPoints {
+  @include container;
+  @include section;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: u(64);
+  align-items: start;
+  ol { list-style: none; display: flex; flex-direction: column; gap: u(8); margin-top: u(28); }
+  li {
+    display: grid;
+    grid-template-columns: u(52) 1fr;
+    column-gap: u(12);
+    padding: u(22) 0;
+    border-top: 1px solid rgba(0, 62, 21, 0.12);
+    opacity: 0.32;
+    transform-origin: left center;
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+  li[data-on] { opacity: 1; }
+  span { grid-row: span 2; font: 700 u(16) / u(34) var(--font-display), system-ui, sans-serif; color: var(--star, #f39200); }
+  h3 { font: 700 u(26) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--heading); transition: font-size 0.5s var(--ease); }
+  li[data-on] h3 { font-size: u(32); }
+  p { margin-top: u(8); font: 500 u(18) / 1.5 var(--font-sans), system-ui, sans-serif; color: var(--body); transition: font-size 0.5s var(--ease); }
+  li[data-on] p { font-size: u(20); }
+  @include mobile {
+    grid-template-columns: 1fr;
+    gap: u(20);
+    ol { margin-top: u(16); }
+    li { grid-template-columns: u(36) 1fr; padding: u(16) 0; }
+    h3 { font-size: u(20); }
+    li[data-on] h3 { font-size: u(22); }
+    p { font-size: u(15); }
+    li[data-on] p { font-size: u(16); }
+  }
+  @media (prefers-reduced-motion: reduce) { li { opacity: 1; transition: none; } }
+}
+.pPointsImg {
+  position: sticky;
+  top: u(110);
+  img { width: 100%; height: u(620); object-fit: cover; border-radius: u(32); }
+  @include mobile { position: static; img { height: u(240); border-radius: u(24); } }
+}
+
+// «Как разморозить» (27.11): фото с плашкой «10 минут» + список способов с крупным временем
+.pThaw2 { @include container; @include section; display: flex; flex-direction: column; gap: u(28); }
+.pThawBody { display: grid; grid-template-columns: 1fr 1.15fr; gap: u(32); align-items: stretch; @include mobile { grid-template-columns: 1fr; gap: u(16); } }
+.pThawPic {
+  position: relative; min-height: u(520); border-radius: u(32); overflow: hidden; background: var(--soft);
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 0.6s var(--ease), transform 1.2s var(--ease); }
+  img[data-on] { opacity: 1; transform: none; }
+  @include mobile { min-height: u(260); border-radius: u(24); }
+}
+.pThawBadge {
+  position: absolute; left: u(16); right: u(16); bottom: u(16);
+  display: flex; align-items: center; gap: u(14); padding: u(12) u(16) u(12) u(12); border-radius: u(22);
+  background: var(--yellow); color: var(--green); box-shadow: 0 u(12) u(30) rgba(0, 0, 0, 0.18);
+  b { flex: none; padding: u(10) u(14); border-radius: u(16); background: var(--green); color: var(--yellow); @include display; font-size: u(20); }
+  span { font: 700 u(15) / 1.3 var(--font-sans), system-ui, sans-serif; }
+  @include mobile { b { font-size: u(16); padding: u(8) u(10); } span { font-size: u(13); } }
+}
+.pThawList {
+  list-style: none; display: flex; flex-direction: column; gap: u(12);
+  button {
+    width: 100%; display: grid; grid-template-columns: u(52) u(140) 1fr; align-items: center; gap: u(16);
+    padding: u(18) u(20); border: 0; border-radius: u(24); background: var(--card); text-align: left; cursor: pointer;
+    box-shadow: inset 0 0 0 u(2) transparent;
+    transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  button[data-on] { box-shadow: inset 0 0 0 u(2) var(--green), 0 u(14) u(30) rgba(0, 40, 14, 0.08); }
+  .pIco { width: u(52); height: u(52); background: var(--soft); transition: background 0.3s; svg { stroke: var(--green); transition: stroke 0.3s; } }
+  button[data-on] .pIco { background: var(--green); svg { stroke: var(--yellow); } }
+  @include mobile {
+    gap: u(8);
+    button { grid-template-columns: u(44) 1fr; row-gap: u(4); column-gap: u(12); padding: u(14); }
+    button[data-on] { transform: none; }
+    .pIco { width: u(44); height: u(44); grid-row: span 2; svg { width: u(22); height: u(22); } }
+  }
+}
+.pThawTime { @include display; font-size: u(24); line-height: 1.1; white-space: nowrap; color: var(--heading); @include mobile { font-size: u(20); } }
+.pThawText { display: flex; flex-direction: column; gap: u(4);
+  b { font: 700 u(17) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  > span { font: 500 u(14) / 1.45 var(--font-sans), system-ui, sans-serif; color: var(--muted); }
+  @include mobile { grid-column: 2; b { font-size: u(15); } > span { font-size: u(13); } }
+}

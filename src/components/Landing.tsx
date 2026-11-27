@@ -1154,7 +1154,7 @@ function Footer() {
 }
 
 // ---------- страница товара «Замороженный сок» (/sok-vitgrass) ----------
-// Структура: крошки → первый экран товара → что такое → от зерна до стакана → свойства → как принимать →
+// Структура: крошки → первый экран товара → что такое → от зерна до пользы → свойства → как принимать →
 // разморозка → сок или капсулы → где купить (города с окнами представителей) → вопросы → отзывы → другие продукты.
 // Для поиска: один h1, заголовки h2 по смыслу, JSON-LD Product + FAQPage + BreadcrumbList.
 const plain = (l: string) => l.replace(/\*\*/g, "").replace(/^- /, "");
@@ -1231,6 +1231,177 @@ const PIcon = ({ k }: { k: string }) => (
   </span>
 );
 
+// Пункты, которые по очереди становятся крупнее и темнее, когда доходят до середины экрана
+function ScrollPoints({ title, img, points }: { title: string; img: string; points: [string, string][] }) {
+  const list = useRef<HTMLOListElement>(null);
+  const [act, setAct] = useState(0);
+  useEffect(() => {
+    const items = Array.from(list.current?.children ?? []) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setAct(items.indexOf(e.target as HTMLElement))),
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section className={s.pPoints}>
+      <div className={s.pPointsImg}>
+        <img src={src(img)} alt="Ростки пшеницы в цехе BODAI" loading="lazy" />
+      </div>
+      <div>
+        <h2 className={s.h2} data-reveal>
+          {title}
+        </h2>
+        <ol ref={list}>
+          {points.map(([h, x], k) => (
+            <li key={h} data-on={k === act || undefined}>
+              <span>{String(k + 1).padStart(2, "0")}</span>
+              <h3>{h}</h3>
+              <p>{x}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// «От зерна до пользы»: на ДВ блок закрепляется, карточки едут горизонтально по скроллу (GSAP ScrollTrigger),
+// фото внутри — с параллаксом, сверху счётчик шага и полоса прогресса. На тач/МВ и при reduced-motion — обычная
+// лента со свайпом. Прогресс — в ref, React не перерисовывается во время скролла (стандарт house-motion-stack).
+function Journey({ title, lead, items }: { title: string; lead: string; items: [string, string, string][] }) {
+  const root = useRef<HTMLElement>(null);
+  const track = useRef<HTMLOListElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+  const num = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let ctx: { revert: () => void } | undefined;
+    let dead = false;
+    (async () => {
+      const { gsap } = await import("gsap");
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      if (dead) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        const mm = gsap.matchMedia();
+        // пин только там, где есть мышь и широкий экран: на телефоне он мешает листать
+        mm.add("(min-width: 1024px) and (pointer: fine)", () => {
+          const tr = track.current!;
+          const dist = () => tr.scrollWidth - tr.clientWidth;
+          let shown = -1;
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: el,
+              start: "top top",
+              end: () => "+=" + dist() * 2.4,
+              pin: true,
+              scrub: 0.8,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
+                const k = Math.min(items.length - 1, Math.round(self.progress * (items.length - 1)));
+                if (k !== shown && num.current) {
+                  shown = k;
+                  num.current.textContent = String(k + 1).padStart(2, "0");
+                }
+              },
+            },
+          });
+          tl.to(tr, { x: () => -dist(), ease: "none" }, 0);
+          // параллакс фото внутри карточек: картинка едет медленнее карточки
+          gsap.utils.toArray<HTMLElement>(tr.querySelectorAll("img")).forEach((img) => {
+            tl.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: "none" }, 0);
+          });
+          // карточки чуть «встают» по мере приближения
+          gsap.utils.toArray<HTMLElement>(tr.children).forEach((li, k) => {
+            tl.fromTo(li, { y: 30 + k * 14 }, { y: 0, ease: "power2.out", duration: 0.35 }, k * 0.12);
+          });
+        });
+        document.fonts?.ready.then(() => ScrollTrigger.refresh());
+      }, el);
+    })();
+    return () => {
+      dead = true;
+      ctx?.revert();
+    };
+  }, [items.length]);
+  return (
+    <section ref={root} className={s.pJourney}>
+      <div className={s.pJTop}>
+        <div className={s.pHead} data-reveal>
+          <h2 className={s.h2}>{title}</h2>
+          <p>{lead}</p>
+        </div>
+        <div className={s.pJCount} aria-hidden="true">
+          <span ref={num}>01</span>
+          <i>/ {String(items.length).padStart(2, "0")}</i>
+          <b>
+            <span ref={bar} />
+          </b>
+        </div>
+      </div>
+      <ol ref={track}>
+        {items.map(([img, t, x], k) => (
+          <li key={t}>
+            <div className={s.pJImg}>
+              <img src={src(img)} alt={t} loading="lazy" />
+            </div>
+            <span className={s.pJNum}>{String(k + 1).padStart(2, "0")}</span>
+            <div>
+              <h3>{t}</h3>
+              <p>{x}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+// «Как разморозить»: слева фото с плашкой «10 минут», справа способы с крупным временем.
+// Наведение/нажатие подсвечивает способ и меняет фото.
+function Thaw({ data }: { data: { title: string; lead: string; badge: string[]; items: [string, string, string, string, string][]; note: string } }) {
+  const [act, setAct] = useState(0);
+  return (
+    <section className={s.pThaw2}>
+      <div className={s.pHead} data-reveal>
+        <h2 className={s.h2}>{data.title}</h2>
+        <p>{data.lead}</p>
+      </div>
+      <div className={s.pThawBody}>
+        <div className={s.pThawPic} data-reveal>
+          {data.items.map(([, , t, , img], k) => (
+            <img key={t} src={src(img)} alt={k === act ? t : ""} loading="lazy" data-on={k === act || undefined} />
+          ))}
+          <div className={s.pThawBadge}>
+            <b>{data.badge[0]}</b>
+            <span>{data.badge[1]}</span>
+          </div>
+        </div>
+        <ul className={s.pThawList}>
+          {data.items.map(([ic, time, t, x], k) => (
+            <li key={t} data-reveal style={d(k)}>
+              <button type="button" data-on={k === act || undefined} onClick={() => setAct(k)} onMouseEnter={() => setAct(k)} aria-pressed={k === act}>
+                <PIcon k={ic} />
+                <span className={s.pThawTime}>{time}</span>
+                <span className={s.pThawText}>
+                  <b>{t}</b>
+                  <span>{x}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className={s.pNote}>{data.note}</p>
+    </section>
+  );
+}
+
 function JuicePage() {
   const j = juicePage;
   const capsProduct = products.items.find((p) => p.name.startsWith("Сублим")) as unknown as { shops: Shop[] } | undefined;
@@ -1252,13 +1423,19 @@ function JuicePage() {
           <img src={src(j.img)} alt="Замороженный сок витграсс в порционных контейнерах" />
         </div>
         <div className={s.pHeroText} data-reveal style={d(1)}>
-          <p className={s.tags}>
+          <p className={s.pEyebrow}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21V8M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
+            </svg>
+            {j.eyebrow}
+          </p>
+          <h1>{j.h1}</h1>
+          <p className={s.pLead}>{j.lead}</p>
+          <p className={`${s.tags} ${s.pTags}`}>
             {j.tags.map((t) => (
               <span key={t}>{t}</span>
             ))}
           </p>
-          <h1>{j.h1}</h1>
-          <p className={s.pLead}>{j.lead}</p>
           <ul className={s.pFacts}>
             {j.facts.map(([n, t]) => (
               <li key={t}>
@@ -1276,37 +1453,10 @@ function JuicePage() {
         </div>
       </section>
 
-      {/* что такое */}
-      <section className={s.pWhat}>
-        <img src={src(j.what.img)} alt="Ростки пшеницы в цехе BODAI" loading="lazy" data-reveal />
-        <div data-reveal style={d(1)}>
-          <h2 className={s.h2}>{j.what.title}</h2>
-          <blockquote>{j.what.quote}</blockquote>
-          {j.what.text.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
-      </section>
+      {/* что такое: фото закреплено, пункты подсвечиваются по скроллу */}
+      <ScrollPoints title={j.what.title} img={j.what.img} points={j.what.points} />
 
-      {/* путь: зерно → польза — фото-карточки по шагам */}
-      <section className={s.pJourney}>
-        <div className={s.pHead} data-reveal>
-          <h2 className={s.h2}>{j.steps.title}</h2>
-          <p>{j.steps.lead}</p>
-        </div>
-        <ol>
-          {j.steps.items.map(([img, t, x], k) => (
-            <li key={t} data-reveal style={d(k)}>
-              <img src={src(img)} alt={t} loading="lazy" />
-              <span className={s.pJNum}>{String(k + 1).padStart(2, "0")}</span>
-              <div>
-                <h3>{t}</h3>
-                <p>{x}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <Journey title={j.steps.title} lead={j.steps.lead} items={j.steps.items} />
 
       <Compound />
 
@@ -1335,26 +1485,7 @@ function JuicePage() {
         <p className={s.pNote}>{j.dose.note}</p>
       </section>
 
-      {/* разморозка */}
-      <section className={s.pThaw}>
-        <div className={s.pThawHead} data-reveal>
-          <h2 className={s.h2}>{j.thaw.title}</h2>
-          <div className={s.pBadge}>
-            <b>{j.thaw.badge[0]}</b>
-            <span>{j.thaw.badge[1]}</span>
-          </div>
-        </div>
-        <ul className={s.pThawGrid}>
-          {j.thaw.items.map(([ic, t, x], k) => (
-            <li key={t} data-reveal style={d(k)}>
-              <PIcon k={ic} />
-              <h3>{t}</h3>
-              <p>{x}</p>
-            </li>
-          ))}
-        </ul>
-        <p className={s.pNote}>{j.thaw.note}</p>
-      </section>
+      <Thaw data={j.thaw} />
 
       {/* сок или капсулы — две карточки, в каждой своя покупка */}
       <section className={s.pCompare}>
@@ -1503,13 +1634,19 @@ function FlourPage() {
       <section className={s.pHero}>
         <PGallery imgs={f.imgs} alt={f.h1} />
         <div className={s.pHeroText} data-reveal style={d(1)}>
-          <p className={s.tags}>
+          <p className={s.pEyebrow}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21V8M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
+            </svg>
+            {f.eyebrow}
+          </p>
+          <h1>{f.h1}</h1>
+          <p className={s.pLead}>{f.lead}</p>
+          <p className={`${s.tags} ${s.pTags}`}>
             {f.tags.map((t) => (
               <span key={t}>{t}</span>
             ))}
           </p>
-          <h1>{f.h1}</h1>
-          <p className={s.pLead}>{f.lead}</p>
           <ul className={s.pFacts}>
             {f.facts.map(([n, t]) => (
               <li key={t}>
