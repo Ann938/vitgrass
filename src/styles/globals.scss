@@ -96,3 +96,6 @@ ol {
     transform: none !important;
   }
 }
+
+// без одиноких слов в последней строке (вместе с типографом в content.ts)
+p, li, h1, h2, h3, h4, figcaption, blockquote { text-wrap: pretty; }

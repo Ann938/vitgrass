@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   advantages,
   cities,
@@ -345,17 +345,17 @@ function ShopButtons({ shops }: { shops: Shop[] }) {
 }
 
 // ---------- витрина продуктов — варианты (черновик 27.11): ?pv=1 карточки с описанием, 2 — зигзаг, 3 — переключатель ----------
-type ShowP = { name: string; img: string; tags: string[]; page?: string; shops?: Shop[]; href: string; cta: string; text: string; points: string[] };
+type ShowP = { name: string; img: string; tags: string[]; page?: string; shops?: Shop[]; href: string; cta: string; text: string; points: string[]; long?: string; more?: string[][] };
 function showItems(): ShowP[] {
   return showcase.items
     .map((x) => {
       const p = products.items.find((y) => y.name.startsWith(x.key)) as unknown as Omit<ShowP, "text" | "points"> | undefined;
-      return p ? { ...p, text: x.text, points: x.points } : null;
+      return p ? { ...p, text: x.text, points: x.points, long: x.long, more: x.more } : null;
     })
     .filter(Boolean) as ShowP[];
 }
 const cityCount = () => cities.items.length;
-function ShowActions({ p }: { p: ShowP }) {
+function ShowActions({ p, noMore }: { p: ShowP; noMore?: boolean }) {
   return (
     <div className={s.svActs}>
       {p.shops ? (
@@ -365,7 +365,7 @@ function ShowActions({ p }: { p: ShowP }) {
           {p.cta}
         </A>
       )}
-      {p.page && (
+      {p.page && !noMore && (
         <a href={`${base}/${p.page}/`} className={s.svMore}>
           Подробнее о продукте
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -421,6 +421,9 @@ function PartnerTile() {
 function ScrollShow({ items }: { items: ShowP[] }) {
   const [act, setAct] = useState(0);
   const list = useRef<HTMLOListElement>(null);
+  // «О товаре» — в строке с цифрами справа (выбран 28.11); название и фото тоже ведут на страницу товара
+  const cur = items[act];
+  const about = (p: ShowP) => (p.page ? `${base}/${p.page}/` : undefined);
   useEffect(() => {
     const els = Array.from(list.current?.children ?? []) as HTMLElement[];
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setAct(els.indexOf(e.target as HTMLElement))), { rootMargin: "-45% 0px -45% 0px" });
@@ -434,6 +437,7 @@ function ScrollShow({ items }: { items: ShowP[] }) {
           {items.map((p, k) => (
             <img key={p.name} src={src(p.img)} alt={k === act ? p.name : ""} data-on={k === act || undefined} />
           ))}
+          {about(cur) && <a href={about(cur)} className={s.scrFrameLink} aria-label={`${cur.name}: о товаре`} />}
           <span className={s.scrCount}>
             {String(act + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
           </span>
@@ -442,20 +446,58 @@ function ScrollShow({ items }: { items: ShowP[] }) {
       <ol ref={list} className={s.scrList}>
         {items.map((p, k) => (
           <li key={p.name} data-on={k === act || undefined}>
-            <img className={s.scrMobImg} src={src(p.img)} alt="" loading="lazy" />
-            <p className={s.tags}>
-              {p.tags.map((x) => (
-                <span key={x}>{x}</span>
+            <div className={s.scrMobWrap}>
+              {about(p) ? (
+                <a href={about(p)} tabIndex={-1} aria-hidden="true">
+                  <img className={s.scrMobImg} src={src(p.img)} alt="" loading="lazy" />
+                </a>
+              ) : (
+                <img className={s.scrMobImg} src={src(p.img)} alt="" loading="lazy" />
+              )}
+            </div>
+            <h3 className={s.scrHead}>{about(p) ? <a href={about(p)} className={s.scrTitleLink}>{p.name}</a> : p.name}</h3>
+            <p className={s.svText}>
+              {/* \n в тексте — перенос только на ДВ */}
+              {(p.long ?? p.text).split("\n").map((x, i) => (
+                <Fragment key={i}>
+                  {i > 0 && <>{" "}<br className={s.brDesk} /></>}
+                  {x}
+                </Fragment>
               ))}
             </p>
-            <h3>{p.name}</h3>
-            <p className={s.svText}>{p.text}</p>
-            <ul className={s.svPoints}>
-              {p.points.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-            <ShowActions p={p} />
+            {!!p.more?.length && (
+              <dl className={s.scrFacts}>
+                {p.more.map(([h, x]) => (
+                  <div key={h + x}>
+                    <dt>{h}</dt>
+                    <dd>{x}</dd>
+                  </div>
+                ))}
+                {about(p) && (
+                  <div className={s.goFactLink}>
+                    <a href={about(p)} className={s.goText} aria-label={`${p.name}: о товаре`}>
+                      О товаре
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </a>
+                  </div>
+                )}
+              </dl>
+            )}
+            <div className={s.scrActs}>
+              {p.shops ? (
+                p.shops.map((m, i) => (
+                  <A key={m.mp} href={m.href} className={i === 0 ? s.btnPrimary : s.btnOutlineGreen} data-label={i === 0 ? undefined : m.label} aria-label={`Купить на ${m.label}`}>
+                    {m.label}
+                  </A>
+                ))
+              ) : (
+                <A href={p.href} className={s.btnPrimary}>
+                  {p.cta}
+                </A>
+              )}
+            </div>
           </li>
         ))}
       </ol>
@@ -648,7 +690,8 @@ const Leaf = () => (
   </svg>
 );
 
-function Compound() {
+// alt — проба 27.11 (вариант 5): вместо сердца фото Алины с бокалом сока
+function Compound({ alt }: { alt?: boolean }) {
   const Card = ({ c, k, n }: { c: { title: string; text: string }; k: number; n: number }) => (
     <li className={s.propCard} data-reveal style={d(k)}>
       <PropIcon k={n} />
@@ -671,9 +714,16 @@ function Compound() {
             <Card key={c.title} c={c} k={k} n={k} />
           ))}
         </ul>
-        <div className={s.heart} data-reveal>
-          <img src={src("/img/heart.webp")} alt="Сердце из ростков пшеницы и стакан сока" loading="lazy" />
-        </div>
+        {alt ? (
+          <figure className={s.heartAlt} data-reveal>
+            {/* фото только на ДВ, без подписи (на МВ блок скрыт) */}
+            <img src={src("/img/alina-field.webp")} alt="Алина, основатель BODAI, с подносом ростков пшеницы" loading="lazy" />
+          </figure>
+        ) : (
+          <div className={s.heart} data-reveal>
+            <img src={src("/img/heart.webp")} alt="Сердце из ростков пшеницы и стакан сока" loading="lazy" />
+          </div>
+        )}
         <ul className={s.propCol}>
           {compound.right.map((c, k) => (
             <Card key={c.title} c={c} k={k} n={k + 3} />
@@ -2412,7 +2462,7 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
       <main>
         <Hero />
         <Products v={productsV} />
-        <Compound />
+        <Compound alt={productsV === 5} />
         <Advantages />
         {withStats && <Stats />}
         {withMap ? (

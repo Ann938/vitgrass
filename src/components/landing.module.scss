@@ -3041,3 +3041,122 @@ li:last-child > .pJNum { background: var(--yellow); }
   @include hover { background: var(--green); svg { stroke: #fff; transform: rotate(45deg); } }
 }
 .svCards h3 { align-items: flex-start; }
+
+// вариант 5, ред. 2: три факта с пояснением вместо тегов
+.scrFacts {
+  list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: u(10); max-width: u(600); margin-top: u(4);
+  li { display: flex; flex-direction: column; gap: u(6); padding: u(16); border-radius: u(20); background: var(--card); }
+  b { font: 700 u(16) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--green); }
+  span { font: 500 u(14) / 1.4 var(--font-sans), system-ui, sans-serif; color: var(--body); }
+  @include mobile { grid-template-columns: 1fr; gap: u(6); li { flex-direction: row; align-items: baseline; gap: u(8); padding: u(10) u(12); background: var(--soft); } b { flex: none; font-size: u(15); } span { font-size: u(14); } }
+}
+.scrList .svMore { align-self: center; }
+.scrFacts { @include mobile { li { flex-direction: column; align-items: flex-start; gap: u(2); } } }
+
+// проба 27.11: фото Алины вместо сердца (только ДВ, вариант 5)
+.heartAlt {
+  position: relative; flex: 1; align-self: stretch; min-height: u(514); margin: 0; overflow: hidden; border-radius: u(32); background: #d6d7cf;
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: transform 1.2s var(--ease); }
+  @include hover { &:hover img { transform: scale(1.04); } }
+  figcaption { position: absolute; left: u(16); bottom: u(16); display: flex; flex-direction: column; gap: u(2); padding: u(10) u(16); border-radius: u(16); background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px); }
+  b { font: 700 u(16) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--green); }
+  span { font: 500 u(13) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--body); }
+  @include mobile { display: none; }
+}
+
+// вариант 5, ред. 3: цифры строкой через тонкие линии вместо карточек; название — ссылка со стрелкой
+.scrList .scrFacts {
+  display: flex; max-width: u(560); margin: u(4) 0 u(4); padding: u(18) 0; border-top: 1px solid var(--line, rgba(0, 62, 21, 0.12)); border-bottom: 1px solid var(--line, rgba(0, 62, 21, 0.12));
+  > div { flex: 1; display: flex; flex-direction: column; gap: u(4); padding: 0 u(18); }
+  > div:first-child { padding-left: 0; }
+  > div + div { border-left: 1px solid var(--line, rgba(0, 62, 21, 0.12)); }
+  dt { font: 700 u(26) / 1.1 var(--font-sans), system-ui, sans-serif; color: var(--green); white-space: nowrap; letter-spacing: -0.01em; }
+  dd { margin: 0; font: 500 u(14) / 1.35 var(--font-sans), system-ui, sans-serif; color: var(--body); }
+  @include mobile { padding: u(14) 0; > div { padding: 0 u(10); } dt { font-size: u(19); } dd { font-size: u(12.5); } }
+}
+.scrTitle {
+  display: inline-flex; align-items: center; gap: u(10); color: inherit;
+  svg { flex: none; width: u(28); height: u(28); padding: u(6); border-radius: 50%; background: var(--soft); fill: none; stroke: var(--green); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease), background 0.3s, stroke 0.3s; }
+  @include hover { &:hover svg { background: var(--green); stroke: #fff; transform: rotate(45deg); } }
+  @include mobile { svg { width: u(24); height: u(24); padding: u(5); } }
+}
+
+.scrActs {
+  display: flex; flex-wrap: wrap; gap: u(12); margin-top: u(8);
+  > * { flex: none; width: u(190); }
+  @include mobile { display: grid; grid-template-columns: 1fr 1fr; gap: u(8); > * { width: auto; } > :only-child, > :first-child:nth-last-child(odd):not(:only-child) { grid-column: auto; } > :nth-child(3) { grid-column: 1 / -1; } }
+}
+// «О продукте» — второстепенная: мягкая заливка без рамки, стрелка сдвигается при наведении
+.scrAbout {
+  @include btn-base;
+  gap: u(8); background: var(--soft); color: var(--green); transition: background 0.3s var(--ease);
+  svg { width: u(18); height: u(18); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+  @include hover { &:hover { background: color-mix(in srgb, var(--soft) 80%, var(--green)); svg { transform: translateX(u(4)); } } }
+}
+// ред. 4: две цифры; «О продукте» — круглая стрелка у названия
+.scrList .scrFacts { max-width: u(400); }
+.scrHead {
+  display: flex; align-items: center; gap: u(16);
+  h3 { min-width: 0; }
+}
+.scrGo {
+  flex: none; display: grid; place-items: center; width: u(52); height: u(52); border-radius: 50%; box-shadow: inset 0 0 0 u(1.5) var(--green); color: var(--green);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  svg { width: u(22); height: u(22); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+  @include hover { &:hover { background: var(--green); color: #fff; svg { transform: rotate(45deg); } } }
+  @include mobile { width: u(40); height: u(40); svg { width: u(18); height: u(18); } }
+}
+.scrActs { @include mobile { > :only-child { grid-column: 1 / -1; } } }
+.scrList .svText { text-wrap: balance; max-width: u(540); }
+.scrList h3.scrHead { display: block; text-wrap: balance; }
+.scrList .scrGo { display: inline-grid; vertical-align: middle; margin-left: u(8); margin-top: u(-6); }
+.brDesk { @include mobile { display: none; } }
+
+// ===== черновик: где ссылка «О товаре» (?go=1..4) =====
+.scrTitleLink { color: inherit; background: linear-gradient(currentColor, currentColor) 0 100% / 0 u(2) no-repeat; transition: background-size 0.4s var(--ease); @include hover { &:hover { background-size: 100% u(2); } } }
+.scrFrameLink { position: absolute; inset: 0; z-index: 1; }
+.scrCount { z-index: 2; }
+.scrMobWrap { position: relative; display: none; @include mobile { display: block; } }
+.goText {
+  display: inline-flex; align-items: center; gap: u(6); color: var(--green); font: 600 u(16) / 1 var(--font-sans), system-ui, sans-serif; white-space: nowrap;
+  svg { width: u(18); height: u(18); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+  @include hover { &:hover svg { transform: translateX(u(4)); } }
+}
+.scrActs { align-items: center; > .goText { width: auto; margin-left: u(12); } }
+.scrActs .goText { @include mobile { grid-column: 1 / -1; justify-self: center; margin: u(4) 0 0; } }
+.goFactLink { display: flex; align-items: center; justify-content: flex-end; border-left: 0 !important; }
+.goChip {
+  position: absolute; right: u(20); bottom: u(20); z-index: 2; display: inline-flex; align-items: center; gap: u(8); height: u(48); padding: 0 u(8) 0 u(20); border-radius: u(100);
+  background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); color: var(--green); font: 600 u(16) / 1 var(--font-sans), system-ui, sans-serif; transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  svg { width: u(32); height: u(32); padding: u(7); border-radius: 50%; background: var(--green); fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+  @include hover { &:hover { background: var(--green); color: #fff; svg { background: #fff; stroke: var(--green); transform: translateX(u(2)); } } }
+  @include mobile { right: u(10); bottom: u(10); height: u(40); font-size: u(14); padding-left: u(14); svg { width: u(28); height: u(28); padding: u(6); } }
+}
+.goBuy {
+  position: relative; flex: none; width: u(190);
+  summary { list-style: none; cursor: pointer; width: 100%; &::-webkit-details-marker { display: none; } }
+  @include mobile { width: auto; grid-column: 1 / -1; }
+}
+.goBuyMenu {
+  position: absolute; left: 0; right: 0; top: calc(100% + #{u(8)}); z-index: 5; display: flex; flex-direction: column; padding: u(6); border-radius: u(20); background: #fff; box-shadow: 0 u(16) u(40) rgba(0, 40, 14, 0.16);
+  a { display: flex; align-items: center; gap: u(10); padding: u(12) u(14); border-radius: u(14); color: var(--heading); font: 600 u(16) / 1 var(--font-sans), system-ui, sans-serif; transition: background 0.2s; @include hover { &:hover { background: var(--soft); } } }
+  i { width: u(10); height: u(10); border-radius: 50%; background: #a73afd; &[data-mp="ozon"] { background: #005bff; } }
+}
+.scrList .scrFacts > .goFactLink { flex-direction: row; justify-content: flex-end; align-items: center; }
+
+// ===== вариант 5, итог 28.11: одна колонка — текст, цифры и кнопки одной ширины =====
+// цифры и «О товаре» — три равные колонки; «О товаре» прижата вправо, на одной линии с правым краем кнопок
+.scrList { --col: #{u(520)}; }
+.scrList .svText { max-width: var(--col); }
+.scrList .scrFacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: var(--col); }
+.scrList .scrFacts > div { padding: 0 u(18); }
+.scrList .scrFacts > div:first-child { padding-left: 0; }
+.scrList .scrFacts > .goFactLink { padding-right: 0; }
+.scrList .scrActs { display: grid; grid-template-columns: 1fr 1fr; gap: u(12); width: 100%; max-width: var(--col); > * { width: auto; } > :only-child { grid-column: 1 / -1; } }
+@include mobile {
+  .scrList .scrFacts { grid-template-columns: 1fr 1fr; row-gap: u(12); }
+  .scrList .scrFacts > div { padding: 0 u(10); }
+  .scrList .scrFacts > .goFactLink { grid-column: 1 / -1; justify-content: flex-start; padding: u(12) 0 0; border-top: 1px solid var(--line, rgba(0, 62, 21, 0.12)) !important; }
+}
+// одна кнопка на ДВ — шириной в половину колонки, как у WB/Ozon; на МВ — во всю ширину
+.scrList .scrActs > :only-child { grid-column: auto; @include mobile { grid-column: 1 / -1; } }
