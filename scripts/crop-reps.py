@@ -27,6 +27,7 @@ spec = {
  'оля оренбург.webp': ('olga-oren', 1440, 840, 640, 560),
  'Алеся.webp': ('alesya-nch', 1280, 794, 520, 500),
  'дмировград.webp': ('elvira-dmg', 1080, 605, 700, 460),
+ 'елабуга лейсан.webp': ('leysan-elb', 1080, 470, 640, 440),
 }
 names = os.listdir(SRC)
 tiles = []
