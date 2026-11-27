@@ -1453,7 +1453,6 @@ function CapsPage() {
       <section className={s.pHero}>
         <PGallery imgs={c.imgs} alt={c.h1} />
         <div className={s.pHeroText} data-reveal style={d(1)}>
-          <Eyebrow text={c.eyebrow} />
           <h1>{c.h1}</h1>
           <p className={s.pLead}>{c.lead}</p>
           <p className={`${s.tags} ${s.pTags}`}>
@@ -1591,12 +1590,6 @@ function JuicePage() {
           <img src={src(j.img)} alt="Замороженный сок витграсс в порционных контейнерах" />
         </div>
         <div className={s.pHeroText} data-reveal style={d(1)}>
-          <p className={s.pEyebrow}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21V8M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
-            </svg>
-            {j.eyebrow}
-          </p>
           <h1>{j.h1}</h1>
           <p className={s.pLead}>{j.lead}</p>
           <p className={`${s.tags} ${s.pTags}`}>
@@ -1785,12 +1778,6 @@ function FlourPage() {
       <section className={s.pHero}>
         <PGallery imgs={f.imgs} alt={f.h1} />
         <div className={s.pHeroText} data-reveal style={d(1)}>
-          <p className={s.pEyebrow}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21V8M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
-            </svg>
-            {f.eyebrow}
-          </p>
           <h1>{f.h1}</h1>
           <p className={s.pLead}>{f.lead}</p>
           <p className={`${s.tags} ${s.pTags}`}>
