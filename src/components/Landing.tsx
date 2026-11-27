@@ -1287,7 +1287,7 @@ function Footer() {
 // Структура: крошки → первый экран товара → что такое → от зерна до пользы → свойства → как принимать →
 // разморозка → сок или капсулы → где купить (города с окнами представителей) → вопросы → отзывы → другие продукты.
 // Для поиска: один h1, заголовки h2 по смыслу, JSON-LD Product + FAQPage + BreadcrumbList.
-const plain = (l: string) => l.replace(/\*\*/g, "").replace(/^- /, "");
+const plain = (l: string) => l.replace(/\*\*/g, "").replace(/^- /, "").replace(/\[(.+?)\]\((.+?)\)/g, "$1");
 function JuiceLd() {
   const url = `${base}/${juicePage.slug}/`;
   const ld = [
@@ -1932,7 +1932,7 @@ function FlourLd() {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: f.faq.items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a.join(" ") } })),
+      mainEntity: f.faq.items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a.map(plain).join(" ") } })),
     },
     {
       "@context": "https://schema.org",
