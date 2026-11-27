@@ -1181,6 +1181,17 @@ function PlaceWho({ r }: { r: Rep }) {
     </div>
   );
 }
+// заглушка аватара представителя без фото — в стиле значка магазина (28.11)
+function PersonIcon() {
+  return (
+    <span className={s.placeIcon} aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8.5" r="3.8" />
+        <path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6" />
+      </svg>
+    </span>
+  );
+}
 // значок магазина вместо фото, если фото нет
 function PlaceIcon() {
   return (
@@ -1223,6 +1234,8 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
         const cards = Array.from(g.querySelectorAll<HTMLElement>("[data-rep]"));
         const wraps = cards.map((c) => {
           if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
+          // 28.11: на ДВ кнопка всегда справа (длинное название переносится); перенос считаем только на МВ
+          if (window.matchMedia("(min-width: 1024px)").matches) return false;
           return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
         });
         wraps.forEach((_, i) => res.push(wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
@@ -1230,6 +1243,15 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
       setStack(res);
     };
     measure();
+    // 28.11: окно появляется с анимацией (уже) и шрифт может догружаться — замер повторяем,
+    // иначе карточки в Альметьевске ошибочно уходили в «кнопки снизу»
+    const t1 = setTimeout(measure, 450);
+    document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      clearTimeout(t1);
+      window.removeEventListener("resize", measure);
+    };
   }, [city, n]);
   const title = n > 1 ? `Представители в ${city.loc}` : `Заказать в ${city.loc}`;
   const lead = !n ? "Контакты представителя уточняются" : n > 1 ? "Выберите, с кем связаться для заказа" : "Свяжитесь с представителем для заказа";
@@ -1274,7 +1296,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                     <div key={k} className={s.repCard} data-rep="" data-place={place || undefined} data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
                       <div className={s.repWho}>
                         {/* фото есть не у всех: у человека без фото круг не показываем, у места — значок магазина */}
-                        {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : null}
+                        {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
                         {place ? <PlaceWho r={r} /> : <RepWho r={r} />}
                       </div>
                       {(r.phone || r.vk || r.map) && (

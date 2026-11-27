@@ -3235,7 +3235,8 @@ li:last-child > .pJNum { background: var(--yellow); }
 }
 
 // 28.11: на МВ сначала «Что внутри» (состав), потом заголовок и карточки свойств
-@include mobile { .compound > .inside { order: -1; } }
+// только на страницах товаров; на главной «Что внутри» остаётся после свойств
+@include mobile { .pMain .compound > .inside { order: -1; } }
 .onlyDeskInline { @include mobile { display: none; } }
 .onlyMobInline { display: none; @include mobile { display: inline; } }
 .scrList .goText > span { font: inherit; color: inherit; }
@@ -3244,6 +3245,10 @@ li:last-child > .pJNum { background: var(--yellow); }
 .repCard[data-place] .repPhoto, .repCard[data-place] .placeIcon { border-radius: 50%; }
 .repCard[data-place] .repSub + .repSub { margin-top: u(2); }
 // между «Что внутри» и «Свойствами» — как между блоками (40+40 = 80px): gap 24 + 56
-@include mobile { .compound > .inside { margin-bottom: u(56); } }
+@include mobile { .pMain .compound > .inside { margin-bottom: u(56); } }
 // 28.11: адрес в попапе без пунктира — ссылку обозначает значок метки; при наведении адрес и метка заливаются зелёным
 .repAddrLink { text-decoration: none; }
+.repCard .placeIcon { border-radius: 50%; }
+.repCard .repName { text-wrap: balance; }
+// заглушка аватара на МВ — размера фото (48)
+@include mobile { .repCard .placeIcon { width: u(48); height: u(48); svg { width: u(22); height: u(22); } } }
