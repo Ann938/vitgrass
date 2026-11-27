@@ -1533,6 +1533,27 @@ function Versus({ data, juiceAction, capsAction }: { data: CmpData; juiceAction:
   );
 }
 
+// баннер «другой формат сока» вместо сравнения (27.11)
+function CrossBanner({ data, action }: { data: { title: string; text: string; img: string; page: string; more: string }; action?: ReactNode }) {
+  return (
+    <section className={s.pCross}>
+      <div className={s.pCrossBox} data-reveal>
+        <img src={src(data.img)} alt="" loading="lazy" />
+        <div>
+          <h2>{data.title}</h2>
+          <p>{data.text}</p>
+          <div className={s.pCrossBtns}>
+            <a href={`${base}/${data.page}/`} className={s.btnPrimary}>
+              {data.more}
+            </a>
+            {action}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Кнопка «наверх»: появляется, когда человек ушёл ниже первого экрана и начал листать вверх
 function ToTop() {
   const [on, setOn] = useState(false);
@@ -1752,15 +1773,7 @@ function CapsPage() {
 
       <DoseCourse title={c.dose.title} lead={c.dose.lead} days={c.dose.days} perDay={c.dose.perDay} />
 
-      <Versus
-        data={juicePage.compare}
-        juiceAction={
-          <a href={`${base}/${juicePage.slug}/`} className={s.btnOutlineGreen} data-label="Подробнее о соке">
-            Подробнее о соке
-          </a>
-        }
-        capsAction={<ShopButtons shops={caps.shops} />}
-      />
+      <CrossBanner data={c.cross} />
 
       <Faq data={c.faq} />
       <Reviews />
@@ -1861,19 +1874,7 @@ function JuicePage() {
 
       <ThawCard data={j.thaw} />
 
-      <Versus
-        data={j.compare}
-        juiceAction={
-          <a href="#cities" className={s.btnPrimary}>
-            {j.cta}
-          </a>
-        }
-        capsAction={
-          <a href={`${base}/${capsPage.slug}/`} className={s.btnOutlineGreen} data-label="Подробнее о капсулах">
-            Подробнее о капсулах
-          </a>
-        }
-      />
+      <CrossBanner data={j.cross} />
 
       <Cities />
       <Faq />

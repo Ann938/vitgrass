@@ -2827,3 +2827,17 @@ li:last-child > .pJNum { background: var(--yellow); }
 .pCourse .pDoseHead { align-items: flex-start; }
 .pCourse .pCourseSum { margin-top: u(20); b { font-size: u(88); } span { font-size: u(18); } em { font-size: u(40); } @include mobile { b { font-size: u(56); } span { font-size: u(15); } em { font-size: u(28); } } }
 .pWhatCLead { text-wrap: balance; }
+// баннер «другой формат» (27.11)
+.pCross { @include container; @include section; }
+.pCrossBox {
+  display: grid; grid-template-columns: u(420) 1fr; align-items: center; gap: u(48); overflow: hidden;
+  padding: u(16) u(56) u(16) u(16); border-radius: u(40);
+  background: radial-gradient(120% 140% at 100% 0%, #1d6b33 0%, #003e15 55%, #00280e 100%); color: #fff;
+  > img { width: 100%; height: u(300); object-fit: cover; border-radius: u(28); }
+  > div { display: flex; flex-direction: column; gap: u(14); }
+  h2 { @include display; font-size: u(36); line-height: 1.2; color: #fff; text-wrap: balance; }
+  p { font: 500 u(18) / 1.5 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.8); max-width: u(560); }
+  .btnPrimary { background: var(--yellow); color: var(--green); }
+  @include mobile { grid-template-columns: 1fr; gap: u(18); padding: u(12) u(12) u(22); border-radius: u(28); > img { height: u(200); border-radius: u(20); } > div { padding: 0 u(8); } h2 { font-size: u(24); } p { font-size: u(15); } }
+}
+.pCrossBtns { display: flex; gap: u(10); flex-wrap: wrap; margin-top: u(8); @include mobile { > * { width: 100%; } } }

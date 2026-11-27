@@ -408,7 +408,7 @@ export const juicePage = {
   h1: "Замороженный сок витграсс",
   lead: "Сок молодых ростков пшеницы из нашего семейного хозяйства в Татарстане. Отжимаем его без нагрева и сразу замораживаем — так в соке сохраняются хлорофилл, 17 аминокислот, витамины A, C, E и группы B, калий, магний, железо и цинк. Привезёт представитель в вашем городе.",
   img: "/img/p-juice.webp",
-  imgs: ["/img/p-juice.webp", "/img/old/juice-hand.webp", "/img/old/juice-glass.webp", "/img/old/juice-drink.webp", "/img/old/sprouts-shelf.webp"],
+  imgs: ["/img/p-juice.webp", "/img/old/juice-glass.webp", "/img/hero-1.webp", "/img/old/sprouts-shelf.webp", "/img/reviews-bg.webp"], // только продукт и цех, без людей
   tags: ["Холодный отжим", "Курс на месяц — 30 порций"],
   facts: [
     ["до 5", "дней растут ростки"],
@@ -486,6 +486,14 @@ export const juicePage = {
       ["Привезёт представитель в вашем городе", true, false],
     ] as [string, boolean, boolean][],
   },
+  // баннер вместо сравнения: кому удобнее капсулы
+  cross: {
+    title: "Часто в дороге? Возьмите сок в капсулах",
+    text: "Тот же сок ростков пшеницы, только сухой: не нужна морозилка, банка помещается в сумку.",
+    img: "/img/p-caps.webp",
+    page: "sublimirovannyj-sok",
+    more: "Подробнее о капсулах",
+  },
   others: "Другие продукты BODAI",
 };
 
@@ -504,7 +512,7 @@ export const flourPage = {
   eyebrow: "Своё зерно и мельница · Республика Татарстан",
   h1: "Мука из фиолетовой пшеницы",
   lead: "Цельнозерновая обойная мука из своего зерна. Мелем зерно целиком на мельнице по старинной технологии — без улучшителей и добавок.",
-  imgs: ["/img/p-flour-violet.webp", "/img/old/flour-board.webp", "/img/old/bread-flour.webp", "/img/old/bread-board.webp", "/img/old/bake-alina.webp"],
+  imgs: ["/img/p-flour-violet.webp", "/img/old/flour-bag.webp", "/img/old/flour-board.webp", "/img/old/bread-flour.webp", "/img/old/bread-board.webp"], // только продукт, без людей
   tags: ["Цельнозерновая", "Обойный помол", "5 кг"],
   facts: [
     ["100%", "цельное зерно"],
@@ -579,7 +587,7 @@ export const capsPage = {
   eyebrow: "Собственное производство · Республика Татарстан",
   h1: "Сублимированный сок витграсс в капсулах",
   lead: "Сок молодых ростков пшеницы в растительных капсулах. Мы высушиваем его при сверхнизкой температуре, поэтому в нём сохраняются витамины, минералы и ферменты. Без консервантов, добавок и сахара — удобно принимать дома, на работе и в поездках.",
-  imgs: ["/img/p-caps.webp", "/img/old/caps-white.webp", "/img/old/sprouts-shelf.webp", "/img/old/juice-hand.webp", "/img/old/field-team.webp"],
+  imgs: ["/img/p-caps.webp", "/img/old/caps-info.webp", "/img/old/caps-white.webp", "/img/hero-1.webp", "/img/reviews-bg.webp"], // только продукт и цех, без людей
   tags: ["100% сухой сок", "Растительные капсулы"],
   facts: [
     ["60", "капсул в банке"],
@@ -624,6 +632,14 @@ export const capsPage = {
       { q: "Как хранить капсулы?", a: ["В закрытой банке, в сухом месте при комнатной температуре."] },
       { q: "Где купить?", a: ["Капсулы можно заказать на Wildberries и Ozon — с доставкой по всей России."] },
     ],
+  },
+  // баннер вместо сравнения: кому удобнее замороженный сок
+  cross: {
+    title: "Пьёте сок дома каждое утро? Попробуйте замороженный",
+    text: "Свежий сок холодного отжима со сладким весенним вкусом. Привезёт представитель в вашем городе.",
+    img: "/img/p-juice.webp",
+    page: "sok-vitgrass",
+    more: "Подробнее о замороженном соке",
   },
   others: "Другие продукты BODAI",
 };
