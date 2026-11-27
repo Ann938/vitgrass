@@ -3260,3 +3260,6 @@ li:last-child > .pJNum { background: var(--yellow); }
   .scrList .scrFacts > .goFactLink { padding: 0; border-top: 0 !important; }
   .scrList .scrActs { margin-top: u(8); }
 }
+
+// 28.11: на МВ сначала «Что внутри» (состав), потом заголовок и карточки свойств
+@include mobile { .compound > .inside { order: -1; } }
