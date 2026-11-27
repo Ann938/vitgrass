@@ -3243,3 +3243,5 @@ li:last-child > .pJNum { background: var(--yellow); }
 // 28.11: места — такие же карточки, как у представителей: круглый значок/фото того же размера
 .repCard[data-place] .repPhoto, .repCard[data-place] .placeIcon { border-radius: 50%; }
 .repCard[data-place] .repSub + .repSub { margin-top: u(2); }
+// между «Что внутри» и «Свойствами» — как между блоками (40+40 = 80px): gap 24 + 56
+@include mobile { .compound > .inside { margin-bottom: u(56); } }
