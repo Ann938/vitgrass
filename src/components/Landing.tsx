@@ -1633,16 +1633,9 @@ function OtherCard({ p, k }: { p: OtherP; k: number }) {
         <h3>
           <a href={href}>{name}</a>
         </h3>
-        <a href={href} className={s.productMore}>
-          Подробнее о продукте
+        <a href={href} className={s.btnPrimary}>
+          Подробнее
         </a>
-        {p.shops ? (
-          <ShopButtons shops={p.shops} />
-        ) : (
-          <a href={`${base}/${juicePage.slug}/#cities`} className={s.btnPrimary}>
-            Выбрать представителя
-          </a>
-        )}
       </div>
     </li>
   );
