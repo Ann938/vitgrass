@@ -1445,6 +1445,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   animation-delay: calc(var(--d, 0) * 70ms + 150ms);
 }
 .repWho { display: flex; align-items: center; gap: u(12); min-width: 0; padding: u(2) u(4) 0; > div { min-width: 0; } }
+.repPlace { margin-bottom: u(2); font: 500 u(13) / u(18) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repName { font: 700 u(20) / u(26) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
 .repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {

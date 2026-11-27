@@ -704,6 +704,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                 {/* фото есть не у всех: без фото круг не показываем */}
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
                 <div>
+                  {r.place && <p className={s.repPlace}>{r.place}</p>}
                   <p className={s.repName}>{repTitle(r)}</p>
                   {repSub(r) && <p className={s.repSub}>{repSub(r)}</p>}
                 </div>
