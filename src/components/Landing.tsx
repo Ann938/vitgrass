@@ -27,6 +27,7 @@ import {
 import Gallery, { type GalleryV } from "./Gallery";
 import s from "./landing.module.scss";
 import { callIcon, closeWhiteIcon, routeIcon, vkIcon } from "./repIcons";
+import { MAP_LAND, MAP_NEAR, MAP_PTS } from "./mapData";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const src = (p: string) => (p.startsWith("/") ? base + p : p);
@@ -586,6 +587,69 @@ function Advantages() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// ---------- карта представителей (черновик 27.11, /karta) ----------
+// Как у master-ban: тёмно-зелёная карта, точки городов пульсируют, от фермы в Бавлах к каждому городу
+// прорисовываются пунктиры; справа список городов. Наведение на город подсвечивает точку и линию,
+// клик открывает то же окно представителей. На МВ карта сверху, список — тот же, что в блоке «Выберите город».
+const HOME = "Бавлы";
+function CityMap() {
+  const [open, setOpen] = useState<City | null>(null);
+  const [hot, setHot] = useState<string | null>(null);
+  const close = useCallback(() => setOpen(null), []);
+  const [ref, seen] = useSeen<HTMLDivElement>(0.25);
+  const list = shownCities.filter((c) => MAP_PTS[c.name]);
+  const [hx, hy] = MAP_PTS[HOME];
+  return (
+    <section className={s.cmap} id="cities">
+      <div ref={ref} className={s.cmapBox} data-seen={seen || undefined}>
+        <div className={s.cmapHead}>
+          <p className={s.cmapKicker}>Сок витграсс по всей России</p>
+          <b className={s.cmapNum}>
+            <CountUp to={list.length} run={seen} />
+          </b>
+          <p className={s.cmapLead}>городов, где сок привезёт представитель — от Санкт-Петербурга до Новосибирска.</p>
+          <p className={s.cmapHint}>Наведите на город или выберите в списке</p>
+        </div>
+        <svg className={s.cmapSvg} viewBox="110 320 790 380" aria-hidden="true">
+          <path d={MAP_NEAR} className={s.cmapNear} />
+          <path d={MAP_LAND} className={s.cmapLand} />
+          {list.map((c, k) => {
+            const [x, y] = MAP_PTS[c.name];
+            if (c.name === HOME) return null;
+            return <line key={c.name} x1={hx} y1={hy} x2={x} y2={y} className={s.cmapLine} data-hot={hot === c.name || undefined} style={{ "--d": k } as CSSProperties} pathLength={1} />;
+          })}
+          {list.map((c, k) => {
+            const [x, y] = MAP_PTS[c.name];
+            const home = c.name === HOME;
+            return (
+              <g key={c.name} className={s.cmapPt} data-hot={hot === c.name || undefined} data-home={home || undefined} style={{ "--d": k } as CSSProperties} transform={`translate(${x} ${y})`}>
+                <circle r={home ? 14 : 9} className={s.cmapRing} />
+                <circle r={home ? 6 : 3.6} className={s.cmapDot} />
+                {(home || hot === c.name) && (
+                  <text y={home ? 34 : -14} className={s.cmapLabel} data-home={home || undefined}>
+                    {home ? "Ферма BODAI · Бавлы" : c.name}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+        <ul className={s.cmapList}>
+          {list.map((c) => (
+            <li key={c.name}>
+              <button type="button" data-hot={hot === c.name || undefined} onMouseEnter={() => setHot(c.name)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(c.name)} onBlur={() => setHot(null)} onClick={() => setOpen(c)}>
+                <i />
+                {c.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {open && <RepDialog city={open} onClose={close} />}
     </section>
   );
 }
@@ -2001,7 +2065,7 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
 // gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
-export default function Landing({ brand = "", bg, gallery, withStats, brandFont }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean }) {
+export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean; withMap?: boolean }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
@@ -2015,7 +2079,18 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont 
         <Compound />
         <Advantages />
         {withStats && <Stats />}
-        <Cities />
+        {withMap ? (
+          <>
+            <div className={s.onlyDesk}>
+              <CityMap />
+            </div>
+            <div className={s.onlyMob}>
+              <Cities />
+            </div>
+          </>
+        ) : (
+          <Cities />
+        )}
         <Story />
         {gallery && <Gallery v={gallery} />}
         <Reviews />

@@ -2717,3 +2717,56 @@ li:last-child > .pJNum { background: var(--yellow); }
   .pChkBlank { width: u(54); height: u(54); box-shadow: 0 0 0 u(3) var(--soft); .pIco { width: u(30); height: u(30); svg { width: u(16); height: u(16); } } }
   .pChkMark { width: u(28); height: u(28); }
 }
+
+// ---------- карта представителей (черновик 27.11) ----------
+.onlyDesk { @include mobile { display: none; } }
+.onlyMob { display: none; @include mobile { display: block; } }
+.cmap { @include container; @include section; }
+.cmapBox {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: u(330) 1fr u(220); grid-template-rows: 1fr;
+  min-height: u(620); border-radius: u(40);
+  background: radial-gradient(90% 120% at 55% 40%, #0d4a22 0%, #00280e 70%);
+  color: #fff;
+}
+.cmapHead { position: relative; z-index: 2; display: flex; flex-direction: column; gap: u(10); padding: u(48) 0 u(48) u(48); }
+.cmapKicker { font: 700 u(13) / 1.2 var(--font-sans), system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.cmapNum { @include display; font-size: u(160); line-height: 0.9; color: var(--yellow); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cmapLead { font: 500 u(20) / 1.4 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.9); }
+.cmapHint { margin-top: auto; font: 500 u(14) / 1.4 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.5); }
+.cmapSvg { position: absolute; inset: 0 u(200) 0 u(240); width: calc(100% - #{u(440)}); height: 100%; }
+.cmapNear { fill: rgba(255, 255, 255, 0.035); }
+.cmapLand { fill: rgba(255, 255, 255, 0.09); stroke: rgba(255, 255, 255, 0.18); stroke-width: 0.6; }
+.cmapLine {
+  stroke: rgba(255, 237, 0, 0.45); stroke-width: 1; stroke-dasharray: 0.012 0.012; fill: none;
+  stroke-dashoffset: 1; opacity: 0; transition: opacity 0.6s, stroke 0.3s, stroke-width 0.3s;
+  &[data-hot] { stroke: var(--yellow); stroke-width: 1.8; opacity: 1 !important; }
+}
+.cmapBox[data-seen] .cmapLine { opacity: 1; animation: cmapDraw 1.4s var(--ease) both; animation-delay: calc(var(--d) * 45ms + 0.4s); }
+@keyframes cmapDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.cmapPt {
+  cursor: default;
+  .cmapRing { fill: rgba(255, 237, 0, 0.12); stroke: rgba(255, 237, 0, 0.35); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+  .cmapDot { fill: #7ccf4a; transition: fill 0.25s; }
+  opacity: 0; transition: opacity 0.4s; transition-delay: calc(var(--d) * 45ms + 0.2s);
+  &[data-hot] .cmapDot { fill: var(--yellow); }
+  &[data-hot] .cmapRing { stroke: var(--yellow); fill: rgba(255, 237, 0, 0.25); }
+  &[data-home] .cmapDot { fill: #fff; }
+  &[data-home] .cmapRing { fill: rgba(255, 255, 255, 0.15); stroke: rgba(255, 255, 255, 0.6); }
+}
+.cmapBox[data-seen] .cmapPt { opacity: 1; .cmapRing { animation: cmapPulse 2.6s ease-out infinite; animation-delay: calc(var(--d) * 90ms); } }
+@keyframes cmapPulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+.cmapLabel { fill: #fff; font: 700 13px/1 var(--font-sans), system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: #00280e; stroke-width: 4px; }
+.cmapList {
+  position: relative; z-index: 2; grid-column: 3; list-style: none; overflow-y: auto; max-height: u(620); padding: u(24) u(16) u(24) 0;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  button {
+    width: 100%; display: flex; align-items: center; gap: u(10); padding: u(8) u(10); border: 0; border-radius: u(10); background: none; text-align: left; cursor: pointer;
+    font: 600 u(15) / 1.25 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.85); transition: background 0.2s, color 0.2s;
+    i { flex: none; width: u(7); height: u(7); border-radius: 50%; background: #7ccf4a; transition: background 0.2s, transform 0.2s; }
+    &[data-hot] { background: rgba(255, 255, 255, 0.08); color: #fff; i { background: var(--yellow); transform: scale(1.4); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .cmapLine, .cmapPt .cmapRing { animation: none !important; } .cmapLine { stroke-dashoffset: 0; } }
+.cmapSvg { inset: 0 u(220) 0 u(330); width: auto; }
+.cmapLabel[data-home] { fill: var(--yellow); font-size: 14px; }
+.cmapSvg { width: calc(100% - #{u(550)}); height: 100%; }
