@@ -1445,17 +1445,8 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   animation-delay: calc(var(--d, 0) * 70ms + 150ms);
 }
 .repWho { display: flex; align-items: center; gap: u(12); min-width: 0; padding: u(2) u(4) 0; > div { min-width: 0; } }
-// варианты карточки с двумя кнопками (27.11, временно, ?bv=):
-// 2 — «Маршрут» круглой иконкой рядом с «Позвонить»;
-// 3 — адрес ссылкой на карту, справа только «Позвонить»; 4 — карточка на всю ширину окна, кнопки справа
-.repCard[data-bv="2"] .repChips .repChip:nth-child(2) { width: u(40); padding: 0; justify-content: center; flex: none; .chipTxt { display: none; } }
-.repCard[data-bv="4"] { grid-column: 1 / -1; }
-// 5 — одна кнопка из двух половин; 6 — две круглые иконки; 7 — нижняя полоса: адрес-ссылка слева, «Позвонить» справа
-.repCard[data-bv="5"] .repChips { gap: 0; border-radius: u(100); box-shadow: inset 0 0 0 1.5px var(--green); .repChip { box-shadow: none; background: transparent; } .repChip:first-child { border-radius: u(100) 0 0 u(100); } .repChip:nth-child(2) { border-radius: 0 u(100) u(100) 0; } .repChip:first-child::after { content: ""; position: absolute; right: 0; top: u(10); bottom: u(10); width: 1.5px; background: var(--green); opacity: 0.4; } }
-.repCard[data-bv="6"] .repChips .repChip { width: u(40); padding: 0; justify-content: center; flex: none; .chipTxt { display: none; } }
-.repCard[data-bv="7"] { flex-direction: column; align-items: stretch; gap: u(14); .repWho { flex: none; } }
-.repFoot { display: flex; align-items: center; justify-content: space-between; gap: u(12); margin-top: auto; padding-top: u(14); border-top: 1px solid rgba(0, 62, 21, 0.1); .repChip { flex: none; } }
-.repAddr { display: inline-flex; align-items: center; gap: u(4); margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--heading); text-decoration: underline; text-decoration-color: rgba(0, 62, 21, 0.3); text-underline-offset: u(3); img { width: u(16); height: u(16); } &:hover { text-decoration-color: currentColor; } }
+// две кнопки (звонок + маршрут): на ДВ — круглые иконки справа (вариант Д, 27.11), на МВ — кнопки с текстом
+.repCard[data-icons] .repChips .repChip { width: u(40); padding: 0; justify-content: center; flex: none; .chipTxt { display: none; } }
 .repName { font: 700 u(20) / u(26) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
 .repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {
@@ -1562,7 +1553,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   .repCard .repWho { flex: none; }
   .repPhoto { width: u(56); height: u(56); }
   .repName { font-size: u(18); line-height: u(24); }
-  .repCard[data-bv="6"] .repChips .repChip, .repCard[data-bv="2"] .repChips .repChip:nth-child(2) { width: auto; flex: 1; padding: 0 u(14); .chipTxt { display: inline; } }
+  .repCard[data-icons] .repChips .repChip { width: auto; flex: 1; padding: 0 u(14); .chipTxt { display: inline; } }
   .repChip, .repCard .repChip { height: u(46); font-size: u(15); img { width: u(18); height: u(18); } }
 }
 @keyframes repSheet { from { transform: translateY(100%); } }
