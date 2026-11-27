@@ -2797,3 +2797,28 @@ li:last-child > .pJNum { background: var(--yellow); }
 .pChkMark:not([data-on])::before { background: #b9bdb4; }
 .pChkProd .pVsBlank { width: u(120); height: u(120); box-shadow: 0 0 0 u(5) #fff; .pIco { width: u(52); height: u(52); svg { width: u(26); height: u(26); } } }
 .pChkProd img { width: u(120); height: u(120); }
+
+// карта, ред. 2 (27.11): приближение, поиск, подписи городов при приближении
+.cmapZoom {
+  display: flex; gap: u(4); padding: u(4); margin-top: auto; border-radius: u(100); background: rgba(255, 255, 255, 0.08); align-self: flex-start;
+  button { padding: u(9) u(16); border: 0; border-radius: u(100); background: none; color: rgba(255, 255, 255, 0.8); font: 600 u(14) / 1 var(--font-sans), system-ui, sans-serif; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  button[data-on] { background: var(--yellow); color: var(--green); }
+}
+// точки и подписи не растут при приближении: масштаб обратный зуму
+.cmapScale { transform: scale(var(--k, 1)); }
+.cmapLine { stroke-width: calc(1px * var(--k, 1)); &[data-hot] { stroke-width: calc(1.8px * var(--k, 1)); } }
+.cmapLand { stroke-width: calc(0.6px * var(--k, 1)); }
+.cmapPt { cursor: pointer; &[data-dim] { opacity: 0.25 !important; } }
+.cmapHit { fill: transparent; }
+.cmapSvg[data-zoomed] .cmapLabel:not([data-home]) { font-size: 11px; }
+.cmapSide { position: relative; z-index: 2; grid-column: 3; display: flex; flex-direction: column; min-height: 0; max-height: u(620); padding: u(20) u(16) u(20) 0; }
+.cmapList { grid-column: auto; max-height: none; flex: 1; min-height: 0; padding: u(8) 0 0; }
+.cmapSearch {
+  display: flex; align-items: center; gap: u(8); padding: 0 u(12); height: u(44); border-radius: u(14); background: rgba(255, 255, 255, 0.1);
+  svg { flex: none; width: u(18); height: u(18); fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 2; stroke-linecap: round; }
+  input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: #fff; font: 600 u(15) / 1 var(--font-sans), system-ui, sans-serif; &::placeholder { color: rgba(255, 255, 255, 0.5); } }
+  &:focus-within { box-shadow: inset 0 0 0 u(1.5) var(--yellow); }
+}
+.cmapEmpty { padding: u(12) u(10); font: 500 u(14) / 1.4 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.6); }
+.cmapPt[data-dim] { opacity: 0.45 !important; }
+.cmapSearch input::-webkit-search-cancel-button { filter: invert(1) grayscale(1) brightness(2); cursor: pointer; }

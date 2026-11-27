@@ -504,7 +504,7 @@ export const flourPage = {
   eyebrow: "Своё зерно и мельница · Республика Татарстан",
   h1: "Мука из фиолетовой пшеницы",
   lead: "Цельнозерновая обойная мука из своего зерна. Мелем зерно целиком на мельнице по старинной технологии — без улучшителей и добавок.",
-  imgs: ["/img/p-flour-violet.webp", "/img/old/flour-board.webp", "/img/old/bread-flour.webp", "/img/old/bake-alina.webp"],
+  imgs: ["/img/p-flour-violet.webp", "/img/old/flour-board.webp", "/img/old/bread-flour.webp", "/img/old/bread-board.webp", "/img/old/bake-alina.webp"],
   tags: ["Цельнозерновая", "Обойный помол", "5 кг"],
   facts: [
     ["100%", "цельное зерно"],
@@ -579,7 +579,7 @@ export const capsPage = {
   eyebrow: "Собственное производство · Республика Татарстан",
   h1: "Сублимированный сок витграсс в капсулах",
   lead: "Сок молодых ростков пшеницы в растительных капсулах. Мы высушиваем его при сверхнизкой температуре, поэтому в нём сохраняются витамины, минералы и ферменты. Без консервантов, добавок и сахара — удобно принимать дома, на работе и в поездках.",
-  imgs: ["/img/p-caps.webp", "/img/old/caps-white.webp", "/img/old/sprouts-shelf.webp", "/img/old/juice-glass.webp"],
+  imgs: ["/img/p-caps.webp", "/img/old/caps-white.webp", "/img/old/sprouts-shelf.webp", "/img/old/juice-hand.webp", "/img/old/field-team.webp"],
   tags: ["100% сухой сок", "Растительные капсулы"],
   facts: [
     ["60", "капсул в банке"],

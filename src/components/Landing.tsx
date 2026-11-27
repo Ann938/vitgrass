@@ -596,58 +596,123 @@ function Advantages() {
 // прорисовываются пунктиры; справа список городов. Наведение на город подсвечивает точку и линию,
 // клик открывает то же окно представителей. На МВ карта сверху, список — тот же, что в блоке «Выберите город».
 const HOME = "Бавлы";
+// подписи в приближении — только у крупных городов, чтобы не налезали друг на друга
+const BIG = ["Казань", "Набережные Челны", "Альметьевск", "Уфа", "Самара", "Ульяновск", "Чебоксары", "Оренбург", "Бугульма"];
+// виды карты: вся сеть и приближение к Поволжью, где большинство городов
+type VB = [number, number, number, number];
+const VB_ALL: VB = [110, 320, 790, 380];
+const VB_NEAR: VB = [290, 470, 260, 160];
+const zoomTo = (x: number, y: number, w: number): VB => [x - w / 2, y - (w * 380) / 790 / 2, w, (w * 380) / 790];
 function CityMap() {
   const [open, setOpen] = useState<City | null>(null);
   const [hot, setHot] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [vb, setVb] = useState<VB>(VB_ALL);
+  const cur = useRef<VB>(VB_ALL);
+  const svg = useRef<SVGSVGElement>(null);
   const close = useCallback(() => setOpen(null), []);
   const [ref, seen] = useSeen<HTMLDivElement>(0.25);
-  const list = shownCities.filter((c) => MAP_PTS[c.name]);
+  const all = shownCities.filter((c) => MAP_PTS[c.name]);
+  const query = q.trim().toLowerCase();
+  const list = query ? all.filter((c) => c.name.toLowerCase().includes(query)) : all;
   const [hx, hy] = MAP_PTS[HOME];
+  // плавный «наезд» камеры: viewBox меняется кадрами без перерисовки React
+  useEffect(() => {
+    const from = cur.current;
+    const t0 = performance.now();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const step = (t: number) => {
+      const k = reduce ? 1 : Math.min(1, (t - t0) / 700);
+      const e = 1 - Math.pow(1 - k, 3);
+      const v = from.map((f, i) => f + (vb[i] - f) * e) as VB;
+      cur.current = v;
+      svg.current?.setAttribute("viewBox", v.join(" "));
+      svg.current?.style.setProperty("--k", String(v[2] / VB_ALL[2]));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [vb]);
+  const focus = (name: string) => {
+    const [x, y] = MAP_PTS[name];
+    setHot(name);
+    setVb(name === "Санкт-Петербург" || name === "Москва" || name === "Новосибирск" ? zoomTo(x, y, 360) : zoomTo(x, y, 200));
+  };
+  const zoomed = vb !== VB_ALL;
   return (
     <section className={s.cmap} id="cities">
       <div ref={ref} className={s.cmapBox} data-seen={seen || undefined}>
         <div className={s.cmapHead}>
           <p className={s.cmapKicker}>Сок витграсс по всей России</p>
           <b className={s.cmapNum}>
-            <CountUp to={list.length} run={seen} />
+            <CountUp to={all.length} run={seen} />
           </b>
           <p className={s.cmapLead}>городов, где сок привезёт представитель — от Санкт-Петербурга до Новосибирска.</p>
-          <p className={s.cmapHint}>Наведите на город или выберите в списке</p>
+          <div className={s.cmapZoom}>
+            <button type="button" data-on={vb === VB_ALL || undefined} onClick={() => setVb(VB_ALL)}>
+              Вся Россия
+            </button>
+            <button type="button" data-on={vb === VB_NEAR || undefined} onClick={() => setVb(VB_NEAR)}>
+              Поволжье
+            </button>
+          </div>
         </div>
-        <svg className={s.cmapSvg} viewBox="110 320 790 380" aria-hidden="true">
+        <svg ref={svg} className={s.cmapSvg} viewBox={VB_ALL.join(" ")} aria-hidden="true" data-zoomed={zoomed || undefined}>
           <path d={MAP_NEAR} className={s.cmapNear} />
           <path d={MAP_LAND} className={s.cmapLand} />
-          {list.map((c, k) => {
+          {all.map((c, k) => {
             const [x, y] = MAP_PTS[c.name];
             if (c.name === HOME) return null;
             return <line key={c.name} x1={hx} y1={hy} x2={x} y2={y} className={s.cmapLine} data-hot={hot === c.name || undefined} style={{ "--d": k } as CSSProperties} pathLength={1} />;
           })}
-          {list.map((c, k) => {
+          {all.map((c, k) => {
             const [x, y] = MAP_PTS[c.name];
             const home = c.name === HOME;
+            const dim = !!query && !list.includes(c);
             return (
-              <g key={c.name} className={s.cmapPt} data-hot={hot === c.name || undefined} data-home={home || undefined} style={{ "--d": k } as CSSProperties} transform={`translate(${x} ${y})`}>
-                <circle r={home ? 14 : 9} className={s.cmapRing} />
-                <circle r={home ? 6 : 3.6} className={s.cmapDot} />
-                {(home || hot === c.name) && (
-                  <text y={home ? 34 : -14} className={s.cmapLabel} data-home={home || undefined}>
-                    {home ? "Ферма BODAI · Бавлы" : c.name}
-                  </text>
-                )}
+              <g key={c.name} className={s.cmapPt} data-hot={hot === c.name || undefined} data-home={home || undefined} data-dim={dim || undefined} style={{ "--d": k } as CSSProperties} transform={`translate(${x} ${y})`} onClick={() => setOpen(c)} onMouseEnter={() => setHot(c.name)} onMouseLeave={() => setHot(null)}>
+                <g className={s.cmapScale}>
+                  <circle r={home ? 14 : 9} className={s.cmapRing} />
+                  <circle r={home ? 6 : 3.6} className={s.cmapDot} />
+                  <circle r={12} className={s.cmapHit} />
+                  {(home || hot === c.name || (zoomed && !dim && BIG.includes(c.name))) && (
+                    <text y={home ? 30 : -12} className={s.cmapLabel} data-home={home || undefined}>
+                      {home ? "Ферма BODAI · Бавлы" : c.name}
+                    </text>
+                  )}
+                </g>
               </g>
             );
           })}
         </svg>
-        <ul className={s.cmapList}>
-          {list.map((c) => (
-            <li key={c.name}>
-              <button type="button" data-hot={hot === c.name || undefined} onMouseEnter={() => setHot(c.name)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(c.name)} onBlur={() => setHot(null)} onClick={() => setOpen(c)}>
-                <i />
-                {c.name}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className={s.cmapSide}>
+          <label className={s.cmapSearch}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Найти город"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && list[0] && focus(list[0].name)}
+              aria-label="Найти город"
+            />
+          </label>
+          <ul className={s.cmapList}>
+            {list.map((c) => (
+              <li key={c.name}>
+                <button type="button" data-hot={hot === c.name || undefined} onMouseEnter={() => focus(c.name)} onFocus={() => focus(c.name)} onClick={() => setOpen(c)}>
+                  <i />
+                  {c.name}
+                </button>
+              </li>
+            ))}
+            {!list.length && <li className={s.cmapEmpty}>Города нет в списке — позвоните Алине, она подскажет</li>}
+          </ul>
+        </div>
       </div>
       {open && <RepDialog city={open} onClose={close} />}
     </section>
