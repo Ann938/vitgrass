@@ -3252,3 +3252,11 @@ li:last-child > .pJNum { background: var(--yellow); }
   }
 }
 .pCrossBox .btnSecondary { background: var(--yellow); color: var(--green); }
+
+// 28.11: на МВ без цифр в рамочках (шумно) — только текст и ссылка «О товаре»
+@include mobile {
+  .scrList .scrFacts { display: block; margin: 0; padding: 0; border: 0; }
+  .scrList .scrFacts > div:not(.goFactLink) { display: none; }
+  .scrList .scrFacts > .goFactLink { padding: 0; border-top: 0 !important; }
+  .scrList .scrActs { margin-top: u(8); }
+}
