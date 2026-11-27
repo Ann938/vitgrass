@@ -3245,3 +3245,5 @@ li:last-child > .pJNum { background: var(--yellow); }
 .repCard[data-place] .repSub + .repSub { margin-top: u(2); }
 // между «Что внутри» и «Свойствами» — как между блоками (40+40 = 80px): gap 24 + 56
 @include mobile { .compound > .inside { margin-bottom: u(56); } }
+// 28.11: адрес в попапе без пунктира — ссылку обозначает значок метки; при наведении адрес и метка заливаются зелёным
+.repAddrLink { text-decoration: none; }
