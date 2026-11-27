@@ -634,6 +634,55 @@ function useCopied() {
   return { copied, copy };
 }
 
+// ВРЕМЕННО (27.11): варианты подачи «магазин + имя» — ?rv=1..4 (без параметра — как было), ?city=… открывает окно сразу
+const shopIcon = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23003E15%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 10v10h16V10M3 4h18l-1 6H4L3 4Z%22/%3E%3Cpath d=%22M10 20v-5h4v5%22/%3E%3C/svg%3E";
+const urlRv = () => (typeof window === "undefined" ? 0 : Number(new URLSearchParams(window.location.search).get("rv")) || 0);
+function RepWho({ r, rv }: { r: Rep; rv: number }) {
+  const sub = repSub(r);
+  if (!r.place || !rv)
+    return (
+      <div>
+        {r.place && <p className={s.repPlace}>{r.place}</p>}
+        <p className={s.repName}>{repTitle(r)}</p>
+        {sub && <p className={s.repSub}>{sub}</p>}
+      </div>
+    );
+  if (rv === 1)
+    return (
+      <div>
+        <div className={s.repNameRow} data-row="">
+          <p className={s.repName}>{repTitle(r)}</p>
+          <span className={s.repTag}>{r.place}</span>
+        </div>
+        {sub && <p className={s.repSub}>{sub}</p>}
+      </div>
+    );
+  if (rv === 2)
+    return (
+      <div>
+        <p className={s.repName}>{repTitle(r)}</p>
+        <p className={s.repSub}>{sub ? `${r.place} · ${sub}` : r.place}</p>
+      </div>
+    );
+  if (rv === 3)
+    return (
+      <div>
+        <p className={s.repName}>{r.place}</p>
+        <p className={s.repSub}>{sub ? `${repTitle(r)} · ${sub}` : repTitle(r)}</p>
+      </div>
+    );
+  return (
+    <div>
+      <p className={s.repName}>{repTitle(r)}</p>
+      <p className={s.repShop}>
+        <img src={shopIcon} alt="" width={16} height={16} />
+        {r.place}
+      </p>
+      {sub && <p className={s.repSub}>{sub}</p>}
+    </div>
+  );
+}
+
 function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -650,6 +699,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   // ДВ: кнопка сбоку от имени, если имя и подпись помещаются в строку; иначе кнопки вниз —
   // и у соседа по ряду тоже, чтобы ряд был ровным (договорились 27.11). Две кнопки — всегда вниз.
   const grid = useRef<HTMLDivElement>(null);
+  const [rv] = useState(urlRv);
   const [stack, setStack] = useState<boolean[]>([]);
   useLayoutEffect(() => {
     const measure = () => {
@@ -658,7 +708,10 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
       const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-rep]"));
       const wraps = cards.map((c) => {
         if (c.querySelectorAll("a").length > 1) return true;
-        return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
+        return Array.from(c.querySelectorAll<HTMLElement>("p, [data-row]")).some((t) => {
+          const lh = parseFloat(getComputedStyle(t.matches("[data-row]") ? (t.firstElementChild as HTMLElement) : t).lineHeight);
+          return t.offsetHeight > lh * 1.5;
+        });
       });
       const cols = n > 1 ? 2 : 1;
       setStack(wraps.map((_, i) => wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
@@ -703,11 +756,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
               <div className={s.repWho}>
                 {/* фото есть не у всех: без фото круг не показываем */}
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
-                <div>
-                  {r.place && <p className={s.repPlace}>{r.place}</p>}
-                  <p className={s.repName}>{repTitle(r)}</p>
-                  {repSub(r) && <p className={s.repSub}>{repSub(r)}</p>}
-                </div>
+                <RepWho r={r} rv={rv} />
               </div>
               {(r.phone || r.vk || r.map) && (
                 <div className={s.repChips}>
@@ -795,6 +844,11 @@ function CityEmpty({ onReset }: { onReset: () => void }) {
 function Cities() {
   const [open, setOpen] = useState<City | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("city");
+    const hit = c && shownCities.find((x) => x.name === c);
+    if (hit) { setOpen(hit); document.getElementById("cities")?.scrollIntoView(); }
+  }, []);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const [focus, setFocus] = useState(false);
