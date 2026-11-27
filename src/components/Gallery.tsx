@@ -230,6 +230,8 @@ function StoryViewer({ i, setI }: { i: number | null; setI: (n: number | null) =
   useLock(i !== null);
   const [p, setP] = useState(0); // прогресс текущей истории 0..1
   const [paused, setPaused] = useState(false);
+  // звук: истории открывают нажатием, поэтому браузер разрешает играть со звуком; кнопка выключает
+  const [sound, setSound] = useState(true);
   const vid = useRef<HTMLVideoElement>(null);
   const go = useCallback(
     (d: number) => {
@@ -288,7 +290,7 @@ function StoryViewer({ i, setI }: { i: number | null; setI: (n: number | null) =
         onPointerLeave={() => setPaused(false)}
       >
         {it.type === "video" ? (
-          <video ref={vid} key={i} src={src(it.vert || it.src)} playsInline muted onEnded={() => go(1)} />
+          <video ref={vid} key={i} src={src(it.vert || it.src)} poster={it.poster ? src(it.poster) : undefined} playsInline muted={!sound || !it.sound} onEnded={() => go(1)} />
         ) : (
           <img key={i} src={src(it.src)} alt={it.caption} />
         )}
@@ -301,6 +303,14 @@ function StoryViewer({ i, setI }: { i: number | null; setI: (n: number | null) =
         </div>
         <div className={g.svHead}>
           <span />
+          {it.type === "video" && it.sound && (
+            <button type="button" aria-label={sound ? "Выключить звук" : "Включить звук"} aria-pressed={sound} onClick={() => setSound(!sound)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+                {sound ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
+              </svg>
+            </button>
+          )}
           <button type="button" aria-label="Закрыть" onClick={() => setI(null)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />

@@ -2665,3 +2665,55 @@ li:last-child > .pJNum { background: var(--yellow); }
 .pGlasses p { font-size: u(14); line-height: u(20); min-height: u(40); max-width: u(240); }
 @include mobile { .pGlasses p { font-size: u(13); line-height: u(18); min-height: 0; max-width: none; } }
 .pGlasses p { text-wrap: balance; }
+// строка о покупке без значка, цвет — как у тегов (27.11); на МВ — под кнопкой
+.pInfo { gap: 0; font-weight: 500; color: var(--muted); }
+@include mobile {
+  .pBuy, .pBuyShops { order: 10; }
+  .pInfo { order: 11; margin-top: u(-4); justify-content: center; text-align: center; }
+}
+@include mobile { .pWhatCBox li::before { display: none; } }
+
+// Сравнение одной таблицей с галочками (27.11)
+.pChk { @include container; @include section; display: flex; flex-direction: column; gap: u(28); }
+.pChkBox { padding: u(16) u(32) u(28); border-radius: u(36); background: var(--card); }
+.pChkRow {
+  display: grid; grid-template-columns: 1fr u(240) u(240); align-items: center; column-gap: u(16);
+  padding: u(14) 0; border-top: 1px solid #eef0ec;
+  > span:first-child { font: 600 u(17) / 1.4 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  &[data-head] { border-top: 0; padding-bottom: u(18); align-items: end; }
+  &[data-foot] { border-top: 0; padding-top: u(22); align-items: start; > div { display: flex; justify-content: center; > a { width: 100%; } > div { width: 100%; > * { flex: 1; } } } }
+  // столбец нашего товара подсвечен
+  > :nth-child(2) { position: relative; }
+}
+.pChkProd {
+  display: flex; flex-direction: column; align-items: center; gap: u(10); text-align: center;
+  img { width: u(120); height: u(120); object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 u(5) var(--soft); transition: transform 0.5s var(--ease); }
+  &[data-main] img { box-shadow: 0 0 0 u(5) var(--green); }
+  &:hover img { transform: scale(1.05); }
+  h3 { font: 700 u(17) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+}
+.pChkBlank { display: grid; place-items: center; width: u(120); height: u(120); border-radius: 50%; background: #ececec; box-shadow: 0 0 0 u(5) var(--soft);
+  .pIco { width: u(52); height: u(52); background: #d9d9d9; svg { width: u(26); height: u(26); stroke: #8a8d86; } } }
+.pChkMark {
+  justify-self: center; display: grid; place-items: center; width: u(36); height: u(36); border-radius: 50%;
+  background: #f1f2ef;
+  // «нет» — короткая серая черта
+  &::before { content: ""; width: u(12); height: 2px; border-radius: 2px; background: #c3c6bf; }
+  &[data-on] { background: var(--soft); &::before { width: u(14); height: u(8); border: solid var(--green); border-width: 0 0 u(3) u(3); border-radius: 0; background: none; transform: translateY(u(-2)) rotate(-45deg); } }
+  &[data-on][data-main] { background: var(--green); &::before { border-color: var(--yellow); } }
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: calc(var(--d, 0) * 60ms + 200ms);
+}
+:global(.motion-ready) .pChkBox:not([data-revealed]) .pChkMark { transform: scale(0); }
+@include mobile {
+  .pChk { gap: u(18); }
+  .pChkBox { padding: u(8) u(14) u(18); border-radius: u(26); }
+  .pChkRow {
+    grid-template-columns: 1fr u(64) u(64); column-gap: u(8); padding: u(12) 0;
+    > span:first-child { font-size: u(14); }
+    &[data-head] { padding-bottom: u(12); }
+    &[data-foot] { grid-template-columns: 1fr; row-gap: u(8); padding-top: u(14); > span { display: none; } }
+  }
+  .pChkProd { gap: u(6); img { width: u(54); height: u(54); box-shadow: 0 0 0 u(3) var(--soft); } &[data-main] img { box-shadow: 0 0 0 u(3) var(--green); } h3 { font-size: u(11); } }
+  .pChkBlank { width: u(54); height: u(54); box-shadow: 0 0 0 u(3) var(--soft); .pIco { width: u(30); height: u(30); svg { width: u(16); height: u(16); } } }
+  .pChkMark { width: u(28); height: u(28); }
+}

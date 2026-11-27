@@ -367,22 +367,23 @@ export const contacts = {
 
 // ---------- галерея фото и видео (26.11, черновик на временных кадрах сайта — потом заменим своими) ----------
 // type: img | video; w/h — пропорции кадра (для раскладки); vert — вертикальная версия ролика для сторис
-export type GalleryItem = { type: "img" | "video"; src: string; poster?: string; vert?: string; w: number; h: number; caption: string; tag: string };
+export type GalleryItem = { type: "img" | "video"; src: string; poster?: string; vert?: string; sound?: boolean; w: number; h: number; caption: string; tag: string };
 export const gallery = {
   title: "Загляните на нашу ферму",
   lead: "Фото и видео с наших полей, цеха и кухни",
   // 27.11: часть кадров — со старого сайта vitgrassalina.ru (public/img/old), пока Алина не пришлёт новые
   items: [
+    // 27.11: ролики от Алины (cloud.mail.ru), вертикальные, со звуком — public/video/story-*.mp4
+    { type: "video", src: "/video/story-field.mp4", poster: "/img/story-field.webp", sound: true, w: 9, h: 16, caption: "Уборка урожая на нашем поле", tag: "Поле" },
+    { type: "video", src: "/video/story-workshop.mp4", poster: "/img/story-workshop.webp", sound: true, w: 9, h: 16, caption: "Альбина показывает наш цех", tag: "Цех" },
+    { type: "video", src: "/video/story-drink.mp4", poster: "/img/story-drink.webp", sound: true, w: 9, h: 16, caption: "«Самый странный напиток» — пробуем витграсс", tag: "Сок" },
     { type: "video", src: "/video/hero-1.mp4", poster: "/img/hero-1.webp", vert: "/video/hero-1-m.mp4", w: 16, h: 9, caption: "Цех: ростки пшеницы на стеллажах", tag: "Цех" },
-    { type: "img", src: "/img/old/sprouts-shelf.webp", w: 960, h: 1280, caption: "Ростки на пятый день", tag: "Ростки" },
     { type: "img", src: "/img/old/juice-glass.webp", w: 1600, h: 1067, caption: "Свежий сок витграсс", tag: "Сок" },
     { type: "img", src: "/img/old/bake-alina.webp", w: 853, h: 1280, caption: "Алина печёт хлеб из нашей муки", tag: "Семья" },
     { type: "video", src: "/video/hero-2.mp4", poster: "/img/hero-2.webp", vert: "/video/hero-2-m.mp4", w: 16, h: 9, caption: "Мука из фиолетовой пшеницы", tag: "Мельница" },
     { type: "img", src: "/img/old/bread-flour.webp", w: 960, h: 1280, caption: "Хлеб из цельнозерновой муки", tag: "Мука" },
     { type: "img", src: "/img/old/juice-drink.webp", w: 1108, h: 1600, caption: "Утро начинается с витграсса", tag: "Сок" },
-    { type: "img", src: "/img/old/bread-board.webp", w: 960, h: 1280, caption: "Мука и свежий хлеб", tag: "Мука" },
     { type: "img", src: "/img/p-partners-full.webp", w: 816, h: 730, caption: "Наши представители из разных городов", tag: "Команда" },
-    { type: "img", src: "/img/old/juice-hand.webp", w: 1067, h: 1600, caption: "Порция сока — 30 мл", tag: "Сок" },
 ] as GalleryItem[],
 };
 
@@ -465,13 +466,17 @@ export const juicePage = {
     lead: "Это один и тот же сок ростков пшеницы — выбирайте, как вам удобнее",
     juice: { name: "Замороженный сок", img: "/img/p-juice.webp", tag: "Сок" },
     caps: { name: "Сок в капсулах", img: "/img/p-caps.webp", tag: "Капсулы" },
-    rows: [
-      ["Что это", "Свежий сок холодного отжима, заморожен порциями", "Тот же сок, высушенный при сверхнизкой температуре"],
-      ["Вкус", "Сладкий, свежий, весенний", "Не чувствуется — капсулу запивают водой"],
-      ["Хранение", "В морозильной камере", "При комнатной температуре"],
-      ["Кому удобно", "Тем, кто пьёт сок дома каждое утро", "В дороге, в поездках, на работе"],
-      ["Где купить", "У представителя в вашем городе", "Wildberries и Ozon"],
-    ] as [string, string, string][],
+    // [признак, у сока, у капсул]: true — есть, false — нет
+    checks: [
+      ["Сок ростков пшеницы холодного отжима", true, true],
+      ["Без консервантов, добавок и сахара", true, true],
+      ["Свежий весенний вкус", true, false],
+      ["Можно добавить в смузи и фреш", true, false],
+      ["Не нужна морозильная камера", false, true],
+      ["Удобно в дорогу и на работу", false, true],
+      ["Доставка по всей России маркетплейсом", false, true],
+      ["Привезёт представитель в вашем городе", true, false],
+    ] as [string, boolean, boolean][],
   },
   others: "Другие продукты BODAI",
 };
@@ -514,12 +519,14 @@ export const flourPage = {
     lead: "Поэтому она дороже обычной — и поэтому её покупают снова",
     juice: { name: "Фиолетовая мука BODAI", img: "/img/p-flour-violet.webp", tag: "BODAI" },
     caps: { name: "Мука высшего сорта", img: "", tag: "Обычная" },
-    rows: [
-      ["Зерно", "Своё: выращиваем и мелем сами в Татарстане", "Массовые сорта, промышленные объёмы"],
-      ["Помол", "Целое зерно на мельнице по старинной технологии", "Оболочку и зародыш отсеивают"],
-      ["Что внутри", "Клетчатка, минералы и антоцианы из оболочки", "Клетчатки и пигментов почти не остаётся"],
-      ["Добавки", "Без улучшителей и отбеливателей", "Часто отбеливают и добавляют улучшители"],
-    ] as [string, string, string][],
+    checks: [
+      ["Мука из целого зерна", true, false],
+      ["Сохраняются оболочка и зародыш", true, false],
+      ["Антоцианы — природные антиоксиданты", true, false],
+      ["Без улучшителей и отбеливателей", true, false],
+      ["Своё зерно, выращено в Татарстане", true, false],
+      ["Подходит для хлеба, блинов и выпечки", true, true],
+    ] as [string, boolean, boolean][],
   },
   bake: {
     title: "Что испечь",
