@@ -2838,3 +2838,118 @@ li:last-child > .pJNum { background: var(--yellow); }
 @include mobile { .pWhatCBox li p { min-height: 0; } }
 // «Другие продукты» (27.11) — карточки как на главной (.productGrid/.product)
 .productName a { color: inherit; }
+
+// ===== витрина продуктов — варианты (черновик 27.11) =====
+.svText { font: 500 u(16) / 1.5 var(--font-sans), system-ui, sans-serif; color: var(--body); }
+.svActs { display: flex; flex-direction: column; gap: u(12); margin-top: auto; > :first-child { width: 100%; } }
+.svMore { align-self: flex-start; display: inline-flex; align-items: center; gap: u(6); font: 600 u(15) / 1 var(--font-sans), system-ui, sans-serif; color: var(--green);
+  svg { width: u(18); height: u(18); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+  @include hover { svg { transform: translateX(u(4)); } } }
+.svPoints { list-style: none; display: flex; flex-wrap: wrap; gap: u(8);
+  li { padding: u(6) u(12); border-radius: u(100); background: var(--soft); font: 600 u(13) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--green); } }
+.svTag { align-self: flex-start; padding: u(5) u(12); border-radius: u(100); background: var(--yellow); color: var(--green); font: 700 u(13) / 1.2 var(--font-sans), system-ui, sans-serif; }
+
+// 1: карточки с описанием (4 в ряд на ДВ)
+.svCards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: u(20);
+  > li { @include card(28, 16); display: flex; flex-direction: column; gap: u(12); padding-bottom: u(22); }
+  h3 { font: 700 u(20) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--heading); padding: 0 u(6); }
+  .tags, .svText, .svActs { padding: 0 u(6); }
+  .svText { font-size: u(15); }
+  @include mobile { grid-template-columns: 1fr; gap: u(14); } }
+.svCardImg { display: block; overflow: hidden; border-radius: u(20); img { width: 100%; height: u(220); object-fit: cover; transition: transform 0.8s var(--ease); } &:hover img { transform: scale(1.05); } }
+
+// 2: зигзаг — фото и текст чередуются
+.svZig { display: flex; flex-direction: column; gap: u(24);
+  > li { display: grid; grid-template-columns: 1.1fr 1fr; gap: u(48); align-items: center; padding: u(20); border-radius: u(36); background: var(--card); }
+  > li:nth-child(even) > a { order: 2; }
+  > li > div { display: flex; flex-direction: column; gap: u(14); padding-right: u(24); }
+  > li:nth-child(even) > div { padding: 0 0 0 u(24); }
+  h3 { font: 700 u(32) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  > li[data-small] { grid-template-columns: u(320) 1fr; .svZigImg img { height: u(220); } h3 { font-size: u(24); } }
+  .svActs { flex-direction: row; align-items: center; flex-wrap: wrap; gap: u(20); margin-top: u(8); > :first-child { width: auto; min-width: u(300); } }
+  @include mobile { gap: u(14);
+    > li, > li[data-small] { grid-template-columns: 1fr; gap: u(16); padding: u(12) u(12) u(22); border-radius: u(28); }
+    > li:nth-child(even) > a { order: 0; }
+    > li > div, > li:nth-child(even) > div { padding: 0 u(6); }
+    h3, > li[data-small] h3 { font-size: u(22); }
+    .svActs { flex-direction: column; align-items: stretch; > :first-child { min-width: 0; } } } }
+.svZigImg { position: relative; display: block; overflow: hidden; border-radius: u(26);
+  img { width: 100%; height: u(400); object-fit: cover; transition: transform 0.9s var(--ease); }
+  &:hover img { transform: scale(1.04); }
+  span { position: absolute; top: u(16); left: u(16); padding: u(6) u(12); border-radius: u(100); background: rgba(255, 255, 255, 0.92); color: var(--green); font: 700 u(14) / 1 var(--font-display), system-ui, sans-serif; }
+  @include mobile { img { height: u(240); } } }
+
+// 3: переключатель с большой сценой
+.svTabsWrap { display: flex; flex-direction: column; gap: u(16); }
+.svTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: u(10);
+  button { display: flex; align-items: center; gap: u(12); padding: u(8) u(14) u(8) u(8); border: 0; border-radius: u(20); background: var(--card); cursor: pointer; text-align: left; box-shadow: inset 0 0 0 u(2) transparent; transition: box-shadow 0.25s, background 0.25s;
+    img { flex: none; width: u(52); height: u(52); border-radius: u(14); object-fit: cover; }
+    span { font: 700 u(15) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+    &[data-on] { box-shadow: inset 0 0 0 u(2) var(--green); } }
+  @include mobile { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: u(-16); padding-inline: u(16); &::-webkit-scrollbar { display: none; } button { flex: none; } } }
+.svStage { display: grid; grid-template-columns: 1.15fr 1fr; gap: u(48); align-items: center; padding: u(20); border-radius: u(36); background: var(--card); animation: pFade 0.5s var(--ease);
+  > div { display: flex; flex-direction: column; gap: u(14); padding-right: u(24); }
+  h3 { font: 700 u(34) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  .svActs { flex-direction: row; align-items: center; flex-wrap: wrap; gap: u(20); margin-top: u(8); > :first-child { width: auto; min-width: u(300); } }
+  @include mobile { grid-template-columns: 1fr; gap: u(16); padding: u(12) u(12) u(22); > div { padding: 0 u(6); } h3 { font-size: u(22); } .svActs { flex-direction: column; align-items: stretch; > :first-child { min-width: 0; } } } }
+.svStageImg { display: block; overflow: hidden; border-radius: u(26); img { width: 100%; height: u(440); object-fit: cover; } @include mobile { img { height: u(240); } } }
+
+// партнёры — широкий баннер с контекстом
+.svPartner { display: grid; grid-template-columns: 1fr 1.1fr; gap: u(48); align-items: center; margin-top: u(24); padding: u(20); border-radius: u(40);
+  background: radial-gradient(120% 140% at 100% 0%, #1d6b33 0%, #003e15 55%, #00280e 100%); color: #fff;
+  > img { width: 100%; height: u(420); object-fit: cover; border-radius: u(28); }
+  > div { display: flex; flex-direction: column; gap: u(16); padding-right: u(32); }
+  h3 { @include display; font-size: u(36); line-height: 1.2; color: #fff; }
+  p { font: 500 u(17) / 1.55 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.82); }
+  ul { list-style: none; display: grid; gap: u(10); }
+  li { position: relative; padding-left: u(30); font: 600 u(16) / 1.4 var(--font-sans), system-ui, sans-serif; }
+  li::before { content: ""; position: absolute; left: 0; top: u(1); width: u(20); height: u(20); border-radius: 50%; background: var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23003e15' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  .btnPrimary { align-self: flex-start; min-width: u(300); background: var(--yellow); color: var(--green); }
+  @include mobile { grid-template-columns: 1fr; gap: u(18); padding: u(12) u(12) u(24); border-radius: u(28); > img { height: u(230); border-radius: u(20); } > div { padding: 0 u(8); } h3 { font-size: u(24); } p { font-size: u(15); } .btnPrimary { align-self: stretch; min-width: 0; } } }
+
+// ===== стаканы: SVG-бокал с волной (27.11) =====
+.pGlass2 { width: u(110); height: u(154); overflow: visible; @include mobile { width: u(62); height: u(87); } }
+.pGlassBody { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.75); stroke-width: 2; stroke-linejoin: round; }
+.pGlassShine { stroke: rgba(255, 255, 255, 0.35); stroke-width: 3; stroke-linecap: round; fill: none; }
+.pGlassBase { stroke: rgba(255, 255, 255, 0.55); stroke-width: 3; stroke-linecap: round; }
+.pGlassRim { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.5; }
+.pJuice { transform: translateY(140px); transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--d) * 0.25s + 0.2s); }
+.pDoseBox[data-seen] .pJuice { transform: translateY(calc(var(--top) * 1px)); }
+.pWave { animation: pWave 3.2s linear infinite; }
+.pWave2 { animation: pWave 4.6s linear infinite reverse; }
+@keyframes pWave { from { transform: translateX(0); } to { transform: translateX(50px); } }
+.pBub { fill: rgba(255, 255, 255, 0.6); opacity: 0; }
+.pDoseBox[data-seen] .pBub { animation: pBub2 2.8s ease-in infinite; animation-delay: calc(var(--d) * 0.3s + 1.6s); }
+.pDoseBox[data-seen] .pBub:nth-of-type(2) { animation-delay: calc(var(--d) * 0.3s + 2.3s); }
+.pDoseBox[data-seen] .pBub:nth-of-type(3) { animation-delay: calc(var(--d) * 0.3s + 2.9s); }
+@keyframes pBub2 { 0% { transform: translateY(40px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pWave, .pWave2, .pBub { animation: none !important; } .pJuice { transition: none; } }
+@include mobile { .pGlasses li { grid-template-columns: u(62) 1fr; } .pGlasses .pGlass2 { grid-row: 1 / span 3; align-self: center; } }
+
+// ===== капсулы «Как принимать»: по центру =====
+@media (min-width: 1024px) {
+  .pCourse { justify-items: center; text-align: center; }
+  .pCourse .pDoseHead { align-items: center; }
+  .pCourse .pCourseSum { justify-content: center; align-items: center; gap: u(10) u(16); }
+  .pCourse .pCourseSum span { max-width: u(110); text-align: left; line-height: 1.25; }
+}
+// «Другие продукты» (27.11, ред.): горизонтальные карточки — фото слева, текст справа, вся карточка — ссылка
+.oGrid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(20); @include mobile { grid-template-columns: 1fr; gap: u(12); } }
+.oCardLink {
+  display: grid; grid-template-columns: u(220) 1fr; align-items: center; gap: u(24); padding: u(14); border-radius: u(32); background: var(--card);
+  transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+  @include hover { box-shadow: 0 u(16) u(40) rgba(41, 70, 56, 0.1); transform: translateY(u(-3)); .oCardImg img { transform: scale(1.05); } .oCardMore svg { transform: translateX(u(4)); } }
+  @include mobile { grid-template-columns: u(120) 1fr; gap: u(14); padding: u(10); border-radius: u(24); }
+}
+.oCardImg { display: block; overflow: hidden; border-radius: u(22); img { width: 100%; height: u(170); object-fit: cover; transition: transform 0.8s var(--ease); } @include mobile { border-radius: u(16); img { height: u(110); } } }
+.oCardText { display: flex; flex-direction: column; gap: u(8); padding-right: u(10);
+  b { font: 700 u(21) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  .tags { font-size: u(13); }
+  @include mobile { gap: u(4); b { font-size: u(16); } .tags { font-size: u(12); } } }
+.oCardMore { display: inline-flex; align-items: center; gap: u(6); margin-top: u(6); font: 600 u(15) / 1 var(--font-sans), system-ui, sans-serif; color: var(--green);
+  svg { width: u(18); height: u(18); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+  @include mobile { font-size: u(14); margin-top: u(4); } }
+// мелочи: подпись «капсулы в день» не переносится; подушка в зигзаге — фото шире
+@media (min-width: 1024px) { .pCourse .pCourseSum span { max-width: none; white-space: nowrap; } }
+.svZig > li[data-small]:nth-child(even) { grid-template-columns: 1fr u(420); @include mobile { grid-template-columns: 1fr; } }
+@include mobile { .oCardText .tags > span:nth-child(n + 2) { display: none; } }

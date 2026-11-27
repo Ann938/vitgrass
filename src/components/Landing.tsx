@@ -17,6 +17,7 @@ import {
   PHONE,
   nav,
   products,
+  showcase,
   reviews,
   slides,
   stats,
@@ -343,7 +344,168 @@ function ShopButtons({ shops }: { shops: Shop[] }) {
   );
 }
 
+// ---------- витрина продуктов — варианты (черновик 27.11): ?pv=1 карточки с описанием, 2 — зигзаг, 3 — переключатель ----------
+type ShowP = { name: string; img: string; tags: string[]; page?: string; shops?: Shop[]; href: string; cta: string; text: string; points: string[] };
+function showItems(): ShowP[] {
+  return showcase.items
+    .map((x) => {
+      const p = products.items.find((y) => y.name.startsWith(x.key)) as unknown as Omit<ShowP, "text" | "points"> | undefined;
+      return p ? { ...p, text: x.text, points: x.points } : null;
+    })
+    .filter(Boolean) as ShowP[];
+}
+const cityCount = () => cities.items.length;
+function ShowActions({ p }: { p: ShowP }) {
+  return (
+    <div className={s.svActs}>
+      {p.shops ? (
+        <ShopButtons shops={p.shops} />
+      ) : (
+        <A href={p.href} className={s.btnPrimary}>
+          {p.cta}
+        </A>
+      )}
+      {p.page && (
+        <a href={`${base}/${p.page}/`} className={s.svMore}>
+          Подробнее о продукте
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      )}
+    </div>
+  );
+}
+function PartnerBanner() {
+  const b = showcase.partner;
+  const pp = products.items.find((y) => y.name.startsWith("Хотите")) as unknown as { img: string; href: string };
+  return (
+    <div className={s.svPartner} data-reveal>
+      <img src={src(pp.img)} alt="Представители Витграсс" loading="lazy" />
+      <div>
+        <span className={s.svTag}>{b.tag}</span>
+        <h3>{b.title}</h3>
+        <p>{b.text.replace("{n}", String(cityCount()))}</p>
+        <ul>
+          {b.points.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+        <A href={pp.href} className={s.btnPrimary}>
+          {b.cta}
+        </A>
+      </div>
+    </div>
+  );
+}
+function ProductsAlt({ v }: { v: number }) {
+  const items = showItems();
+  const [tab, setTab] = useState(0);
+  return (
+    <section className={s.products} id="products" data-pv={v}>
+      <div className={s.productsHead} data-reveal>
+        <h2 className={s.h2}>{products.title}</h2>
+        <p>{products.lead}</p>
+      </div>
+
+      {v === 1 && (
+        <ul className={s.svCards}>
+          {items.map((p, k) => (
+            <li key={p.name} data-reveal style={d(k % 4)}>
+              <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.svCardImg}>
+                <img src={src(p.img)} alt={p.name} loading="lazy" />
+              </a>
+              <p className={s.tags}>
+                {p.tags.map((x) => (
+                  <span key={x}>{x}</span>
+                ))}
+              </p>
+              <h3>{p.name}</h3>
+              <p className={s.svText}>{p.text}</p>
+              <ShowActions p={p} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {v === 2 && (
+        <ul className={s.svZig}>
+          {items.map((p, k) => (
+            <li key={p.name} data-reveal data-small={!p.page || undefined}>
+              <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.svZigImg}>
+                <img src={src(p.img)} alt={p.name} loading="lazy" />
+                <span>{String(k + 1).padStart(2, "0")}</span>
+              </a>
+              <div>
+                <p className={s.tags}>
+                  {p.tags.map((x) => (
+                    <span key={x}>{x}</span>
+                  ))}
+                </p>
+                <h3>{p.name}</h3>
+                <p className={s.svText}>{p.text}</p>
+                <ul className={s.svPoints}>
+                  {p.points.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+                <ShowActions p={p} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {v === 3 && (
+        <div className={s.svTabsWrap} data-reveal>
+          <div className={s.svTabs} role="tablist">
+            {items.map((p, k) => (
+              <button key={p.name} type="button" role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>
+                <img src={src(p.img)} alt="" />
+                <span>{p.name}</span>
+              </button>
+            ))}
+          </div>
+          {items.map((p, k) =>
+            k === tab ? (
+              <div key={p.name} className={s.svStage}>
+                <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.svStageImg}>
+                  <img src={src(p.img)} alt={p.name} />
+                </a>
+                <div>
+                  <p className={s.tags}>
+                    {p.tags.map((x) => (
+                      <span key={x}>{x}</span>
+                    ))}
+                  </p>
+                  <h3>{p.name}</h3>
+                  <p className={s.svText}>{p.text}</p>
+                  <ul className={s.svPoints}>
+                    {p.points.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                  <ShowActions p={p} />
+                </div>
+              </div>
+            ) : null,
+          )}
+        </div>
+      )}
+
+      <PartnerBanner />
+    </section>
+  );
+}
+
 function Products() {
+  // черновик: варианты витрины по ?pv=1..3 (читаем после загрузки, чтобы не расходиться с серверной версией)
+  const [pv, setPv] = useState(0);
+  useEffect(() => {
+    const v = Number(new URLSearchParams(window.location.search).get("pv")) || 0;
+    if (v) setPv(v);
+  }, []);
+  if (pv >= 1 && pv <= 3) return <ProductsAlt v={pv} />;
   return (
     <section className={s.products} id="products">
       <div className={s.productsHead} data-reveal>
@@ -1619,28 +1781,30 @@ const Eyebrow = ({ text }: { text: string }) => (
   </p>
 );
 
-// карточка в «Другие продукты BODAI» — как на главной (фото, теги, название) + «Подробнее»
+// карточка в «Другие продукты BODAI»: фото слева, теги и название справа, «Подробнее» стрелкой (27.11)
 type OtherP = { name: string; img: string; page?: string; tags: string[]; shops?: Shop[] };
 function OtherCard({ p, k }: { p: OtherP; k: number }) {
   const href = `${base}/${p.page}/`;
-  const name = p.name.replace(/ /g, " ");
   return (
-    <li className={s.product} data-reveal style={d(k)}>
-      <a href={href} className={s.productImg} aria-label={name}>
-        <img src={src(p.img)} alt={name} loading="lazy" />
-      </a>
-      <div className={s.productText}>
-        <p className={s.tags}>
-          {p.tags.map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </p>
-        <h3 className={s.productName}>
-          <a href={href}>{p.name}</a>
-        </h3>
-      </div>
-      <a href={href} className={s.btnPrimary}>
-        Подробнее
+    <li className={s.oCard} data-reveal style={d(k)}>
+      <a href={href} className={s.oCardLink}>
+        <span className={s.oCardImg}>
+          <img src={src(p.img)} alt="" loading="lazy" />
+        </span>
+        <span className={s.oCardText}>
+          <span className={s.tags}>
+            {p.tags.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </span>
+          <b>{p.name}</b>
+          <span className={s.oCardMore}>
+            Подробнее
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </span>
       </a>
     </li>
   );
@@ -1674,24 +1838,47 @@ function DoseGlasses({ title, lead, items }: { title: string; lead: string; item
           <p>{lead}</p>
         </div>
         <ol className={s.pGlasses}>
-          {items.map(([ml, a, b], k) => (
-            <li key={a} style={{ "--lvl": ml / max, "--d": k } as CSSProperties}>
-              <div className={s.pGlass} aria-hidden="true">
-                <span className={s.pLiquid}>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className={s.pGlassMark} />
-              </div>
-              <b>
-                {k === items.length - 1 ? "до " : ""}
-                <CountUp to={ml} run={seen} suffix=" мл" />
-              </b>
-              <span>{a}</span>
-              <p>{b}</p>
-            </li>
-          ))}
+          {items.map(([ml, a, b], k) => {
+            // высота сока внутри бокала: дно y=128, верх y=24 (полный = 90 мл)
+            const top = 128 - (ml / max) * 92;
+            const id = `gl${k}`;
+            return (
+              <li key={a} style={{ "--d": k, "--top": top } as CSSProperties}>
+                <svg className={s.pGlass2} viewBox="0 0 100 140" aria-hidden="true">
+                  <defs>
+                    <clipPath id={id}>
+                      <path d="M18 14h64l-7 112a8 8 0 0 1-8 7.5H33a8 8 0 0 1-8-7.5Z" />
+                    </clipPath>
+                    <linearGradient id={`${id}j`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#9be15d" />
+                      <stop offset="0.5" stopColor="#3fae3a" />
+                      <stop offset="1" stopColor="#1d7a2c" />
+                    </linearGradient>
+                  </defs>
+                  <g clipPath={`url(#${id})`}>
+                    <g className={s.pJuice}>
+                      <path className={s.pWave} d="M-100 0 Q-87.5 -5 -75 0 T-50 0 T-25 0 T0 0 T25 0 T50 0 T75 0 T100 0 T125 0 T150 0 V160 H-100 Z" fill={`url(#${id}j)`} />
+                      <path className={s.pWave2} d="M-100 3 Q-87.5 -2 -75 3 T-50 3 T-25 3 T0 3 T25 3 T50 3 T75 3 T100 3 T125 3 T150 3 V160 H-100 Z" fill="rgba(255,255,255,0.16)" />
+                      <circle className={s.pBub} cx="40" cy="40" r="2.2" />
+                      <circle className={s.pBub} cx="58" cy="60" r="1.6" />
+                      <circle className={s.pBub} cx="48" cy="80" r="1.9" />
+                    </g>
+                  </g>
+                  {/* стекло: контур, блик, толстое дно */}
+                  <path d="M18 14h64l-7 112a8 8 0 0 1-8 7.5H33a8 8 0 0 1-8-7.5Z" className={s.pGlassBody} />
+                  <path d="M27 22 L32 118" className={s.pGlassShine} />
+                  <path d="M26 126h48" className={s.pGlassBase} />
+                  <ellipse cx="50" cy="14" rx="32" ry="3.5" className={s.pGlassRim} />
+                </svg>
+                <b>
+                  {k === items.length - 1 ? "до " : ""}
+                  <CountUp to={ml} run={seen} suffix=" мл" />
+                </b>
+                <span>{a}</span>
+                <p>{b}</p>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
@@ -1788,7 +1975,7 @@ function CapsPage() {
         <h2 className={s.h2} data-reveal>
           {c.others}
         </h2>
-        <ul className={s.productGrid}>
+        <ul className={s.oGrid}>
           {productList()
             .filter((p) => p.page && ["sok-vitgrass", "muka-fioletovaya"].includes(p.page))
             .map((p, k) => (
@@ -1882,7 +2069,7 @@ function JuicePage() {
         <h2 className={s.h2} data-reveal>
           {j.others}
         </h2>
-        <ul className={s.productGrid}>
+        <ul className={s.oGrid}>
           {productList()
             .filter((p) => p.page && ["sublimirovannyj-sok", "muka-fioletovaya"].includes(p.page))
             .map((p, k) => (
@@ -2019,7 +2206,6 @@ function FlourPage() {
 
       <WhatCenter title={f.what.title} lead={f.what.lead} points={f.what.points} />
 
-      <Versus data={f.price} juiceAction={<ShopButtons shops={flour.shops} />} capsAction={null} />
 
       <section className={s.pBake}>
         <div className={s.pHead} data-reveal>
@@ -2053,7 +2239,7 @@ function FlourPage() {
         <h2 className={s.h2} data-reveal>
           {f.others}
         </h2>
-        <ul className={s.productGrid}>
+        <ul className={s.oGrid}>
           {productList()
             .filter((p) => p.page && ["sok-vitgrass", "sublimirovannyj-sok"].includes(p.page))
             .map((p, k) => (
