@@ -476,7 +476,9 @@ function ScrollShow({ items }: { items: ShowP[] }) {
                 {about(p) && (
                   <div className={s.goFactLink}>
                     <a href={about(p)} className={s.goText} aria-label={`${p.name}: о товаре`}>
-                      О товаре
+                      {/* на МВ — «Подробнее о товаре» (28.11) */}
+                      <span className={s.onlyDeskInline}>О товаре</span>
+                      <span className={s.onlyMobInline}>Подробнее о товаре</span>
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" />
                       </svg>
