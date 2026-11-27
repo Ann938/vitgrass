@@ -22,7 +22,7 @@ import {
 } from "@/content";
 import Gallery, { type GalleryV } from "./Gallery";
 import s from "./landing.module.scss";
-import { callIcon, closeWhiteIcon, routeIcon } from "./repIcons";
+import { callIcon, closeWhiteIcon, routeIcon, vkIcon } from "./repIcons";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const src = (p: string) => (p.startsWith("/") ? base + p : p);
@@ -713,7 +713,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
             </div>
           )}
           {city.reps.map((r, k) => (
-            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} data-icons={(r.phone && r.map) || undefined} style={d(k)}>
+            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} data-icons="" style={d(k)}>
               <div className={s.repWho}>
                 {/* фото есть не у всех: без фото круг не показываем */}
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
@@ -734,8 +734,9 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                     </A>
                   )}
                   {r.vk && (
-                    <A href={r.vk} className={s.repChip}>
-                      ВКонтакте
+                    <A href={r.vk} className={s.repChip} aria-label="ВКонтакте" title="ВКонтакте">
+                      <img src={vkIcon} alt="" width={24} height={24} />
+                      <span className={s.chipTxt}>ВКонтакте</span>
                     </A>
                   )}
                 </div>
