@@ -2822,3 +2822,8 @@ li:last-child > .pJNum { background: var(--yellow); }
 .cmapEmpty { padding: u(12) u(10); font: 500 u(14) / 1.4 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.6); }
 .cmapPt[data-dim] { opacity: 0.45 !important; }
 .cmapSearch input::-webkit-search-cancel-button { filter: invert(1) grayscale(1) brightness(2); cursor: pointer; }
+// капсулы «Как принимать» без календаря: формула по центру, крупно
+.pCourse { grid-template-columns: 1fr; }
+.pCourse .pDoseHead { align-items: flex-start; }
+.pCourse .pCourseSum { margin-top: u(20); b { font-size: u(88); } span { font-size: u(18); } em { font-size: u(40); } @include mobile { b { font-size: u(56); } span { font-size: u(15); } em { font-size: u(28); } } }
+.pWhatCLead { text-wrap: balance; }

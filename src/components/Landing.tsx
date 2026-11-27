@@ -1700,18 +1700,6 @@ function DoseCourse({ title, lead, days, perDay }: { title: string; lead: string
             <span>дней курса</span>
           </div>
         </div>
-        <ol className={s.pDays} aria-hidden="true">
-          {Array.from({ length: days }, (_, k) => (
-            <li key={k} style={{ "--d": k } as CSSProperties}>
-              <small>{k + 1}</small>
-              <span>
-                {Array.from({ length: perDay }, (_, i) => (
-                  <i key={i} />
-                ))}
-              </span>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );
