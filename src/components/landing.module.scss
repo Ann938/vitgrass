@@ -3160,3 +3160,13 @@ li:last-child > .pJNum { background: var(--yellow); }
 }
 // одна кнопка на ДВ — шириной в половину колонки, как у WB/Ozon; на МВ — во всю ширину
 .scrList .scrActs > :only-child { grid-column: auto; @include mobile { grid-column: 1 / -1; } }
+
+// кнопка «наверх», ред. 28.11: спокойнее — светлое стекло как карточки, тонкая зелёная стрелка; заливка зелёным только при наведении
+.toTop {
+  width: u(48); height: u(48); right: u(20); bottom: u(20);
+  background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(0, 62, 21, 0.1), 0 u(8) u(24) rgba(0, 40, 14, 0.1);
+  svg { width: u(20); height: u(20); stroke: var(--green); stroke-width: 2; transition: transform 0.3s var(--ease); }
+  @include hover { &:hover { background: var(--green); svg { stroke: #fff; transform: translateY(u(-2)); } } }
+  @include mobile { right: u(16); bottom: u(16); width: u(44); height: u(44); }
+}
