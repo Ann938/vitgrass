@@ -2841,3 +2841,7 @@ li:last-child > .pJNum { background: var(--yellow); }
   @include mobile { grid-template-columns: 1fr; gap: u(18); padding: u(12) u(12) u(22); border-radius: u(28); > img { height: u(200); border-radius: u(20); } > div { padding: 0 u(8); } h2 { font-size: u(24); } p { font-size: u(15); } }
 }
 .pCrossBtns { display: flex; gap: u(10); flex-wrap: wrap; margin-top: u(8); @include mobile { > * { width: 100%; } } }
+// «Что такое…» (27.11): без жёлтых черт и на ДВ; описания ровно в две строки
+.pWhatCBox li::before { display: none; }
+.pWhatCBox li p { text-wrap: balance; min-height: calc(2 * 1.45em); }
+@include mobile { .pWhatCBox li p { min-height: 0; } }
