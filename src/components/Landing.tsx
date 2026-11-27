@@ -7,6 +7,7 @@ import {
   compound,
   contacts,
   faq,
+  flourPage,
   hero,
   juicePage,
   links,
@@ -1074,15 +1075,15 @@ function Story() {
 }
 
 // ---------- 08 · вопросы ----------
-function Faq() {
+function Faq({ data = faq }: { data?: { title: string; items: { q: string; a: string[]; contact?: boolean }[] } }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <section className={s.faq} id="faq">
       <h2 className={s.h2} data-reveal>
-        {faq.title}
+        {data.title}
       </h2>
       <ul className={s.faqList}>
-        {faq.items.map((f, k) => (
+        {data.items.map((f, k) => (
           <li key={f.q} className={s.acc} data-open={open === k || undefined} data-reveal style={d(Math.min(k, 3))}>
             <button type="button" className={s.accHead} aria-expanded={open === k} aria-controls={`faq-${k}`} onClick={() => setOpen(open === k ? null : k)}>
               <span>{f.q}</span>
@@ -1188,8 +1189,51 @@ function JuiceLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
 }
 
+// значки страницы товара (линия, currentColor)
+const P_ICONS: Record<string, ReactNode> = {
+  grain: (
+    <>
+      <path d="M12 21V8" />
+      <path d="M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
+    </>
+  ),
+  sprout: (
+    <>
+      <path d="M12 21v-9" />
+      <path d="M12 12C12 7.6 8.8 5 5 5c0 4.2 3 7 7 7Zm0 0c0-3.3 2.6-6 6-6 0 3.4-2.7 6-6 6Z" />
+      <path d="M7 21h10" />
+    </>
+  ),
+  drop: <path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Zm-2.5 11.5a2.5 2.5 0 0 0 2.5 2.5" />,
+  snow: <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
+  moon: <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" />,
+  glass: <path d="M6 4h12l-1.4 15.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 4Zm.6 6h10.8" />,
+  timer: (
+    <>
+      <circle cx="12" cy="13" r="7.5" />
+      <path d="M12 9v4l2.5 2M9.5 2.5h5" />
+    </>
+  ),
+  bag: <path d="M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" />,
+  berry: (
+    <>
+      <circle cx="9" cy="14" r="4" />
+      <circle cx="15.5" cy="15.5" r="3.5" />
+      <path d="M10 10c0-3 1.5-5 4-6M14 4c1.5 1 2 2.5 2 4" />
+    </>
+  ),
+  leaf: <path d="M5 19C5 10.7 10.7 5 19 5c0 8.3-5.7 14-14 14Zm0 0 7.5-7.5" />,
+  bread: <path d="M4 11a4 4 0 0 1 3-6.8h10A4 4 0 0 1 20 11v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8Zm5-1v4m6-4v4" />,
+};
+const PIcon = ({ k }: { k: string }) => (
+  <span className={s.pIco} aria-hidden="true">
+    <svg viewBox="0 0 24 24">{P_ICONS[k]}</svg>
+  </span>
+);
+
 function JuicePage() {
   const j = juicePage;
+  const capsProduct = products.items.find((p) => p.name.startsWith("Сублим")) as unknown as { shops: Shop[] } | undefined;
   const others = products.items.filter((p) => "shops" in p && p.shops) as unknown as { name: string; img: string; shops: Shop[] }[];
   return (
     <>
@@ -1202,9 +1246,10 @@ function JuicePage() {
         <span aria-current="page">{j.crumb}</span>
       </nav>
 
+      {/* первый экран товара */}
       <section className={s.pHero}>
         <div className={s.pHeroImg} data-reveal>
-          <img src={src(j.img)} alt="Замороженный сок витграсс в порционных капсулах" />
+          <img src={src(j.img)} alt="Замороженный сок витграсс в порционных контейнерах" />
         </div>
         <div className={s.pHeroText} data-reveal style={d(1)}>
           <p className={s.tags}>
@@ -1222,35 +1267,38 @@ function JuicePage() {
               </li>
             ))}
           </ul>
-          <div className={s.pBtns}>
+          <div className={s.pBuy}>
             <a href="#cities" className={s.btnPrimary}>
               {j.cta}
             </a>
-            <a href={links.phone} className={s.btnOutlineGreen} data-label={j.ctaCall}>
-              {j.ctaCall}
-            </a>
+            <p>{j.ctaNote}</p>
           </div>
         </div>
       </section>
 
+      {/* что такое */}
       <section className={s.pWhat}>
-        <div data-reveal>
+        <img src={src(j.what.img)} alt="Ростки пшеницы в цехе BODAI" loading="lazy" data-reveal />
+        <div data-reveal style={d(1)}>
           <h2 className={s.h2}>{j.what.title}</h2>
+          <blockquote>{j.what.quote}</blockquote>
           {j.what.text.map((t) => (
             <p key={t}>{t}</p>
           ))}
         </div>
-        <img src={src(j.what.img)} alt="Ростки пшеницы в цехе BODAI" loading="lazy" data-reveal />
       </section>
 
-      <section className={s.pSteps}>
-        <h2 className={s.h2} data-reveal>
-          {j.steps.title}
-        </h2>
+      {/* путь: зерно → стакан */}
+      <section className={s.pPath}>
+        <div className={s.pHead} data-reveal>
+          <h2 className={s.h2}>{j.steps.title}</h2>
+          <p>{j.steps.lead}</p>
+        </div>
         <ol>
-          {j.steps.items.map(([t, x], k) => (
+          {j.steps.items.map(([ic, t, x], k) => (
             <li key={t} data-reveal style={d(k)}>
-              <i>{k + 1}</i>
+              <PIcon k={ic} />
+              <small>Шаг {k + 1}</small>
               <h3>{t}</h3>
               <p>{x}</p>
             </li>
@@ -1260,65 +1308,80 @@ function JuicePage() {
 
       <Compound />
 
+      {/* как принимать: шаги привыкания + советы */}
       <section className={s.pDose} id="dose">
-        <div className={s.pHead} data-reveal>
-          <h2 className={s.h2}>{j.dose.title}</h2>
-          <p>{j.dose.lead}</p>
+        <div className={s.pDoseBox}>
+          <div className={s.pDoseHead} data-reveal>
+            <h2>{j.dose.title}</h2>
+            <p>{j.dose.lead}</p>
+          </div>
+          <ol className={s.pLadder}>
+            {j.dose.items.map(([n, a, b], k) => (
+              <li key={a} data-reveal style={d(k)}>
+                <b>{n}</b>
+                <span>{a}</span>
+                <p>{b}</p>
+              </li>
+            ))}
+          </ol>
+          <ul className={s.pTips} data-reveal>
+            {j.dose.tips.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
         </div>
-        <ul className={s.pDoseGrid}>
-          {j.dose.items.map(([n, a, b], k) => (
-            <li key={b} data-reveal style={d(k)}>
-              <b>{n}</b>
-              <span>{a}</span>
-              <p>{b}</p>
-            </li>
-          ))}
-        </ul>
         <p className={s.pNote}>{j.dose.note}</p>
       </section>
 
-      <section className={s.pSteps}>
-        <h2 className={s.h2} data-reveal>
-          {j.thaw.title}
-        </h2>
-        <ol>
-          {j.thaw.items.map(([t, x], k) => (
+      {/* разморозка */}
+      <section className={s.pThaw}>
+        <div className={s.pThawHead} data-reveal>
+          <h2 className={s.h2}>{j.thaw.title}</h2>
+          <div className={s.pBadge}>
+            <b>{j.thaw.badge[0]}</b>
+            <span>{j.thaw.badge[1]}</span>
+          </div>
+        </div>
+        <ul className={s.pThawGrid}>
+          {j.thaw.items.map(([ic, t, x], k) => (
             <li key={t} data-reveal style={d(k)}>
-              <i>{k + 1}</i>
+              <PIcon k={ic} />
               <h3>{t}</h3>
               <p>{x}</p>
             </li>
           ))}
-        </ol>
+        </ul>
         <p className={s.pNote}>{j.thaw.note}</p>
       </section>
 
+      {/* сок или капсулы — две карточки, в каждой своя покупка */}
       <section className={s.pCompare}>
-        <h2 className={s.h2} data-reveal>
-          {j.compare.title}
-        </h2>
-        <div className={s.pTable} data-reveal>
-          <table>
-            <thead>
-              <tr>
-                <td />
-                {j.compare.cols.map((c) => (
-                  <th key={c} scope="col">
-                    {c}
-                  </th>
+        <div className={s.pHead} data-reveal>
+          <h2 className={s.h2}>{j.compare.title}</h2>
+          <p>{j.compare.lead}</p>
+        </div>
+        <div className={s.pVs}>
+          {[j.compare.juice, j.compare.caps].map((c, k) => (
+            <article key={c.name} className={s.pVsCard} data-main={k === 0 || undefined} data-reveal style={d(k)}>
+              <img src={src(c.img)} alt={c.name} loading="lazy" />
+              <h3>{c.name}</h3>
+              <dl>
+                {c.rows.map(([h, v]) => (
+                  <div key={h}>
+                    <dt>{h}</dt>
+                    <dd>{v}</dd>
+                  </div>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {j.compare.rows.map(([h, a, b]) => (
-                <tr key={h}>
-                  <th scope="row">{h}</th>
-                  <td>{a}</td>
-                  <td>{b}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              </dl>
+              {k === 0 ? (
+                <a href="#cities" className={s.btnPrimary}>
+                  {j.cta}
+                </a>
+              ) : (
+                capsProduct && <ShopButtons shops={capsProduct.shops} />
+              )}
+            </article>
+          ))}
         </div>
       </section>
 
@@ -1355,6 +1418,219 @@ export function ProductJuice() {
           <Header />
           <main className={s.pMain}>
             <JuicePage />
+            <Contacts />
+          </main>
+          <Footer />
+        </div>
+      </Brand.Provider>
+    </OnHome.Provider>
+  );
+}
+
+// ---------- страница товара «Мука из фиолетовой пшеницы» (/muka-fioletovaya) ----------
+function FlourLd() {
+  const f = flourPage;
+  const ld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: f.h1,
+      description: f.seo.description,
+      image: f.imgs.map((i) => src(i)),
+      brand: { "@type": "Brand", name: "BODAI" },
+      category: "Мука цельнозерновая",
+      url: `${base}/${f.slug}/`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: f.faq.items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a.join(" ") } })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Главная", item: `${base}/` },
+        { "@type": "ListItem", position: 2, name: "Продукция", item: `${base}/#products` },
+        { "@type": "ListItem", position: 3, name: f.crumb },
+      ],
+    },
+  ];
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
+}
+
+// галерея товара: большое фото + превью, смена кадра с плавным появлением
+function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
+  const [i, setI] = useState(0);
+  return (
+    <div className={s.pGal} data-reveal>
+      <div className={s.pGalMain}>
+        <img key={i} src={src(imgs[i])} alt={`${alt} — фото ${i + 1}`} />
+      </div>
+      <div className={s.pGalThumbs}>
+        {imgs.map((m, k) => (
+          <button key={m} type="button" data-on={k === i || undefined} onClick={() => setI(k)} aria-label={`Фото ${k + 1}`}>
+            <img src={src(m)} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FlourPage() {
+  const f = flourPage;
+  const flour = products.items.find((p) => p.name.startsWith("Мука")) as unknown as { shops: Shop[] };
+  const others = products.items.filter((p) => ("shops" in p && p.shops && !p.name.startsWith("Мука")) || p.name === "Замороженный сок") as unknown as {
+    name: string;
+    img: string;
+    shops?: Shop[];
+    page?: string;
+  }[];
+  return (
+    <>
+      <FlourLd />
+      <nav className={s.crumbs} aria-label="Хлебные крошки">
+        <a href={`${base}/`}>Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href={`${base}/#products`}>Продукция</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{f.crumb}</span>
+      </nav>
+
+      <section className={s.pHero}>
+        <PGallery imgs={f.imgs} alt={f.h1} />
+        <div className={s.pHeroText} data-reveal style={d(1)}>
+          <p className={s.tags}>
+            {f.tags.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </p>
+          <h1>{f.h1}</h1>
+          <p className={s.pLead}>{f.lead}</p>
+          <ul className={s.pFacts}>
+            {f.facts.map(([n, t]) => (
+              <li key={t}>
+                <b>{n}</b>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+          <div className={s.pBuyShops}>
+            <ShopButtons shops={flour.shops} />
+            <p>{f.ctaNote}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.pWhat}>
+        <img src={src(f.what.img)} alt="Цельнозерновая мука из фиолетовой пшеницы" loading="lazy" data-reveal />
+        <div data-reveal style={d(1)}>
+          <h2 className={s.h2}>{f.what.title}</h2>
+          <blockquote>{f.what.quote}</blockquote>
+          {f.what.text.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </div>
+      </section>
+
+      <section className={s.pThaw}>
+        <h2 className={s.h2} data-reveal>
+          {f.perks.title}
+        </h2>
+        <ul className={s.pThawGrid}>
+          {f.perks.items.map(([ic, t, x], k) => (
+            <li key={t} data-reveal style={d(k)}>
+              <PIcon k={ic} />
+              <h3>{t}</h3>
+              <p>{x}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={s.pCompare}>
+        <div className={s.pHead} data-reveal>
+          <h2 className={s.h2}>{f.price.title}</h2>
+          <p>{f.price.lead}</p>
+        </div>
+        <div className={s.pVs2}>
+          {[f.price.us, f.price.them].map((c, k) => (
+            <article key={c.name} data-us={k === 0 || undefined} data-reveal style={d(k)}>
+              <h3>{c.name}</h3>
+              <ul>
+                {c.items.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className={s.pBake}>
+        <div className={s.pHead} data-reveal>
+          <h2 className={s.h2}>{f.bake.title}</h2>
+          <p>{f.bake.lead}</p>
+        </div>
+        <ul>
+          {f.bake.items.map(([img, t, x], k) => (
+            <li key={t} data-reveal style={d(k)}>
+              <div>
+                <img src={src(img)} alt={t} loading="lazy" />
+              </div>
+              <h3>{t}</h3>
+              <p>{x}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Faq data={f.faq} />
+
+      <section className={s.pFinal} data-reveal>
+        <div>
+          <h2>Попробуйте фиолетовую муку</h2>
+          <p>5 кг цельнозерновой муки из своего зерна</p>
+        </div>
+        <ShopButtons shops={flour.shops} />
+      </section>
+
+      <section className={s.pOthers}>
+        <h2 className={s.h2} data-reveal>
+          {f.others}
+        </h2>
+        <ul>
+          {others.map((p, k) => (
+            <li key={p.name} data-reveal style={d(k)}>
+              <img src={src(p.img)} alt={p.name} loading="lazy" />
+              <div>
+                <h3>{p.name}</h3>
+                {p.shops ? (
+                  <ShopButtons shops={p.shops} />
+                ) : (
+                  <a href={`${base}/${p.page}/`} className={s.btnPrimary}>
+                    Подробнее
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+export function ProductFlour() {
+  useReveal();
+  return (
+    <OnHome.Provider value={false}>
+      <Brand.Provider value="bodai">
+        <div className={s.bodai}>
+          <Header />
+          <main className={s.pMain}>
+            <FlourPage />
             <Contacts />
           </main>
           <Footer />
