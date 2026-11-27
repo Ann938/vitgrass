@@ -1167,7 +1167,7 @@ function JuiceLd() {
       "@type": "Product",
       name: juicePage.h1,
       description: juicePage.seo.description,
-      image: [src(juicePage.img)],
+      image: juicePage.imgs.map((i) => src(i)),
       brand: { "@type": "Brand", name: "BODAI" },
       category: "Сок ростков пшеницы",
       url,
@@ -1586,9 +1586,7 @@ function JuicePage() {
 
       {/* первый экран товара */}
       <section className={s.pHero}>
-        <div className={s.pHeroImg} data-reveal>
-          <img src={src(j.img)} alt="Замороженный сок витграсс в порционных контейнерах" />
-        </div>
+        <PGallery imgs={j.imgs} alt={j.h1} />
         <div className={s.pHeroText} data-reveal style={d(1)}>
           <h1>{j.h1}</h1>
           <p className={s.pLead}>{j.lead}</p>
