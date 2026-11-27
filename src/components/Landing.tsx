@@ -642,6 +642,13 @@ function RepWho({ r, bv = 0 }: { r: Rep; bv?: number }) {
   const sub = repSub(r);
   const title = r.place || repTitle(r);
   const line = r.place ? (sub ? `${repTitle(r)} · ${sub}` : repTitle(r)) : sub;
+  if (bv === 7 && r.map && r.phone)
+    return (
+      <div>
+        <p className={s.repName}>{title}</p>
+        {r.place && <p className={s.repSub}>{repTitle(r)}</p>}
+      </div>
+    );
   // вариант 3: адрес — ссылка на карту (значок метки), кнопка «Маршрут» не нужна
   if (bv === 3 && r.map && r.phone && r.note)
     return (
@@ -686,6 +693,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
       if (!el || !window.matchMedia("(min-width: 1024px)").matches) return setStack([]);
       const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-rep]"));
       const wraps = cards.map((c) => {
+        if (c.dataset.bv === "7") return false;
         if (c.querySelectorAll(`.${s.repChips} > a`).length > 1 && !bv) return true;
         return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
       });
@@ -734,18 +742,29 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
                 <RepWho r={r} bv={bv} />
               </div>
-              {(r.phone || r.vk || r.map) && (
+              {bv === 7 && r.phone && r.map ? (
+                <div className={s.repFoot}>
+                  <A href={mapHref(r.map)} className={s.repAddr}>
+                    <img src={routeIcon} alt="" width={16} height={16} />
+                    {r.note || "Маршрут"}
+                  </A>
+                  <a href={tel(r.phone)} className={s.repChip}>
+                    <img src={callIcon} alt="" width={24} height={24} />
+                    Позвонить
+                  </a>
+                </div>
+              ) : (r.phone || r.vk || r.map) && (
                 <div className={s.repChips}>
                   {r.phone && (
-                    <a href={tel(r.phone)} className={s.repChip}>
+                    <a href={tel(r.phone)} className={s.repChip} aria-label="Позвонить">
                       <img src={callIcon} alt="" width={24} height={24} />
-                      Позвонить
+                      {bv === 6 && r.map ? <span className={s.chipTxt}>Позвонить</span> : "Позвонить"}
                     </a>
                   )}
                   {r.map && !(bv === 3 && r.phone && r.note) && (
                     <A href={mapHref(r.map)} className={s.repChip} aria-label="Маршрут">
                       <img src={routeIcon} alt="" width={24} height={24} />
-                      {!(bv === 2 && r.phone) && "Маршрут"}
+                      {(bv === 2 || bv === 6) && r.phone ? <span className={s.chipTxt}>Маршрут</span> : "Маршрут"}
                     </A>
                   )}
                   {r.vk && (
