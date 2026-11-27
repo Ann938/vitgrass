@@ -471,3 +471,9 @@
 @media (prefers-reduced-motion: reduce) {
   .marquee ul { animation: none; }
 }
+
+// кольцо сторис (27.11): снаружи карточки, по её скруглению — не обрезается
+.story > button::after { display: none; }
+.story { outline: u(3) solid transparent; outline-offset: u(3); transition: outline-color 0.3s; }
+@media (hover: hover) { .story:hover, .story:focus-within { outline-color: var(--yellow); } }
+.stories { padding: u(6); margin: u(-6); @include mobile { padding-block: u(6); margin-block: u(-6); } }

@@ -1382,48 +1382,54 @@ function ThawCard({ data }: { data: { title: string; lead: string; badge: string
   );
 }
 
-// Сравнение двух товаров одной таблицей с галочками: признак слева, ✓ / — в столбце каждого товара
-function Versus({
-  data,
-  juiceAction,
-  capsAction,
-}: {
-  data: { title: string; lead: string; juice: { name: string; img: string; tag: string }; caps: { name: string; img: string; tag: string }; checks: [string, boolean, boolean][] };
-  juiceAction: ReactNode;
-  capsAction: ReactNode;
-}) {
-  const head = (p: { name: string; img: string }, k: number) => (
-    <div className={s.pChkProd} data-main={k === 0 || undefined}>
-      {p.img ? (
-        <img src={src(p.img)} alt={p.name} loading="lazy" />
-      ) : (
-        <span className={s.pChkBlank} aria-hidden="true">
-          <PIcon k="bread" />
-        </span>
-      )}
-      <h3>{p.name}</h3>
-    </div>
+type CmpData = {
+  title: string;
+  lead: string;
+  juice: { name: string; img: string; tag: string };
+  caps: { name: string; img: string; tag: string };
+  rows: [string, string, string][];
+  checks: [string, boolean, boolean][];
+};
+const CmpPic = ({ p }: { p: { name: string; img: string } }) =>
+  p.img ? (
+    <img src={src(p.img)} alt={p.name} loading="lazy" />
+  ) : (
+    <span className={s.pVsBlank} aria-hidden="true">
+      <PIcon k="bread" />
+    </span>
   );
-  const mark = (on: boolean, main: boolean, k: number) => (
-    <span className={s.pChkMark} data-on={on || undefined} data-main={main || undefined} style={d(k)} aria-label={on ? "есть" : "нет"} />
-  );
+
+// Сравнение двух товаров: ДВ — таблица с галочками (галочки одинаковые у обоих), МВ — переключатель и карточка
+function Versus({ data, juiceAction, capsAction }: { data: CmpData; juiceAction: ReactNode; capsAction: ReactNode }) {
+  const [tab, setTab] = useState(0);
+  const cols = [
+    { ...data.juice, vals: data.rows.map((r) => r[1]), action: juiceAction },
+    { ...data.caps, vals: data.rows.map((r) => r[2]), action: capsAction },
+  ];
   return (
     <section className={s.pChk}>
       <div className={s.pHead} data-reveal>
         <h2 className={s.h2}>{data.title}</h2>
         <p>{data.lead}</p>
       </div>
-      <div className={s.pChkBox} data-reveal>
+
+      {/* ДВ: таблица */}
+      <div className={`${s.pChkBox} ${s.onlyDesk}`} data-reveal>
         <div className={s.pChkRow} data-head="">
           <span />
-          {head(data.juice, 0)}
-          {head(data.caps, 1)}
+          {[data.juice, data.caps].map((p) => (
+            <div key={p.name} className={s.pChkProd}>
+              <CmpPic p={p} />
+              <h3>{p.name}</h3>
+            </div>
+          ))}
         </div>
         {data.checks.map(([label, a, b], k) => (
           <div key={label} className={s.pChkRow}>
             <span>{label}</span>
-            {mark(a, true, k)}
-            {mark(b, false, k)}
+            {[a, b].map((on, i) => (
+              <span key={i} className={s.pChkMark} data-on={on || undefined} style={d(k)} aria-label={on ? "есть" : "нет"} />
+            ))}
           </div>
         ))}
         <div className={s.pChkRow} data-foot="">
@@ -1431,6 +1437,32 @@ function Versus({
           <div>{juiceAction}</div>
           <div>{capsAction}</div>
         </div>
+      </div>
+
+      {/* МВ: переключатель + одна карточка */}
+      <div className={s.onlyMob}>
+        <div className={s.pCmpTabs} role="tablist" aria-label="Что сравнить">
+          {cols.map((c, k) => (
+            <button key={c.name} type="button" role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>
+              {c.tag}
+            </button>
+          ))}
+        </div>
+        {cols.map((c, k) => (
+          <article key={c.name} className={s.pCmpCol} data-on={tab === k || undefined}>
+            <div className={s.pCmpPic}>
+              <CmpPic p={c} />
+            </div>
+            <h3>{c.name}</h3>
+            {c.vals.map((v, i) => (
+              <div key={data.rows[i][0]} className={s.pCmpRow}>
+                <small>{data.rows[i][0]}</small>
+                <p>{v}</p>
+              </div>
+            ))}
+            {c.action && <div className={s.pCmpAct}>{c.action}</div>}
+          </article>
+        ))}
       </div>
     </section>
   );

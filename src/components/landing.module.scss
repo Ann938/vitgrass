@@ -2770,3 +2770,30 @@ li:last-child > .pJNum { background: var(--yellow); }
 .cmapSvg { inset: 0 u(220) 0 u(330); width: auto; }
 .cmapLabel[data-home] { fill: var(--yellow); font-size: 14px; }
 .cmapSvg { width: calc(100% - #{u(550)}); height: 100%; }
+
+// Сравнение, ред. 5 (27.11): ДВ — столбцы товаров светлыми панелями, галочки одинаковые; МВ — переключатель (pCmp*)
+.pChkBox { padding: u(8) u(32) u(28); }
+.pChkRow {
+  grid-template-columns: 1fr u(220) u(220); column-gap: u(12); padding: 0;
+  > span:first-child { padding: u(16) 0; }
+  // ячейки столбцов товаров — сплошные светлые панели
+  > :nth-child(2), > :nth-child(3) { align-self: stretch; display: grid; place-items: center; background: #f6f8f4; }
+  &[data-head] > :nth-child(2), &[data-head] > :nth-child(3) { border-radius: u(24) u(24) 0 0; padding: u(24) u(12) u(18); margin-top: u(16); }
+  &[data-foot] { padding-top: 0; }
+  &[data-foot] > :nth-child(2), &[data-foot] > :nth-child(3) { border-radius: 0 0 u(24) u(24); padding: u(16) u(16) u(20); }
+}
+.pChkRow:not([data-head]):not([data-foot]) { border-top: 1px solid #eef0ec; }
+.pChkRow[data-foot] { border-top: 1px solid #eef0ec; }
+.pChkProd img, .pChkProd[data-main] img { box-shadow: 0 0 0 u(5) #fff; }
+.pChkMark, .pChkMark[data-main] { background: #fff; }
+.pChkMark[data-on], .pChkMark[data-on][data-main] { background: var(--green); &::before { border-color: #fff; } }
+.pChkMark:not([data-on])::before { background: #c9ccc5; }
+@include mobile {
+  .pChkBox.onlyDesk { display: none; }
+  .pCmpTabs { margin-bottom: u(12); }
+}
+.pChkRow[data-foot] > :nth-child(2), .pChkRow[data-foot] > :nth-child(3) { padding: u(16) u(14) u(18); > a { width: 100%; padding-inline: u(10); font-size: u(14); } > div { width: 100%; gap: u(6); > * { flex: 1; padding-inline: u(8); font-size: u(14); } } }
+.pChkMark:not([data-on]) { background: transparent; box-shadow: inset 0 0 0 u(1.5) #d6d9d2; }
+.pChkMark:not([data-on])::before { background: #b9bdb4; }
+.pChkProd .pVsBlank { width: u(120); height: u(120); box-shadow: 0 0 0 u(5) #fff; .pIco { width: u(52); height: u(52); svg { width: u(26); height: u(26); } } }
+.pChkProd img { width: u(120); height: u(120); }
