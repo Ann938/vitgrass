@@ -7,6 +7,7 @@ import {
   compound,
   contacts,
   faq,
+  capsPage,
   flourPage,
   hero,
   juicePage,
@@ -1231,130 +1232,58 @@ const PIcon = ({ k }: { k: string }) => (
   </span>
 );
 
-// Пункты, которые по очереди становятся крупнее и темнее, когда доходят до середины экрана
-function ScrollPoints({ title, img, points }: { title: string; img: string; points: [string, string][] }) {
-  const list = useRef<HTMLOListElement>(null);
-  const [act, setAct] = useState(0);
-  useEffect(() => {
-    const items = Array.from(list.current?.children ?? []) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setAct(items.indexOf(e.target as HTMLElement))),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+// ---------- общие блоки страниц товаров (27.11, ред. 2) ----------
+
+// крупный текст с выделением **слов**
+const Marked = ({ text }: { text: string }) => (
+  <>
+    {text.split(/\*\*(.+?)\*\*/g).map((part, k) => (k % 2 ? <mark key={k}>{part}</mark> : part))}
+  </>
+);
+
+// «Что такое…»: по центру — заголовок, крупный текст с выделением и 4 пункта со значками
+function WhatCenter({ title, lead, points }: { title: string; lead: string; points: [string, string, string][] }) {
   return (
-    <section className={s.pPoints}>
-      <div className={s.pPointsImg}>
-        <img src={src(img)} alt="Ростки пшеницы в цехе BODAI" loading="lazy" />
-      </div>
-      <div>
+    <section className={s.pWhatC}>
+      <div className={s.pWhatCBox}>
         <h2 className={s.h2} data-reveal>
           {title}
         </h2>
-        <ol ref={list}>
-          {points.map(([h, x], k) => (
-            <li key={h} data-on={k === act || undefined}>
-              <span>{String(k + 1).padStart(2, "0")}</span>
-              <h3>{h}</h3>
+        <p className={s.pWhatCLead} data-reveal style={d(1)}>
+          <Marked text={lead} />
+        </p>
+        <ul>
+          {points.map(([ic, t, x], k) => (
+            <li key={t} data-reveal style={d(k + 2)}>
+              <PIcon k={ic} />
+              <h3>{t}</h3>
               <p>{x}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );
 }
 
-// «От зерна до пользы»: на ДВ блок закрепляется, карточки едут горизонтально по скроллу (GSAP ScrollTrigger),
-// фото внутри — с параллаксом, сверху счётчик шага и полоса прогресса. На тач/МВ и при reduced-motion — обычная
-// лента со свайпом. Прогресс — в ref, React не перерисовывается во время скролла (стандарт house-motion-stack).
-function Journey({ title, lead, items }: { title: string; lead: string; items: [string, string, string][] }) {
-  const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLOListElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
-  const num = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let ctx: { revert: () => void } | undefined;
-    let dead = false;
-    (async () => {
-      const { gsap } = await import("gsap");
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      if (dead) return;
-      gsap.registerPlugin(ScrollTrigger);
-      ctx = gsap.context(() => {
-        const mm = gsap.matchMedia();
-        // пин только там, где есть мышь и широкий экран: на телефоне он мешает листать
-        mm.add("(min-width: 1024px) and (pointer: fine)", () => {
-          const tr = track.current!;
-          const dist = () => tr.scrollWidth - tr.clientWidth;
-          let shown = -1;
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: el,
-              start: "top top",
-              end: () => "+=" + dist() * 2.4,
-              pin: true,
-              scrub: 0.8,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
-                const k = Math.min(items.length - 1, Math.round(self.progress * (items.length - 1)));
-                if (k !== shown && num.current) {
-                  shown = k;
-                  num.current.textContent = String(k + 1).padStart(2, "0");
-                }
-              },
-            },
-          });
-          tl.to(tr, { x: () => -dist(), ease: "none" }, 0);
-          // параллакс фото внутри карточек: картинка едет медленнее карточки
-          gsap.utils.toArray<HTMLElement>(tr.querySelectorAll("img")).forEach((img) => {
-            tl.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: "none" }, 0);
-          });
-          // карточки чуть «встают» по мере приближения
-          gsap.utils.toArray<HTMLElement>(tr.children).forEach((li, k) => {
-            tl.fromTo(li, { y: 30 + k * 14 }, { y: 0, ease: "power2.out", duration: 0.35 }, k * 0.12);
-          });
-        });
-        document.fonts?.ready.then(() => ScrollTrigger.refresh());
-      }, el);
-    })();
-    return () => {
-      dead = true;
-      ctx?.revert();
-    };
-  }, [items.length]);
+// «От зерна до…»: карточки шагов «волной» — фото сверху, текст на белом, стрелки между шагами.
+// На МВ — лента со свайпом.
+function Steps({ title, lead, items }: { title: string; lead: string; items: [string, string, string][] }) {
   return (
-    <section ref={root} className={s.pJourney}>
-      <div className={s.pJTop}>
-        <div className={s.pHead} data-reveal>
-          <h2 className={s.h2}>{title}</h2>
-          <p>{lead}</p>
-        </div>
-        <div className={s.pJCount} aria-hidden="true">
-          <span ref={num}>01</span>
-          <i>/ {String(items.length).padStart(2, "0")}</i>
-          <b>
-            <span ref={bar} />
-          </b>
-        </div>
+    <section className={s.pSteps2}>
+      <div className={s.pHead} data-reveal>
+        <h2 className={s.h2}>{title}</h2>
+        <p>{lead}</p>
       </div>
-      <ol ref={track}>
+      <ol>
         {items.map(([img, t, x], k) => (
-          <li key={t}>
-            <div className={s.pJImg}>
+          <li key={t} data-reveal style={d(k)} data-last={k === items.length - 1 || undefined}>
+            <div className={s.pStepImg}>
               <img src={src(img)} alt={t} loading="lazy" />
+              <span>{k + 1}</span>
             </div>
-            <span className={s.pJNum}>{String(k + 1).padStart(2, "0")}</span>
-            <div>
-              <h3>{t}</h3>
-              <p>{x}</p>
-            </div>
+            <h3>{t}</h3>
+            <p>{x}</p>
           </li>
         ))}
       </ol>
@@ -1362,37 +1291,28 @@ function Journey({ title, lead, items }: { title: string; lead: string; items: [
   );
 }
 
-// «Как разморозить»: слева фото с плашкой «10 минут», справа способы с крупным временем.
-// Наведение/нажатие подсвечивает способ и меняет фото.
-function Thaw({ data }: { data: { title: string; lead: string; badge: string[]; items: [string, string, string, string, string][]; note: string } }) {
-  const [act, setAct] = useState(0);
+// «Как разморозить»: одна большая карточка — жёлтая полоса «10 минут» и 4 способа колонками
+function ThawCard({ data }: { data: { title: string; lead: string; badge: string[]; items: [string, string, string, string, string][]; note: string } }) {
   return (
-    <section className={s.pThaw2}>
+    <section className={s.pThaw3}>
       <div className={s.pHead} data-reveal>
         <h2 className={s.h2}>{data.title}</h2>
         <p>{data.lead}</p>
       </div>
-      <div className={s.pThawBody}>
-        <div className={s.pThawPic} data-reveal>
-          {data.items.map(([, , t, , img], k) => (
-            <img key={t} src={src(img)} alt={k === act ? t : ""} loading="lazy" data-on={k === act || undefined} />
-          ))}
-          <div className={s.pThawBadge}>
-            <b>{data.badge[0]}</b>
-            <span>{data.badge[1]}</span>
-          </div>
+      <div className={s.pThawCard} data-reveal>
+        <div className={s.pThawRibbon}>
+          <PIcon k="timer" />
+          <p>
+            <b>{data.badge[0]}</b> — {data.badge[1]}
+          </p>
         </div>
-        <ul className={s.pThawList}>
+        <ul>
           {data.items.map(([ic, time, t, x], k) => (
             <li key={t} data-reveal style={d(k)}>
-              <button type="button" data-on={k === act || undefined} onClick={() => setAct(k)} onMouseEnter={() => setAct(k)} aria-pressed={k === act}>
-                <PIcon k={ic} />
-                <span className={s.pThawTime}>{time}</span>
-                <span className={s.pThawText}>
-                  <b>{t}</b>
-                  <span>{x}</span>
-                </span>
-              </button>
+              <PIcon k={ic} />
+              <b>{time}</b>
+              <h3>{t}</h3>
+              <p>{x}</p>
             </li>
           ))}
         </ul>
@@ -1402,9 +1322,257 @@ function Thaw({ data }: { data: { title: string; lead: string; badge: string[]; 
   );
 }
 
+// Сравнение «сок против капсул»: товары по краям, посередине названия строк, значения — к своему товару
+function Versus({
+  data,
+  juiceAction,
+  capsAction,
+}: {
+  data: { title: string; lead: string; juice: { name: string; img: string }; caps: { name: string; img: string }; rows: [string, string, string][] };
+  juiceAction: ReactNode;
+  capsAction: ReactNode;
+}) {
+  return (
+    <section className={s.pVersus}>
+      <div className={s.pHead} data-reveal>
+        <h2 className={s.h2}>{data.title}</h2>
+        <p>{data.lead}</p>
+      </div>
+      <div className={s.pVsBox} data-reveal>
+        <div className={s.pVsTop}>
+          <div className={s.pVsProd}>
+            <img src={src(data.juice.img)} alt={data.juice.name} loading="lazy" />
+            <h3>{data.juice.name}</h3>
+          </div>
+          <span className={s.pVsMark}>или</span>
+          <div className={s.pVsProd}>
+            <img src={src(data.caps.img)} alt={data.caps.name} loading="lazy" />
+            <h3>{data.caps.name}</h3>
+          </div>
+        </div>
+        <dl>
+          {data.rows.map(([h, a, b]) => (
+            <div key={h}>
+              <dd>{a}</dd>
+              <dt>{h}</dt>
+              <dd>{b}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={s.pVsBtns}>
+          <div>{juiceAction}</div>
+          <span />
+          <div>{capsAction}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Кнопка «наверх»: появляется, когда человек ушёл ниже первого экрана и начал листать вверх
+function ToTop() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const v = y > window.innerHeight * 1.2 && y < last - 2 ? true : y > last + 2 || y < window.innerHeight * 0.8 ? false : null;
+      if (v !== null) setOn((o) => (o === v ? o : v));
+      last = y;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <button
+      type="button"
+      className={s.toTop}
+      data-on={on || undefined}
+      aria-label="Наверх"
+      tabIndex={on ? 0 : -1}
+      onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+      </svg>
+    </button>
+  );
+}
+
+// разметка товара для поиска — общая
+function ProductLd({ name, desc, imgs, slug, crumb, category, faqItems }: { name: string; desc: string; imgs: string[]; slug: string; crumb: string; category: string; faqItems: { q: string; a: string[] }[] }) {
+  const ld = [
+    { "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs.map((i) => src(i)), brand: { "@type": "Brand", name: "BODAI" }, category, url: `${base}/${slug}/` },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqItems.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a.map(plain).join(" ") } })) },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Главная", item: `${base}/` },
+        { "@type": "ListItem", position: 2, name: "Продукция", item: `${base}/#products` },
+        { "@type": "ListItem", position: 3, name: crumb },
+      ],
+    },
+  ];
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
+}
+
+const Eyebrow = ({ text }: { text: string }) => (
+  <p className={s.pEyebrow}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21V8M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
+    </svg>
+    {text}
+  </p>
+);
+
+// ---------- страница «Сублимированный сок в капсулах» (/sublimirovannyj-sok) ----------
+function CapsPage() {
+  const c = capsPage;
+  const caps = products.items.find((p) => "page" in p && p.page === c.slug) as unknown as { shops: Shop[] };
+  const flour = products.items.find((p) => "page" in p && p.page === "muka-fioletovaya") as unknown as { name: string; img: string; shops: Shop[] };
+  return (
+    <>
+      <ProductLd name={c.h1} desc={c.seo.description} imgs={c.imgs} slug={c.slug} crumb={c.crumb} category="Сок ростков пшеницы сублимированный" faqItems={c.faq.items} />
+      <nav className={s.crumbs} aria-label="Хлебные крошки">
+        <a href={`${base}/`}>Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href={`${base}/#products`}>Продукция</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{c.crumb}</span>
+      </nav>
+
+      <section className={s.pHero}>
+        <PGallery imgs={c.imgs} alt={c.h1} />
+        <div className={s.pHeroText} data-reveal style={d(1)}>
+          <Eyebrow text={c.eyebrow} />
+          <h1>{c.h1}</h1>
+          <p className={s.pLead}>{c.lead}</p>
+          <p className={`${s.tags} ${s.pTags}`}>
+            {c.tags.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </p>
+          <ul className={s.pFacts}>
+            {c.facts.map(([n, t]) => (
+              <li key={t}>
+                <b>{n}</b>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+          <div className={s.pBuyShops}>
+            <ShopButtons shops={caps.shops} />
+            <p>{c.ctaNote}</p>
+          </div>
+        </div>
+      </section>
+
+      <WhatCenter title={c.what.title} lead={c.what.lead} points={c.what.points} />
+      <Steps title={c.steps.title} lead={c.steps.lead} items={c.steps.items} />
+      <Compound />
+
+      <section className={s.pDose}>
+        <div className={s.pDoseBox}>
+          <div className={s.pDoseHead} data-reveal>
+            <h2>{c.dose.title}</h2>
+            <p>{c.dose.lead}</p>
+          </div>
+          <ol className={`${s.pLadder} ${s.pLadderFlat}`}>
+            {c.dose.items.map(([n, a, b], k) => (
+              <li key={a} data-reveal style={d(k)}>
+                <b>{n}</b>
+                <span>{a}</span>
+                <p>{b}</p>
+              </li>
+            ))}
+          </ol>
+          <ul className={s.pTips} data-reveal>
+            {c.dose.tips.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </div>
+        <p className={s.pNote}>{c.dose.note}</p>
+      </section>
+
+      <Versus
+        data={juicePage.compare}
+        juiceAction={
+          <a href={`${base}/${juicePage.slug}/`} className={s.btnOutlineGreen} data-label="Подробнее о соке">
+            Подробнее о соке
+          </a>
+        }
+        capsAction={<ShopButtons shops={caps.shops} />}
+      />
+
+      <Faq data={c.faq} />
+      <Reviews />
+
+      <section className={s.pFinal} data-reveal>
+        <div>
+          <h2>Сок витграсс всегда с собой</h2>
+          <p>60 капсул — курс на 30 дней</p>
+        </div>
+        <ShopButtons shops={caps.shops} />
+      </section>
+
+      <section className={s.pOthers}>
+        <h2 className={s.h2} data-reveal>
+          {c.others}
+        </h2>
+        <ul>
+          <li data-reveal>
+            <img src={src(juicePage.img)} alt={juicePage.h1} loading="lazy" />
+            <div>
+              <h3>Замороженный сок</h3>
+              <a href={`${base}/${juicePage.slug}/`} className={s.btnPrimary}>
+                Подробнее
+              </a>
+            </div>
+          </li>
+          <li data-reveal style={d(1)}>
+            <img src={src(flour.img)} alt={flour.name} loading="lazy" />
+            <div>
+              <h3>Мука из фиолетовой пшеницы</h3>
+              <ShopButtons shops={flour.shops} />
+            </div>
+          </li>
+        </ul>
+      </section>
+    </>
+  );
+}
+
+export function ProductCaps() {
+  useReveal();
+  return (
+    <OnHome.Provider value={false}>
+      <Brand.Provider value="bodai">
+        <div className={s.bodai}>
+          <Header />
+          <main className={s.pMain}>
+            <CapsPage />
+            <Contacts />
+          </main>
+          <Footer />
+          <ToTop />
+        </div>
+      </Brand.Provider>
+    </OnHome.Provider>
+  );
+}
+
 function JuicePage() {
   const j = juicePage;
-  const capsProduct = products.items.find((p) => p.name.startsWith("Сублим")) as unknown as { shops: Shop[] } | undefined;
   const others = products.items.filter((p) => "shops" in p && p.shops) as unknown as { name: string; img: string; shops: Shop[] }[];
   return (
     <>
@@ -1453,10 +1621,9 @@ function JuicePage() {
         </div>
       </section>
 
-      {/* что такое: фото закреплено, пункты подсвечиваются по скроллу */}
-      <ScrollPoints title={j.what.title} img={j.what.img} points={j.what.points} />
+      <WhatCenter title={j.what.title} lead={j.what.lead} points={j.what.points} />
 
-      <Journey title={j.steps.title} lead={j.steps.lead} items={j.steps.items} />
+      <Steps title={j.steps.title} lead={j.steps.lead} items={j.steps.items} />
 
       <Compound />
 
@@ -1485,38 +1652,21 @@ function JuicePage() {
         <p className={s.pNote}>{j.dose.note}</p>
       </section>
 
-      <Thaw data={j.thaw} />
+      <ThawCard data={j.thaw} />
 
-      {/* сок или капсулы — две карточки, в каждой своя покупка */}
-      <section className={s.pCompare}>
-        <div className={s.pHead} data-reveal>
-          <h2 className={s.h2}>{j.compare.title}</h2>
-          <p>{j.compare.lead}</p>
-        </div>
-        <div className={s.pVs}>
-          {[j.compare.juice, j.compare.caps].map((c, k) => (
-            <article key={c.name} className={s.pVsCard} data-main={k === 0 || undefined} data-reveal style={d(k)}>
-              <img src={src(c.img)} alt={c.name} loading="lazy" />
-              <h3>{c.name}</h3>
-              <dl>
-                {c.rows.map(([h, v]) => (
-                  <div key={h}>
-                    <dt>{h}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              {k === 0 ? (
-                <a href="#cities" className={s.btnPrimary}>
-                  {j.cta}
-                </a>
-              ) : (
-                capsProduct && <ShopButtons shops={capsProduct.shops} />
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
+      <Versus
+        data={j.compare}
+        juiceAction={
+          <a href="#cities" className={s.btnPrimary}>
+            {j.cta}
+          </a>
+        }
+        capsAction={
+          <a href={`${base}/${capsPage.slug}/`} className={s.btnOutlineGreen} data-label="Подробнее о капсулах">
+            Подробнее о капсулах
+          </a>
+        }
+      />
 
       <Cities />
       <Faq />
@@ -1554,6 +1704,7 @@ export function ProductJuice() {
             <Contacts />
           </main>
           <Footer />
+          <ToTop />
         </div>
       </Brand.Provider>
     </OnHome.Provider>
@@ -1773,6 +1924,7 @@ export function ProductFlour() {
             <Contacts />
           </main>
           <Footer />
+          <ToTop />
         </div>
       </Brand.Provider>
     </OnHome.Provider>
@@ -1866,6 +2018,7 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont 
         <Contacts />
       </main>
       <Footer />
+      <ToTop />
     </div>
     </Brand.Provider>
   );
