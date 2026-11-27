@@ -538,7 +538,7 @@
 }
 
 // ---------- блок «в цифрах» (черновик 27.11, /stats) ----------
-.stats { @include container; @include section; }
+.stats { @include container; @include section; padding-top: 0; }
 .statsBox {
   position: relative;
   overflow: hidden;
