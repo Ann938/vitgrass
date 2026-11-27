@@ -33,6 +33,8 @@ spec = {
  'Еще в казани Ильмира.webp': ('ilmira-kzn', 1080, 565, 470, 460),
  'александра Самара.webp': ('aleksandra-smr', 1080, 590, 640, 580),
  'танайка.webp': ('yulia-tanayka', 1080, 580, 440, 340),
+ 'сарманово.webp': ('daniya-sarm', 1920, 1010, 700, 900),
+ 'фарида Альметьевск.webp': ('farida-alm', 1280, 673, 770, 400),
 }
 names = os.listdir(SRC)
 tiles = []

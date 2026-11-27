@@ -231,7 +231,7 @@ export const cities = {
   items: [
     { name: "Азнакаево", loc: "Азнакаево", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
     { name: "Алексеевск", loc: "Алексеевске", reps: [{ name: "Алсу", phone: "79377721789", photo: "/img/rep/alsu-alekseevsk.webp" }] },
-    { name: "Альметьевск", loc: "Альметьевске", reps: [{ name: "Магазин «Биомаркет»", note: "ул. Радищева, 18", map: "Альметьевск, улица Радищева, 18" }, { name: "Фарида · фитнес-клуб XFIT", ig: "xfit_almet", phone: "79227000414" }] },
+    { name: "Альметьевск", loc: "Альметьевске", reps: [{ name: "Магазин «Биомаркет»", note: "ул. Радищева, 18", map: "Альметьевск, улица Радищева, 18" }, { name: "Фарида · фитнес-клуб XFIT", ig: "xfit_almet", phone: "79227000414", photo: "/img/rep/farida-alm.webp" }] },
     { name: "Бавлы", loc: "Бавлах", reps: [{ name: "Алина", phone: "79375826866", photo: "/img/rep/alina-bavly.webp" }] },
     { name: "Балаково", loc: "Балаково", reps: [{ name: "Алена", phone: "79267932606" }] },
     { name: "Белебей", loc: "Белебее", reps: [{ name: "Регина", ig: "vitgrass_tmz", phone: "79874765333", photo: "/img/rep/regina-tmz.webp" }] },
@@ -251,7 +251,7 @@ export const cities = {
     { name: "Оренбург", loc: "Оренбурге", reps: [{ name: "Кристина", ig: "kris.vitgrass.oren", phone: "79022488885", photo: "/img/rep/kristina-oren.webp" }, { name: "Ольга", ig: "tumanova_vitgrass", phone: "79878954205", photo: "/img/rep/olga-oren.webp" }] },
     { name: "Самара", loc: "Самаре", reps: [{ name: "Эльвира", ig: "vitgrass_samara", phone: "79198095200", photo: "/img/rep/elvira-smr.webp" }, { name: "Александра", ig: "alexsandra_matyushkina", phone: "79272064642", photo: "/img/rep/aleksandra-smr.webp" }] },
     { name: "Санкт-Петербург", loc: "Санкт-Петербурге", reps: [{ ig: "greenliverussia", phone: "79139878776" }] },
-    { name: "Сарманово", loc: "Сарманово", reps: [{ name: "Дания", ig: "vitgrass_sarmanovo", phone: "79172519101" }] },
+    { name: "Сарманово", loc: "Сарманово", reps: [{ name: "Дания", ig: "vitgrass_sarmanovo", phone: "79172519101", photo: "/img/rep/daniya-sarm.webp" }] },
     { name: "Танайка", loc: "Танайке", reps: [{ name: "Юлия", ig: "juliasavina_vitgrass", phone: "79172351453", photo: "/img/rep/yulia-tanayka.webp" }] },
     { name: "Туймазы", loc: "Туймазах", reps: [{ name: "Регина", ig: "vitgrass_tmz", phone: "79874765333", photo: "/img/rep/regina-tmz.webp" }] },
     { name: "Ульяновск", loc: "Ульяновске", reps: [{ name: "Евгения", ig: "vitgrass_ulyanovsk", phone: "79279855433", photo: "/img/rep/evgenia-uln.webp" }, { name: "Алина · магазин «БиоМир»", note: "ул. Октябрьская, 48", vk: "https://vk.ru/biomir_ul" }] },
