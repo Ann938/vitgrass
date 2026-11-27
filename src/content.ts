@@ -252,7 +252,7 @@ export const cities = {
     { name: "Самара", loc: "Самаре", reps: [{ name: "Эльвира", ig: "vitgrass_samara", phone: "79198095200", photo: "/img/rep/elvira-smr.webp" }, { name: "Александра", ig: "alexsandra_matyushkina", phone: "79272064642", photo: "/img/rep/aleksandra-smr.webp" }] },
     { name: "Санкт-Петербург", loc: "Санкт-Петербурге", reps: [{ ig: "greenliverussia", phone: "79139878776" }] },
     { name: "Сарманово", loc: "Сарманово", reps: [{ name: "Дания", ig: "vitgrass_sarmanovo", phone: "79172519101" }] },
-    { name: "Танайка", loc: "Танайке", reps: [{ name: "Юлия", ig: "juliasavina_vitgrass", phone: "79172351453" }] },
+    { name: "Танайка", loc: "Танайке", reps: [{ name: "Юлия", ig: "juliasavina_vitgrass", phone: "79172351453", photo: "/img/rep/yulia-tanayka.webp" }] },
     { name: "Туймазы", loc: "Туймазах", reps: [{ name: "Регина", ig: "vitgrass_tmz", phone: "79874765333", photo: "/img/rep/regina-tmz.webp" }] },
     { name: "Ульяновск", loc: "Ульяновске", reps: [{ name: "Евгения", ig: "vitgrass_ulyanovsk", phone: "79279855433", photo: "/img/rep/evgenia-uln.webp" }, { name: "Алина · магазин «БиоМир»", note: "ул. Октябрьская, 48", vk: "https://vk.ru/biomir_ul" }] },
     { name: "Уруссу", loc: "Уруссу", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
