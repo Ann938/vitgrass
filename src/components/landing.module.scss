@@ -3195,3 +3195,19 @@ li:last-child > .pJNum { background: var(--yellow); }
   svg { width: u(26); height: u(26); fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 }
 .repCard[data-place] .repSub + .repSub { margin-top: u(6); }
+
+// 28.11: кнопки на тёмно-зелёных блоках (баннеры, «Сок всегда с собой», «Представляйте») —
+// жёлтая: капля зелёная, буквы под ней белеют; контурная белая: капля белая, буквы под ней зелёные
+:is(.pFinal, .svPartner, .bentoPartner) .btnPrimary::before { background: var(--green); }
+:is(.pFinal, .svPartner, .bentoPartner) .btnOutlineGreen::before { background: #fff; }
+@media (hover: hover) {
+  :is(.pFinal, .svPartner, .bentoPartner) .btnPrimary[data-label]::after {
+    content: attr(data-label); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-inline: inherit;
+    color: #fff; pointer-events: none; clip-path: inset(0 100% 0 0 round u(100)); transition: clip-path 0.45s var(--ease);
+  }
+  :is(.pFinal, .svPartner, .bentoPartner) .btnPrimary[data-label]:hover::after { clip-path: inset(0 calc(100% - #{u(69)}) 0 0 round u(100)); }
+  :is(.pFinal, .svPartner, .bentoPartner) :is(.btnPrimary, .btnOutlineGreen):active { color: #fff; }
+  :is(.pFinal, .svPartner, .bentoPartner) .btnPrimary[data-label]:active::after { clip-path: inset(0 0 0 0 round u(100)); }
+  :is(.pFinal, .svPartner, .bentoPartner) .btnOutlineGreen[data-label]::after { color: var(--green); }
+  :is(.pFinal, .svPartner, .bentoPartner) .btnOutlineGreen:active { color: var(--green); }
+}

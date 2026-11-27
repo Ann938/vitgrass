@@ -334,7 +334,7 @@ function ShopButtons({ shops }: { shops: Shop[] }) {
           key={m.mp}
           href={m.href}
           className={k === 0 ? s.btnPrimary : s.btnOutlineGreen}
-          data-label={k === 0 ? undefined : m.label}
+          data-label={m.label}
           aria-label={`Купить на ${m.label}`}
         >
           {m.label}
@@ -391,7 +391,7 @@ function PartnerBanner() {
             <li key={x}>{x}</li>
           ))}
         </ul>
-        <A href={pp.href} className={s.btnPrimary}>
+        <A href={pp.href} className={s.btnPrimary} data-label={b.cta}>
           {b.cta}
         </A>
       </div>
@@ -409,7 +409,7 @@ function PartnerTile() {
         <span className={s.svTag}>{b.tag}</span>
         <h3>{b.title}</h3>
         <p>{b.text.replace("{n}", String(cityCount()))}</p>
-        <A href={pp.href} className={s.btnPrimary}>
+        <A href={pp.href} className={s.btnPrimary} data-label={b.cta}>
           {b.cta}
         </A>
       </div>
@@ -1878,7 +1878,7 @@ function CrossBanner({ data, action }: { data: { title: string; text: string; im
           <h2>{data.title}</h2>
           <p>{data.text}</p>
           <div className={s.pCrossBtns}>
-            <a href={`${base}/${data.page}/`} className={s.btnSecondary}>
+            <a href={`${base}/${data.page}/`} className={s.btnSecondary} data-label={data.more}>
               {data.more}
             </a>
             {action}
