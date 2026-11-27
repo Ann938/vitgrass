@@ -1813,3 +1813,125 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   --font-btn: var(--font-comm);
   :is(h1, h2, h3) { font-weight: 500; letter-spacing: -0.01em; }
 }
+
+// ---------- страница товара (27.11, /sok-vitgrass) ----------
+.productName a { color: inherit; @include hover { text-decoration: underline; text-underline-offset: u(4); } }
+.productMore {
+  align-self: flex-start;
+  margin-top: u(6);
+  font: 600 u(14) / u(20) var(--font-sans), system-ui, sans-serif;
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 62, 21, 0.35);
+  text-underline-offset: u(4);
+  @include hover { text-decoration-color: currentColor; }
+}
+.pMain { padding-top: u(88); @include mobile { padding-top: u(72); } }
+.crumbs {
+  @include container;
+  display: flex;
+  flex-wrap: wrap;
+  gap: u(8);
+  padding-top: u(24);
+  font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif;
+  color: var(--muted);
+  a { color: var(--green); @include hover { text-decoration: underline; } }
+}
+.pHero {
+  @include container;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: u(48);
+  align-items: center;
+  padding-block: u(24) u(72);
+  @include mobile { grid-template-columns: 1fr; gap: u(24); padding-block: u(16) u(40); }
+}
+.pHeroImg img { width: 100%; height: u(520); object-fit: cover; border-radius: u(32); @include mobile { height: u(300); border-radius: u(24); } }
+.pHeroText {
+  display: flex;
+  flex-direction: column;
+  gap: u(18);
+  h1 { @include type-h1; color: var(--heading); font-size: u(48); @include mobile { font-size: u(30); line-height: u(38); } }
+}
+.pLead { @include type-lead; }
+.pFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: u(10);
+  li { @include card(16, 16); display: flex; flex-direction: column; gap: u(2); }
+  b { @include display; font-size: u(24); line-height: 1.2; color: var(--heading); }
+  span { font: 500 u(13) / 1.35 var(--font-sans), system-ui, sans-serif; color: var(--muted); }
+  @include mobile { b { font-size: u(20); } span { font-size: u(12); } }
+}
+.pBtns { display: flex; gap: u(12); flex-wrap: wrap; > * { flex: 1 1 u(200); } @include mobile { flex-direction: column; > * { flex: none; width: 100%; } } }
+
+.pWhat {
+  @include container;
+  @include section;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: u(48);
+  align-items: center;
+  > div { display: flex; flex-direction: column; gap: u(16); p { font: 500 u(18) / 1.55 var(--font-sans), system-ui, sans-serif; color: var(--body); } }
+  > img { width: 100%; height: u(440); object-fit: cover; border-radius: u(32); }
+  @include mobile { grid-template-columns: 1fr; gap: u(24); > div p { font-size: u(16); } > img { height: u(240); border-radius: u(24); } }
+}
+.pSteps {
+  @include container;
+  @include section;
+  display: flex;
+  flex-direction: column;
+  gap: u(32);
+  ol { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: u(20); }
+  li { @include card(24, 24); display: flex; flex-direction: column; gap: u(8); }
+  i { display: grid; place-items: center; width: u(44); height: u(44); margin-bottom: u(6); border-radius: 50%; background: var(--green); color: var(--yellow); font: 700 u(18) / 1 var(--font-display), system-ui, sans-serif; font-style: normal; }
+  h3 { font: 700 u(19) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  p { font: 500 u(15) / 1.45 var(--font-sans), system-ui, sans-serif; color: var(--muted); }
+  @include mobile { gap: u(20); ol { grid-template-columns: 1fr; gap: u(12); } li { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: u(14); i { margin: 0; } h3 { flex: 1; } p { flex-basis: 100%; } } }
+}
+.pHead { display: flex; flex-direction: column; gap: u(10); p { @include type-lead; max-width: u(820); } }
+.pDose {
+  @include container;
+  @include section;
+  display: flex;
+  flex-direction: column;
+  gap: u(32);
+  @include mobile { gap: u(20); }
+}
+.pDoseGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: u(20);
+  li { padding: u(28); border-radius: u(28); background: radial-gradient(120% 140% at 100% 0%, #1d6b33 0%, #003e15 55%, #00280e 100%); color: #fff; display: flex; flex-direction: column; gap: u(6); }
+  b { @include display; font-size: u(44); line-height: 1; color: var(--yellow); }
+  span { font: 700 u(17) / 1.3 var(--font-sans), system-ui, sans-serif; }
+  p { font: 500 u(15) / 1.45 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.78); }
+  @include mobile { grid-template-columns: 1fr; gap: u(12); li { padding: u(20); } b { font-size: u(34); } }
+}
+.pNote { padding: u(14) u(18); border-radius: u(16); background: #fff8e0; color: #5a4a00; font: 500 u(14) / 1.45 var(--font-sans), system-ui, sans-serif; }
+.pCompare { @include container; @include section; display: flex; flex-direction: column; gap: u(28); }
+.pTable {
+  overflow-x: auto;
+  border-radius: u(28);
+  background: var(--card);
+  table { width: 100%; border-collapse: collapse; min-width: u(620); }
+  th, td { padding: u(18) u(22); text-align: left; vertical-align: top; font: 500 u(16) / 1.45 var(--font-sans), system-ui, sans-serif; border-bottom: 1px solid #eef0ec; }
+  thead th { font: 700 u(17) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); background: var(--soft); }
+  thead th:nth-child(2) { background: var(--green); color: #fff; }
+  tbody th { width: u(170); font-weight: 700; color: var(--heading); }
+  tbody tr:last-child > * { border-bottom: 0; }
+  @include mobile { border-radius: u(20); th, td { padding: u(14); font-size: u(14); } tbody th { width: u(110); } }
+}
+.pOthers {
+  @include container;
+  @include section;
+  display: flex;
+  flex-direction: column;
+  gap: u(28);
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(20); }
+  li { @include card(20, 20); display: grid; grid-template-columns: u(200) 1fr; gap: u(20); align-items: center; }
+  img { width: 100%; height: u(160); object-fit: cover; border-radius: u(20); }
+  li > div { display: flex; flex-direction: column; gap: u(14); }
+  h3 { font: 700 u(20) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  @include mobile { ul { grid-template-columns: 1fr; gap: u(12); } li { grid-template-columns: 1fr; } img { height: u(180); } }
+}

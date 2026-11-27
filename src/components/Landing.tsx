@@ -8,6 +8,7 @@ import {
   contacts,
   faq,
   hero,
+  juicePage,
   links,
   MAX_HREF,
   MAX_ON,
@@ -27,6 +28,9 @@ import { callIcon, closeWhiteIcon, routeIcon, vkIcon } from "./repIcons";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const src = (p: string) => (p.startsWith("/") ? base + p : p);
+// на страницах товаров якоря шапки (#products, #faq…) ведут на главную
+const OnHome = createContext(true);
+const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h : `${base}/${h === "#top" ? "" : h}`);
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
 const ext = (href: string) => /^https?:/.test(href);
 
@@ -132,9 +136,10 @@ const Brand = createContext<"" | "bodai">("");
 
 function Logo({ className, foot }: { className?: string; foot?: boolean }) {
   const brand = useContext(Brand);
+  const home = useContext(OnHome);
   if (brand === "bodai")
     return (
-      <a href="#top" className={className} aria-label="BODAI — на главную">
+      <a href={homeHref("#top", home)} className={className} aria-label="BODAI — на главную">
         <img src={src(foot ? "/img/bodai/name-desc.png" : "/img/bodai/name.png")} alt="BODAI" width={foot ? 170 : 150} height={foot ? 56 : 38} />
       </a>
     );
@@ -148,6 +153,7 @@ function Logo({ className, foot }: { className?: string; foot?: boolean }) {
 // ---------- шапка ----------
 function Header() {
   const [open, setOpen] = useState(false);
+  const home = useContext(OnHome);
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -160,7 +166,7 @@ function Header() {
         <Logo className={s.logo} />
         <nav className={s.nav} aria-label="Разделы">
           {nav.map((n) => (
-            <A key={n.label} href={n.href} className={n.mobile ? `${s.navLink} ${s.navMob}` : n.desktop ? `${s.navLink} ${s.navDesk}` : s.navLink} onClick={() => setOpen(false)}>
+            <A key={n.label} href={homeHref(n.href, home)} className={n.mobile ? `${s.navLink} ${s.navMob}` : n.desktop ? `${s.navLink} ${s.navDesk}` : s.navLink} onClick={() => setOpen(false)}>
               {n.desktop && <img src={callIcon} alt="" width={24} height={24} />}
               {n.label}
             </A>
@@ -359,7 +365,12 @@ function Products() {
                   <span key={t}>{t}</span>
                 ))}
               </p>
-              <h3 className={s.productName}>{p.name}</h3>
+              <h3 className={s.productName}>{"page" in p && p.page ? <a href={`${base}/${p.page}/`}>{p.name}</a> : p.name}</h3>
+              {"page" in p && p.page && (
+                <a href={`${base}/${p.page}/`} className={s.productMore}>
+                  Подробнее о продукте
+                </a>
+              )}
             </div>
             {"shops" in p && p.shops ? (
               <ShopButtons shops={p.shops} />
@@ -1138,6 +1149,218 @@ function Footer() {
         {/* Instagram из подвала убран 23.11 */}
       </nav>
     </footer>
+  );
+}
+
+// ---------- страница товара «Замороженный сок» (/sok-vitgrass) ----------
+// Структура: крошки → первый экран товара → что такое → от зерна до стакана → свойства → как принимать →
+// разморозка → сок или капсулы → где купить (города с окнами представителей) → вопросы → отзывы → другие продукты.
+// Для поиска: один h1, заголовки h2 по смыслу, JSON-LD Product + FAQPage + BreadcrumbList.
+const plain = (l: string) => l.replace(/\*\*/g, "").replace(/^- /, "");
+function JuiceLd() {
+  const url = `${base}/${juicePage.slug}/`;
+  const ld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: juicePage.h1,
+      description: juicePage.seo.description,
+      image: [src(juicePage.img)],
+      brand: { "@type": "Brand", name: "BODAI" },
+      category: "Сок ростков пшеницы",
+      url,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.map(plain).join(" ") } })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Главная", item: `${base}/` },
+        { "@type": "ListItem", position: 2, name: "Продукция", item: `${base}/#products` },
+        { "@type": "ListItem", position: 3, name: juicePage.crumb },
+      ],
+    },
+  ];
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
+}
+
+function JuicePage() {
+  const j = juicePage;
+  const others = products.items.filter((p) => "shops" in p && p.shops) as unknown as { name: string; img: string; shops: Shop[] }[];
+  return (
+    <>
+      <JuiceLd />
+      <nav className={s.crumbs} aria-label="Хлебные крошки">
+        <a href={`${base}/`}>Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href={`${base}/#products`}>Продукция</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{j.crumb}</span>
+      </nav>
+
+      <section className={s.pHero}>
+        <div className={s.pHeroImg} data-reveal>
+          <img src={src(j.img)} alt="Замороженный сок витграсс в порционных капсулах" />
+        </div>
+        <div className={s.pHeroText} data-reveal style={d(1)}>
+          <p className={s.tags}>
+            {j.tags.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </p>
+          <h1>{j.h1}</h1>
+          <p className={s.pLead}>{j.lead}</p>
+          <ul className={s.pFacts}>
+            {j.facts.map(([n, t]) => (
+              <li key={t}>
+                <b>{n}</b>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+          <div className={s.pBtns}>
+            <a href="#cities" className={s.btnPrimary}>
+              {j.cta}
+            </a>
+            <a href={links.phone} className={s.btnOutlineGreen} data-label={j.ctaCall}>
+              {j.ctaCall}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.pWhat}>
+        <div data-reveal>
+          <h2 className={s.h2}>{j.what.title}</h2>
+          {j.what.text.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </div>
+        <img src={src(j.what.img)} alt="Ростки пшеницы в цехе BODAI" loading="lazy" data-reveal />
+      </section>
+
+      <section className={s.pSteps}>
+        <h2 className={s.h2} data-reveal>
+          {j.steps.title}
+        </h2>
+        <ol>
+          {j.steps.items.map(([t, x], k) => (
+            <li key={t} data-reveal style={d(k)}>
+              <i>{k + 1}</i>
+              <h3>{t}</h3>
+              <p>{x}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <Compound />
+
+      <section className={s.pDose} id="dose">
+        <div className={s.pHead} data-reveal>
+          <h2 className={s.h2}>{j.dose.title}</h2>
+          <p>{j.dose.lead}</p>
+        </div>
+        <ul className={s.pDoseGrid}>
+          {j.dose.items.map(([n, a, b], k) => (
+            <li key={b} data-reveal style={d(k)}>
+              <b>{n}</b>
+              <span>{a}</span>
+              <p>{b}</p>
+            </li>
+          ))}
+        </ul>
+        <p className={s.pNote}>{j.dose.note}</p>
+      </section>
+
+      <section className={s.pSteps}>
+        <h2 className={s.h2} data-reveal>
+          {j.thaw.title}
+        </h2>
+        <ol>
+          {j.thaw.items.map(([t, x], k) => (
+            <li key={t} data-reveal style={d(k)}>
+              <i>{k + 1}</i>
+              <h3>{t}</h3>
+              <p>{x}</p>
+            </li>
+          ))}
+        </ol>
+        <p className={s.pNote}>{j.thaw.note}</p>
+      </section>
+
+      <section className={s.pCompare}>
+        <h2 className={s.h2} data-reveal>
+          {j.compare.title}
+        </h2>
+        <div className={s.pTable} data-reveal>
+          <table>
+            <thead>
+              <tr>
+                <td />
+                {j.compare.cols.map((c) => (
+                  <th key={c} scope="col">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {j.compare.rows.map(([h, a, b]) => (
+                <tr key={h}>
+                  <th scope="row">{h}</th>
+                  <td>{a}</td>
+                  <td>{b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <Cities />
+      <Faq />
+      <Reviews />
+
+      <section className={s.pOthers}>
+        <h2 className={s.h2} data-reveal>
+          {j.others}
+        </h2>
+        <ul>
+          {others.map((p, k) => (
+            <li key={p.name} data-reveal style={d(k)}>
+              <img src={src(p.img)} alt={p.name} loading="lazy" />
+              <div>
+                <h3>{p.name}</h3>
+                <ShopButtons shops={p.shops} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+export function ProductJuice() {
+  useReveal();
+  return (
+    <OnHome.Provider value={false}>
+      <Brand.Provider value="bodai">
+        <div className={s.bodai}>
+          <Header />
+          <main className={s.pMain}>
+            <JuicePage />
+            <Contacts />
+          </main>
+          <Footer />
+        </div>
+      </Brand.Provider>
+    </OnHome.Provider>
   );
 }
 
