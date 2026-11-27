@@ -575,7 +575,7 @@
     li { padding: 0 u(14); }
     li:nth-child(odd) { padding-left: 0; border-left: 0; }
     b { font-size: u(38); }
-    span { font-size: u(14); }
+    span { font-size: u(13); white-space: nowrap; }
   }
 }
 
