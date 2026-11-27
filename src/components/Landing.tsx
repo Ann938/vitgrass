@@ -635,10 +635,25 @@ function useCopied() {
 }
 
 // Магазин/клуб (place) — заголовком, ниже «имя · телефон/адрес» (вариант 3, выбран 27.11)
-function RepWho({ r }: { r: Rep }) {
+// ВРЕМЕННО (27.11): варианты карточки с двумя кнопками — ?bv=1..4 (без параметра — как сейчас)
+const urlBv = () => (typeof window === "undefined" ? 0 : Number(new URLSearchParams(window.location.search).get("bv")) || 0);
+const mapHref = (m: string) => `https://yandex.ru/maps/?text=${encodeURIComponent(m)}`;
+function RepWho({ r, bv = 0 }: { r: Rep; bv?: number }) {
   const sub = repSub(r);
   const title = r.place || repTitle(r);
   const line = r.place ? (sub ? `${repTitle(r)} · ${sub}` : repTitle(r)) : sub;
+  // вариант 3: адрес — ссылка на карту (значок метки), кнопка «Маршрут» не нужна
+  if (bv === 3 && r.map && r.phone && r.note)
+    return (
+      <div>
+        <p className={s.repName}>{title}</p>
+        {r.place && <p className={s.repSub}>{repTitle(r)}</p>}
+        <A href={mapHref(r.map)} className={s.repAddr}>
+          <img src={routeIcon} alt="" width={16} height={16} />
+          {r.note}
+        </A>
+      </div>
+    );
   return (
     <div>
       <p className={s.repName}>{title}</p>
@@ -663,6 +678,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   // ДВ: кнопка сбоку от имени, если имя и подпись помещаются в строку; иначе кнопки вниз —
   // и у соседа по ряду тоже, чтобы ряд был ровным (договорились 27.11). Две кнопки — всегда вниз.
   const grid = useRef<HTMLDivElement>(null);
+  const [bv] = useState(urlBv);
   const [stack, setStack] = useState<boolean[]>([]);
   useLayoutEffect(() => {
     const measure = () => {
@@ -670,14 +686,14 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
       if (!el || !window.matchMedia("(min-width: 1024px)").matches) return setStack([]);
       const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-rep]"));
       const wraps = cards.map((c) => {
-        if (c.querySelectorAll("a").length > 1) return true;
+        if (c.querySelectorAll(`.${s.repChips} > a`).length > 1 && !bv) return true;
         return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
       });
       const cols = n > 1 ? 2 : 1;
       setStack(wraps.map((_, i) => wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
     };
     measure();
-  }, [city, n]);
+  }, [city, n, bv]);
   const title = n > 1 ? `Представители в ${city.loc}` : `Заказать в ${city.loc}`;
   const lead = !n ? "Контакты представителя уточняются" : n > 1 ? "Выберите, с кем связаться для заказа" : "Свяжитесь с представителем для заказа";
   return (
@@ -712,11 +728,11 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
             </div>
           )}
           {city.reps.map((r, k) => (
-            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
+            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} data-bv={r.phone && r.map && bv ? bv : undefined} style={d(k)}>
               <div className={s.repWho}>
                 {/* фото есть не у всех: без фото круг не показываем */}
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
-                <RepWho r={r} />
+                <RepWho r={r} bv={bv} />
               </div>
               {(r.phone || r.vk || r.map) && (
                 <div className={s.repChips}>
@@ -726,10 +742,10 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                       Позвонить
                     </a>
                   )}
-                  {r.map && (
-                    <A href={`https://yandex.ru/maps/?text=${encodeURIComponent(r.map)}`} className={s.repChip}>
+                  {r.map && !(bv === 3 && r.phone && r.note) && (
+                    <A href={mapHref(r.map)} className={s.repChip} aria-label="Маршрут">
                       <img src={routeIcon} alt="" width={24} height={24} />
-                      Маршрут
+                      {!(bv === 2 && r.phone) && "Маршрут"}
                     </A>
                   )}
                   {r.vk && (

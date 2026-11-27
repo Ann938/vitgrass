@@ -1445,6 +1445,12 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   animation-delay: calc(var(--d, 0) * 70ms + 150ms);
 }
 .repWho { display: flex; align-items: center; gap: u(12); min-width: 0; padding: u(2) u(4) 0; > div { min-width: 0; } }
+// варианты карточки с двумя кнопками (27.11, временно, ?bv=):
+// 2 — «Маршрут» круглой иконкой рядом с «Позвонить»;
+// 3 — адрес ссылкой на карту, справа только «Позвонить»; 4 — карточка на всю ширину окна, кнопки справа
+.repCard[data-bv="2"] .repChips .repChip:nth-child(2) { width: u(40); padding: 0; justify-content: center; flex: none; }
+.repCard[data-bv="4"] { grid-column: 1 / -1; }
+.repAddr { display: inline-flex; align-items: center; gap: u(4); margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--heading); text-decoration: underline; text-decoration-color: rgba(0, 62, 21, 0.3); text-underline-offset: u(3); img { width: u(16); height: u(16); } &:hover { text-decoration-color: currentColor; } }
 .repName { font: 700 u(20) / u(26) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
 .repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {
