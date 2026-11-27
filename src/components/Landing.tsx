@@ -634,11 +634,25 @@ function useCopied() {
   return { copied, copy };
 }
 
-// Магазин/клуб (place) — заголовком, ниже «имя · телефон/адрес» (вариант 3, выбран 27.11)
+// ссылка «Маршрут» — поиск адреса в Яндекс Картах
 const mapHref = (m: string) => `https://yandex.ru/maps/?text=${encodeURIComponent(m)}`;
 // Магазин/клуб (place) — заголовком, ниже «имя · телефон/адрес» (выбрано 27.11)
 function RepWho({ r }: { r: Rep }) {
   const sub = repSub(r);
+  // звонок + маршрут: «Позвонить» — обычной кнопкой справа, маршрут — иконкой-меткой рядом с адресом (27.11)
+  if (r.phone && r.map)
+    return (
+      <div>
+        <p className={s.repName}>{r.place || repTitle(r)}</p>
+        {r.place && <p className={s.repSub}>{repTitle(r)}</p>}
+        <p className={s.repSub}>
+          <A href={mapHref(r.map)} className={s.repMapIco} aria-label="Маршрут" title="Маршрут">
+            <img src={routeIcon} alt="" width={16} height={16} />
+          </A>
+          {r.note || "Маршрут"}
+        </p>
+      </div>
+    );
   const title = r.place || repTitle(r);
   const line = r.place ? (sub ? `${repTitle(r)} · ${sub}` : repTitle(r)) : sub;
   return (
@@ -672,6 +686,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
       if (!el || !window.matchMedia("(min-width: 1024px)").matches) return setStack([]);
       const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-rep]"));
       const wraps = cards.map((c) => {
+        if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
         return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
       });
       const cols = n > 1 ? 2 : 1;
@@ -713,7 +728,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
             </div>
           )}
           {city.reps.map((r, k) => (
-            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} data-icons="" style={d(k)}>
+            <div key={k} className={s.repCard} data-rep="" data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
               <div className={s.repWho}>
                 {/* фото есть не у всех: без фото круг не показываем */}
                 {r.photo && <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" />}
@@ -722,13 +737,13 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
               {(r.phone || r.vk || r.map) && (
                 <div className={s.repChips}>
                   {r.phone && (
-                    <a href={tel(r.phone)} className={s.repChip} aria-label="Позвонить" title="Позвонить">
+                    <a href={tel(r.phone)} className={s.repChip}>
                       <img src={callIcon} alt="" width={24} height={24} />
                       <span className={s.chipTxt}>Позвонить</span>
                     </a>
                   )}
-                  {r.map && (
-                    <A href={mapHref(r.map)} className={s.repChip} aria-label="Маршрут" title="Маршрут">
+                  {r.map && !r.phone && (
+                    <A href={mapHref(r.map)} className={s.repChip}>
                       <img src={routeIcon} alt="" width={24} height={24} />
                       <span className={s.chipTxt}>Маршрут</span>
                     </A>

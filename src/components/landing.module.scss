@@ -1371,7 +1371,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
 }
 .repBox {
   position: relative;
-  width: u(940);
+  width: u(1000);
   max-width: 100%;
   max-height: calc(100dvh - #{u(48)});
   overflow: auto;
@@ -1445,8 +1445,8 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   animation-delay: calc(var(--d, 0) * 70ms + 150ms);
 }
 .repWho { display: flex; align-items: center; gap: u(12); min-width: 0; padding: u(2) u(4) 0; > div { min-width: 0; } }
-// кнопки окна на ДВ — круглые иконки справа с подсказкой (все, по её просьбе 27.11), на МВ — кнопки с текстом
-.repCard[data-icons] .repChips .repChip { width: u(40); padding: 0; justify-content: center; flex: none; .chipTxt { display: none; } }
+// маршрут иконкой-меткой перед адресом (у карточек со звонком и адресом), 27.11
+.repMapIco { display: inline-grid; place-items: center; width: u(24); height: u(24); margin: u(-2) u(4) u(-2) 0; vertical-align: middle; border-radius: 50%; background: var(--soft); transition: background 0.2s; img { width: u(14); height: u(14); } &:hover { background: rgba(0, 62, 21, 0.16); } }
 .repName { font: 700 u(20) / u(26) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
 .repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {
@@ -1553,7 +1553,6 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   .repCard .repWho { flex: none; }
   .repPhoto { width: u(56); height: u(56); }
   .repName { font-size: u(18); line-height: u(24); }
-  .repCard[data-icons] .repChips .repChip { width: auto; flex: 1; padding: 0 u(14); .chipTxt { display: inline; } }
   .repChip, .repCard .repChip { height: u(46); font-size: u(15); img { width: u(18); height: u(18); } }
 }
 @keyframes repSheet { from { transform: translateY(100%); } }
