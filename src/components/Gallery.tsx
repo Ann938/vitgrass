@@ -5,6 +5,7 @@
 // 2 «Лента»    — горизонтальная лента крупных кадров со стрелками и перетаскиванием, клик — полноэкранный просмотр;
 // 3 «Истории»  — вертикальные карточки как сторис (без надписей на кадрах — её просьба 26.11), клик — полноэкранный плеер с полосками и автоперелистыванием.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE } from "react";
+import { Ico } from "./icons";
 import { gallery, type GalleryItem } from "@/content";
 import { Caveat } from "next/font/google";
 import g from "./gallery.module.scss";
@@ -41,16 +42,12 @@ function AutoVideo({ it, vert = false }: { it: GalleryItem; vert?: boolean }) {
 
 const Play = () => (
   <span className={g.play} aria-hidden="true">
-    <svg viewBox="0 0 24 24">
-      <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
-    </svg>
+    <Ico n="play" />
   </span>
 );
 
 const Arrow = ({ dir = 1 }: { dir?: 1 | -1 }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: dir < 0 ? "scaleX(-1)" : undefined }}>
-    <path d="m9 5 7 7-7 7" />
-  </svg>
+  <Ico n="chev-right" style={{ transform: dir < 0 ? "scaleX(-1)" : undefined }} />
 );
 
 function Head({ title, children }: { title: string; children?: React.ReactNode }) {
@@ -110,9 +107,7 @@ function Lightbox({ i, setI }: { i: number | null; setI: (n: number | null) => v
           {i + 1} / {items.length}
         </span>
         <button type="button" className={g.lbClose} aria-label="Закрыть" onClick={() => setI(null)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          <Ico n="close" />
         </button>
       </div>
       <figure className={g.lbMedia} key={i}>
@@ -305,16 +300,11 @@ function StoryViewer({ i, setI }: { i: number | null; setI: (n: number | null) =
           <span />
           {it.type === "video" && it.sound && (
             <button type="button" aria-label={sound ? "Выключить звук" : "Включить звук"} aria-pressed={sound} onClick={() => setSound(!sound)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-                {sound ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
-              </svg>
+              <Ico n={sound ? "volume-high" : "volume-slash"} />
             </button>
           )}
           <button type="button" aria-label="Закрыть" onClick={() => setI(null)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <Ico n="close" />
           </button>
         </div>
         <button type="button" className={g.svPrev} aria-label="Предыдущая" onClick={() => go(-1)} />

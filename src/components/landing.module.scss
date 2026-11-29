@@ -535,6 +535,7 @@
   background: var(--green);
   transition: transform 0.5s var(--ease);
   img { width: u(48); height: u(48); }
+  svg { width: u(40); height: u(40); color: #fff; }
 }
 
 // ---------- блок «в цифрах» (черновик 27.11, /stats) ----------
@@ -1149,6 +1150,7 @@
     width: u(64);
     height: u(64);
     img { width: u(42); height: u(42); }
+    svg { width: u(34); height: u(34); }
   }
 
   .cities {

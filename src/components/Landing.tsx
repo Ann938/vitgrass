@@ -23,6 +23,7 @@ import {
   type Rep,
 } from "@/content";
 import Gallery, { type GalleryV } from "./Gallery";
+import { Ico, icoUri, type IconName } from "./icons";
 import s from "./landing.module.scss";
 import { callIcon, closeWhiteIcon, routeIcon, vkIcon } from "./repIcons";
 import { MAP_LAND, MAP_NEAR, MAP_PTS } from "./mapData";
@@ -79,27 +80,11 @@ function Rich({ lines }: { lines: string[] }) {
 }
 
 // ---------- иконки ----------
-const Chevron = ({ dir = "right" }: { dir?: "right" | "left" | "down" | "up" }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className={s.chev} data-dir={dir}>
-    <path d="M9.3 5.3a1.03 1.03 0 0 0 0 1.48L14.45 12l-5.15 5.2a1.03 1.03 0 0 0 0 1.48 1.02 1.02 0 0 0 1.48 0l5.89-5.92a1.03 1.03 0 0 0 0-1.53L10.78 5.3a1.02 1.02 0 0 0-1.48 0Z" fill="currentColor" />
-  </svg>
-);
-const Star = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M20.33 10.06a.85.85 0 0 0-.72-.56l-4.73-.69-2.13-4.31a.84.84 0 0 0-1.5 0L9.13 8.8l-4.75.7a.84.84 0 0 0-.47 1.4l3.45 3.33-.83 4.73a.84.84 0 0 0 1.22.9L12 17.64l4.25 2.23a.84.84 0 0 0 1.21-.9l-.83-4.73 3.44-3.33a.84.84 0 0 0 .26-.85Z" fill="currentColor" />
-  </svg>
-);
-const Search = () => (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path d="M8.83 2a6.6 6.6 0 0 1 5.24 10.6l3.62 3.62a.9.9 0 1 1-1.28 1.28l-3.63-3.63A6.6 6.6 0 1 1 8.83 2Zm0 1.8a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Z" fill="currentColor" />
-  </svg>
-);
-
-const Close = () => (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-  </svg>
-);
+// 29.11: все значки — Iconsax Linear (src/components/icons.tsx), единая линия 1.5
+const Chevron = ({ dir = "right" }: { dir?: "right" | "left" | "down" | "up" }) => <Ico n="chev-right" className={s.chev} data-dir={dir} />;
+const Star = () => <Ico n="star" />;
+const Search = () => <Ico n="search" />;
+const Close = () => <Ico n="close" />;
 
 // вариант бренда: "" — как в макете, "bodai" — логотип и палитра из гайдлайна BODAI (/bodai)
 const Brand = createContext<"" | "bodai">("");
@@ -334,9 +319,7 @@ function ShowActions({ p, noMore }: { p: ShowP; noMore?: boolean }) {
       {p.page && !noMore && (
         <a href={`${base}/${p.page}/`} className={s.svMore}>
           Подробнее о продукте
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+          <Ico n="arrow-right" />
         </a>
       )}
     </div>
@@ -443,9 +426,7 @@ function ScrollShow({ items }: { items: ShowP[] }) {
                   <div className={s.goFactLink}>
                     <a href={about(p)} className={s.goText} aria-label={`${p.name}: о товаре`}>
                       О товаре
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
+                      <Ico n="arrow-right" />
                     </a>
                   </div>
                 )}
@@ -491,9 +472,7 @@ function ProductsAlt({ v }: { v: number }) {
                   <img src={src(p.img)} alt={p.name} loading="lazy" />
                   {href && (
                     <a href={href} className={s.svArrow} aria-label={`Подробнее: ${p.name}`}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M7 17 17 7M8 7h9v9" />
-                      </svg>
+                      <Ico n="arrow-up-right" />
                     </a>
                   )}
                 </div>
@@ -626,35 +605,20 @@ function Products({ v = 0 }: { v?: number }) {
   );
 }
 
+// «Почему выбирают нас» — Iconsax Linear (29.11, вместо png): зерно, заморозка, сертификаты, контроль,
+// доставка, гарантия, наблюдение, представитель, любовь
+const ADV_ICONS: IconName[] = ["wheat", "snow", "medal", "clipboard-tick", "truck", "shield-tick", "calendar-tick", "people", "lovely"];
+
 // ---------- 03 · свойства ----------
 // иконки свойств (на МВ — в зелёном круге у заголовка карточки)
-const PROP_ICONS: ReactNode[] = [
-  <path key="e" d="M13 2.5 5 13.5h6.2l-1 8 8-11h-6.2l1-8Z" />,
-  <g key="b">
-    <path d="M10.5 4.5 12.2 9l4.5 1.7-4.5 1.7-1.7 4.6-1.7-4.6-4.6-1.7 4.6-1.7 1.7-4.5Z" />
-    <path d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" />
-  </g>,
-  <g key="w">
-    <circle cx="12" cy="9" r="5" />
-    <path d="M12 14v7M9 18h6" />
-  </g>,
-  <path key="s" d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" />,
-  <g key="i">
-    <path d="M12 3 19 6v5.2c0 4.4-2.9 8.1-7 9.8-4.1-1.7-7-5.4-7-9.8V6l7-3Z" />
-    <path d="m9 12 2.2 2.2L15.5 10" />
-  </g>,
-  <path key="m" d="M12 2.8s5.2 4.4 5.2 10.1a5.2 5.2 0 0 1-10.4 0c0-2.5 1.4-4.2 2.6-5.2.3 2 1.3 3.2 2.6 3.2 0-3.1-.9-5.4 0-8.1Z" />,
-];
+// энергия, кожа/волосы, женское здоровье, сон, иммунитет, обмен веществ
+const PROP_ICONS: IconName[] = ["flash", "magic", "woman", "moon", "shield-tick", "activity"];
 const PropIcon = ({ k }: { k: number }) => (
   <span className={s.propIcon} aria-hidden="true">
-    <svg viewBox="0 0 24 24">{PROP_ICONS[k]}</svg>
+    <Ico n={PROP_ICONS[k]} />
   </span>
 );
-const Leaf = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 19C5 10.7 10.7 5 19 5c0 8.3-5.7 14-14 14Zm0 0 7.5-7.5" />
-  </svg>
-);
+const Leaf = () => <Ico n="leaf" />;
 
 // alt — проба 27.11 (вариант 5): вместо сердца фото Алины с бокалом сока
 function Compound({ alt }: { alt?: boolean }) {
@@ -822,7 +786,7 @@ function Advantages() {
         {advantages.items.map((lines, k) => (
           <li key={lines[0]} className={s.adv} data-reveal style={d(k % 3)}>
             <span className={s.advIcon}>
-              <img src={src(`/img/adv-${k + 1}.png`)} alt="" loading="lazy" />
+              <Ico n={ADV_ICONS[k]} />
             </span>
             <p>
               {lines.map((l, n) => (
@@ -1010,10 +974,7 @@ function CityMap({ faces = false }: { faces?: boolean }) {
         </svg>
         <div className={s.cmapSide}>
           <label className={s.cmapSearch}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
+            <Ico n="search" />
             <input
               type="search"
               placeholder="Найти город"
@@ -1134,11 +1095,9 @@ function CityItem({ city, onOpen }: { city: City; onOpen: (c: City) => void }) {
 // тест: до трёх фото представителей стопкой в строке города, остальные — «+N»
 // заглушки для тех, у кого нет фото (29.11): силуэт человека / витрина магазина — svg-картинкой,
 // чтобы тоже могли «слететь» в строку вместе с фото
-// те же значки, что в попапе (PersonIcon / PlaceIcon): контур зелёный BODAI на светлом фоне --soft
-const svgUri = (d: string) =>
-  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#e7ede6"/><g transform="translate(4.56 4.56) scale(0.62)" fill="none" stroke="#003e15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`)}`;
-const AVA_PERSON = svgUri('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/>');
-const AVA_PLACE = svgUri('<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5 12v8h14v-8M10 20v-5h4v5"/>');
+// те же значки Iconsax, что в попапе: зелёный контур на светлом круге
+const AVA_PERSON = icoUri("user", "#003e15", "#e7ede6");
+const AVA_PLACE = icoUri("shop", "#003e15", "#e7ede6");
 function CityAvas({ city }: { city: City }) {
   const on = useContext(FlyReps);
   if (!on || !city.reps.length) return null;
@@ -1320,10 +1279,7 @@ function RepDirectory() {
       <div className={s.dirBox}>
         <div className={s.dirSide}>
           <label className={s.dirSearch}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
+            <Ico n="search" />
             <input type="search" placeholder="Город, имя или магазин" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Найти город, представителя или магазин" />
           </label>
           <ul className={s.dirList}>
@@ -1465,10 +1421,7 @@ function CityRadar() {
           <p>Свежий сок едет с нашей фермы в Бавлах — представители ждут в {shownCities.length} городах</p>
         </div>
         <label className={s.dirSearch}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="m16 16 4.5 4.5" />
-          </svg>
+          <Ico n="search" />
           <input
             type="search"
             placeholder="Город, имя или магазин"
@@ -1645,10 +1598,7 @@ function PlaceWho({ r }: { r: Rep }) {
 function PersonIcon() {
   return (
     <span className={s.placeIcon} aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="8.5" r="3.8" />
-        <path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6" />
-      </svg>
+      <Ico n="user" />
     </span>
   );
 }
@@ -1656,9 +1606,7 @@ function PersonIcon() {
 function PlaceIcon() {
   return (
     <span className={s.placeIcon} aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5 12v8h14v-8M10 20v-5h4v5" />
-      </svg>
+      <Ico n="shop" />
     </span>
   );
 }
@@ -2140,45 +2088,14 @@ function JuiceLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
 }
 
-// значки страницы товара (линия, currentColor)
-const P_ICONS: Record<string, ReactNode> = {
-  grain: (
-    <>
-      <path d="M12 21V8" />
-      <path d="M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
-    </>
-  ),
-  sprout: (
-    <>
-      <path d="M12 21v-9" />
-      <path d="M12 12C12 7.6 8.8 5 5 5c0 4.2 3 7 7 7Zm0 0c0-3.3 2.6-6 6-6 0 3.4-2.7 6-6 6Z" />
-      <path d="M7 21h10" />
-    </>
-  ),
-  drop: <path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Zm-2.5 11.5a2.5 2.5 0 0 0 2.5 2.5" />,
-  snow: <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
-  moon: <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" />,
-  glass: <path d="M6 4h12l-1.4 15.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 4Zm.6 6h10.8" />,
-  timer: (
-    <>
-      <circle cx="12" cy="13" r="7.5" />
-      <path d="M12 9v4l2.5 2M9.5 2.5h5" />
-    </>
-  ),
-  bag: <path d="M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" />,
-  berry: (
-    <>
-      <circle cx="9" cy="14" r="4" />
-      <circle cx="15.5" cy="15.5" r="3.5" />
-      <path d="M10 10c0-3 1.5-5 4-6M14 4c1.5 1 2 2.5 2 4" />
-    </>
-  ),
-  leaf: <path d="M5 19C5 10.7 10.7 5 19 5c0 8.3-5.7 14-14 14Zm0 0 7.5-7.5" />,
-  bread: <path d="M4 11a4 4 0 0 1 3-6.8h10A4 4 0 0 1 20 11v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8Zm5-1v4m6-4v4" />,
+// значки страниц товаров — Iconsax (ключи из content.ts)
+const P_ICONS: Record<string, IconName> = {
+  grain: "wheat", sprout: "tree", drop: "drop", snow: "snow", moon: "moon", glass: "glass",
+  timer: "timer", bag: "bag", berry: "apple", leaf: "leaf", bread: "cake",
 };
 const PIcon = ({ k }: { k: string }) => (
   <span className={s.pIco} aria-hidden="true">
-    <svg viewBox="0 0 24 24">{P_ICONS[k]}</svg>
+    <Ico n={P_ICONS[k]} />
   </span>
 );
 
@@ -2406,9 +2323,7 @@ function ToTop() {
       tabIndex={on ? 0 : -1}
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
-      </svg>
+      <Ico n="arrow-up" />
     </button>
   );
 }
@@ -2433,9 +2348,7 @@ function ProductLd({ name, desc, imgs, slug, crumb, category, faqItems }: { name
 
 const Eyebrow = ({ text }: { text: string }) => (
   <p className={s.pEyebrow}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 21V8M12 12c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4Zm0 4c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4Zm0 0c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4ZM12 8c-1.2-1-1.6-2.4-1-4 1.6.6 2 2.4 1 4Z" />
-    </svg>
+    <Ico n="wheat" />
     {text}
   </p>
 );
@@ -2459,9 +2372,7 @@ function OtherCard({ p, k }: { p: OtherP; k: number }) {
           <b>{p.name}</b>
           <span className={s.oCardMore}>
             Подробнее
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <Ico n="arrow-right" />
           </span>
         </span>
       </a>
