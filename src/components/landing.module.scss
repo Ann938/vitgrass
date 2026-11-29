@@ -3475,11 +3475,41 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 // 29.11: страницы городов
 .repCityLink { display: inline-flex; align-items: center; gap: u(6); margin-top: u(10); font: 600 u(15) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--yellow);
   svg { width: u(18); height: u(18); } @include hover { &:hover svg { transform: translateX(u(3)); } } svg { transition: transform 0.3s var(--ease); } }
-.cityHero { @include container; padding-top: u(24); display: flex; flex-direction: column; gap: u(28);
-  .dirCards { grid-template-columns: repeat(3, minmax(0, 1fr)); @include mobile { grid-template-columns: 1fr; } } }
-.cityHeroHead { display: flex; flex-direction: column; gap: u(14); max-width: u(860);
-  h1 { @include type-h1; color: var(--heading); }
-  p { @include type-lead; } }
-.cityHeroCta { display: flex; align-items: center; gap: u(24); flex-wrap: wrap; .btnOutlineGreen { min-width: u(280); } @include mobile { .btnOutlineGreen { width: 100%; } } }
+// баннер города
+.cityTop {
+  @include container; position: relative; isolation: isolate; overflow: hidden; margin-top: u(8);
+  display: flex; align-items: flex-end; min-height: u(440); padding: u(56); border-radius: u(40);
+  > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+  &::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0, 30, 10, 0.78) 0%, rgba(0, 30, 10, 0.45) 60%, rgba(0, 30, 10, 0.15) 100%); }
+  @include mobile { min-height: 0; padding: u(28) u(20) u(24); border-radius: u(28); }
+}
+.cityTopText { display: flex; flex-direction: column; gap: u(16); max-width: u(720); color: #fff;
+  h1 { @include type-h1; color: #fff; }
+  > p:not(.cityKicker) { @include type-lead; color: rgba(255, 255, 255, 0.88); max-width: u(600); } }
+.cityKicker { align-self: flex-start; padding: u(6) u(14); border-radius: u(100); background: var(--yellow); color: var(--green); font: 600 u(14) / 1.2 var(--font-sans), system-ui, sans-serif; }
+.cityTopBtns { display: flex; gap: u(12); flex-wrap: wrap; margin-top: u(8);
+  .btnSecondary { min-width: u(260); } .btnOutline { min-width: u(260); }
+  @include mobile { flex-direction: column; > * { width: 100%; } } }
+// представители и магазины — группами, карточки как в окне представителей
+.cityReps { @include container; display: flex; flex-direction: column; gap: u(40); padding-top: u(56); @include mobile { gap: u(28); padding-top: u(36); } }
+.cityGroup { display: flex; flex-direction: column; gap: u(20); }
+.cityGroupTitle { display: flex; align-items: center; gap: u(12); font: 600 u(28) / 1.2 var(--font-display), Georgia, serif; text-transform: uppercase; letter-spacing: 0.04em; color: var(--heading);
+  span { display: grid; place-items: center; min-width: u(34); height: u(34); padding: 0 u(10); border-radius: u(100); background: var(--green); color: var(--yellow); font: 700 u(15) / 1 var(--font-sans), system-ui, sans-serif; letter-spacing: 0; }
+  @include mobile { font-size: u(21); span { min-width: u(28); height: u(28); font-size: u(13); } } }
+.cityGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(16); @include mobile { grid-template-columns: 1fr; gap: u(10); } }
+.cityCard { @include card(24, 20); display: flex; align-items: center; gap: u(16);
+  transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+  @include hover { &:hover { box-shadow: 0 u(14) u(36) rgba(0, 62, 21, 0.1); transform: translateY(u(-2)); } }
+  .placeIcon { width: u(72); height: u(72); }
+  .repName { font-size: u(20); }
+  @include mobile { flex-wrap: wrap; gap: u(12) u(14); padding: u(16);
+    .placeIcon { width: u(56); height: u(56); } .repName { font-size: u(18); } } }
+.cityPhoto { flex: none; width: u(72); height: u(72); border-radius: 50%; object-fit: cover; background: var(--soft); @include mobile { width: u(56); height: u(56); } }
+.cityCard[data-place] .cityPhoto, .cityCard[data-place] .placeIcon { border-radius: u(18); }
+.cityWho { flex: 1; min-width: 0; }
+.cityBtns { flex: none; display: flex; gap: u(8);
+  .repChip { height: u(44); padding-inline: u(16); gap: u(6); font-size: u(14); img { width: u(18); height: u(18); } }
+  @include mobile { flex: 1 1 100%; .repChip { flex: 1; justify-content: center; } } }
+.cityJuiceTitle { @include type-h2; color: var(--heading); }
 .cityNear { @include container; @include section;
   ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: u(16) u(22); margin-top: u(32); @include mobile { grid-template-columns: 1fr; gap: u(8); margin-top: u(20); } } }

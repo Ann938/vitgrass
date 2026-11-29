@@ -3072,8 +3072,10 @@ const MENU_CITY: PageMenu = {
   slug: "",
   links: [
     { label: "Представители", id: "reps" },
+    { label: "О соке", id: "juice" },
     { label: "Польза сока", id: "props" },
-    { label: "Почему мы", id: "why" },
+    { label: "Как принимать", id: "dose" },
+    { label: "Как разморозить", id: "thaw" },
     { label: "Вопросы", id: "faq" },
     { label: "Отзывы", id: "reviews" },
   ],
@@ -3103,6 +3105,36 @@ function CityLd({ city }: { city: City }) {
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
 }
+function CityRepCard({ r, k }: { r: Rep; k: number }) {
+  const place = isPlace(r);
+  return (
+    <div className={s.cityCard} data-place={place || undefined} data-reveal style={d(k)}>
+      {r.photo ? <img className={s.cityPhoto} src={src(r.photo)} alt={place ? r.place || r.name || "" : r.name || ""} loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
+      <div className={s.cityWho}>{place ? <PlaceWho r={r} /> : <RepWho r={r} />}</div>
+      <div className={s.cityBtns}>
+        {r.phone && (
+          <a href={tel(r.phone)} className={s.repChip}>
+            <img src={callIcon} alt="" width={24} height={24} />
+            <span className={s.chipTxt}>Позвонить</span>
+          </a>
+        )}
+        {r.map && (
+          <A href={mapHref(r.map)} className={s.repChip}>
+            <img src={routeIcon} alt="" width={24} height={24} />
+            <span className={s.chipTxt}>Маршрут</span>
+          </A>
+        )}
+        {r.vk && !r.phone && (
+          <A href={r.vk} className={s.repChip} aria-label="ВКонтакте">
+            <img src={vkIcon} alt="" width={24} height={24} />
+            <span className={s.chipTxt}>ВКонтакте</span>
+          </A>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function CityPage({ city }: { city: City }) {
   const n = city.reps.length;
   const places = city.reps.filter(isPlace).length;
@@ -3120,24 +3152,71 @@ function CityPage({ city }: { city: City }) {
         <span aria-current="page">{city.name}</span>
       </nav>
 
-      <section className={s.cityHero} id="reps">
-        <div className={s.cityHeroHead} data-reveal>
+      {/* баннер города — как шапка окна представителей: фото травы, белый заголовок */}
+      <section className={s.cityTop}>
+        <img src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" />
+        <div className={s.cityTopText} data-reveal>
+          <p className={s.cityKicker}>Представители BODAI</p>
           <h1>Сок витграсс в {city.loc}</h1>
           <p>
             {n
-              ? `Свежий сок ростков пшеницы с семейной фермы BODAI в ${city.loc} привезут ${who}. Позвоните — подскажут цену, наличие и как получить заказ.`
+              ? `Свежий сок ростков пшеницы с нашей семейной фермы привезут ${who}. Позвоните — подскажут цену, наличие и как получить заказ.`
               : `Представитель в ${city.loc} скоро появится. Позвоните Алине — она подскажет, как получить сок.`}
           </p>
+          <div className={s.cityTopBtns}>
+            {n > 0 && (
+              <a href="#reps" className={s.btnSecondary} data-label="Выбрать представителя">
+                Выбрать представителя
+              </a>
+            )}
+            <a href={links.phone} className={s.btnOutline}>
+              Бесплатная консультация
+            </a>
+          </div>
         </div>
-        {n ? <RepCardsInline city={city} /> : null}
-        <div className={s.cityHeroCta} data-reveal>
-          <a href={links.phone} className={s.btnOutlineGreen} data-label="Бесплатная консультация">
-            Бесплатная консультация
-          </a>
-          <a href={`${base}/${juicePage.slug}/`} className={s.goText}>
-            О замороженном соке
-            <Ico n="arrow-right" />
-          </a>
+      </section>
+
+      {n > 0 && (
+        <section className={s.cityReps} id="reps">
+          {[
+            ["Представители", city.reps.filter((r) => !isPlace(r))],
+            ["Магазины и офисы", city.reps.filter(isPlace)],
+          ].map(([title, list]) =>
+            (list as Rep[]).length ? (
+              <div key={title as string} className={s.cityGroup}>
+                <h2 className={s.cityGroupTitle} data-reveal>
+                  {title as string} <span>{(list as Rep[]).length}</span>
+                </h2>
+                <div className={s.cityGrid}>
+                  {(list as Rep[]).map((r, k) => (
+                    <CityRepCard key={k} r={r} k={k} />
+                  ))}
+                </div>
+              </div>
+            ) : null,
+          )}
+        </section>
+      )}
+
+      {/* о соке — блоки со страницы замороженного сока */}
+      <section className={s.pHero} id="juice">
+        <PGallery imgs={juicePage.imgs} alt={juicePage.h1} />
+        <div className={s.pHeroText} data-reveal style={d(1)}>
+          <h2 className={s.cityJuiceTitle}>{juicePage.h1}</h2>
+          <p className={s.pLead}>{juicePage.lead}</p>
+          <ul className={s.pFacts}>
+            {juicePage.facts.map(([fn, ft]) => (
+              <li key={ft}>
+                <b>{fn}</b>
+                <span>{ft}</span>
+              </li>
+            ))}
+          </ul>
+          <div className={s.pBuy}>
+            <a href={`${base}/${juicePage.slug}/`} className={s.btnPrimary}>
+              Подробнее о соке
+            </a>
+          </div>
         </div>
       </section>
 
@@ -3145,6 +3224,8 @@ function CityPage({ city }: { city: City }) {
       <div id="props">
         <Compound alt />
       </div>
+      <DoseGlasses title={juicePage.dose.title} lead={juicePage.dose.lead} items={juicePage.dose.items} />
+      <ThawCard data={juicePage.thaw} />
       <div id="why">
         <Advantages />
       </div>
