@@ -3422,3 +3422,10 @@ h3.scrHead, .scrHead h3, h3 .scrTitleLink, h3.scrHead a { font-family: var(--fon
     line-height: 1.15;
   }
 }
+
+// 29.11: «Свойства сока» на ДВ — фото по высоте вровень с колонками карточек слева и справа
+@include desktop {
+  .compoundRow { align-items: stretch; }
+  .propCol > * { flex: 1 1 auto; }
+  .heartAlt { min-height: 0; }
+}
