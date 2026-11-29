@@ -3326,3 +3326,58 @@ li:last-child > .pJNum { background: var(--yellow); }
 .dirCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(12); @include mobile { grid-template-columns: 1fr; } }
 .dirInline { display: none; @include mobile { display: block; padding: u(10) 0 u(6); .dirCards .repCard { background: var(--card); } } }
 @include mobile { .dirList li[data-on] .chev { transform: rotate(90deg); } }
+
+// тест «радар от фермы» (/test-avatars-radar, 29.11)
+.radar { @include container; @include section; }
+.radarHead {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: u(32); margin-bottom: u(32);
+  p { margin-top: u(12); font: 500 u(18) / 1.4 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  .dirSearch { position: relative; width: u(420); flex: none; small { position: absolute; left: u(20); top: calc(100% + u(6)); font: 500 u(13) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--muted); } }
+  @include mobile { flex-direction: column; align-items: stretch; gap: u(20); margin-bottom: u(20); .dirSearch { width: auto; } }
+}
+.radarBox {
+  position: relative; height: u(620); border-radius: u(40); overflow: hidden;
+  background: radial-gradient(ellipse at center, #fff 0%, #f4f6ef 55%, #e9eee3 100%);
+  @include mobile { height: u(380); border-radius: u(28); }
+}
+.radarSvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.radarRing {
+  ellipse { fill: none; stroke: rgba(0, 62, 21, 0.14); stroke-width: 1; stroke-dasharray: 3 6; }
+  text { fill: rgba(0, 62, 21, 0.45); font: 600 12px/1 var(--font-sans), system-ui, sans-serif; }
+  opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.6);
+  transition: opacity 0.8s, transform 1.2s var(--ease); transition-delay: calc(var(--d) * 120ms);
+  @include mobile { text { font-size: 10px; } &:nth-child(-n + 2) text { display: none; } }
+}
+.radarBox[data-go] .radarRing { opacity: 1; transform: none; }
+.radarLine {
+  stroke: rgba(0, 62, 21, 0.18); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1s var(--ease), stroke 0.25s, opacity 0.25s; transition-delay: calc(var(--d) * 45ms + 0.3s), 0s, 0s;
+  &[data-hot] { stroke: var(--green); stroke-width: 2; }
+  &[data-dim] { opacity: 0.2; }
+}
+.radarBox[data-go] .radarLine { stroke-dashoffset: 0; }
+.radarFarm {
+  position: absolute; z-index: 3; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: u(6);
+  img { width: u(72); height: u(72); border-radius: 50%; object-fit: cover; border: u(4) solid var(--yellow); box-shadow: 0 0 0 u(10) rgba(255, 237, 0, 0.22), 0 u(10) u(30) rgba(0, 40, 15, 0.25); background: #fff; }
+  span { display: flex; flex-direction: column; align-items: center; padding: u(4) u(12); border-radius: u(12); background: var(--green); color: #fff; font: 700 u(13) / 1.2 var(--font-sans), system-ui, sans-serif; white-space: nowrap; transform: translateY(u(14)); position: absolute; top: 100%; }
+  em { font-style: normal; font-weight: 500; font-size: u(11); color: var(--yellow); }
+  &::after { content: ""; position: absolute; left: 50%; top: u(36); width: u(72); height: u(72); margin: u(-36) 0 0 u(-36); border-radius: 50%; border: u(2) solid var(--yellow); animation: radarPulse 2.6s ease-out infinite; pointer-events: none; }
+  @include mobile { img { width: u(48); height: u(48); border-width: u(3); } span { display: none; } &::after { top: u(24); width: u(48); height: u(48); margin: u(-24) 0 0 u(-24); } }
+}
+@keyframes radarPulse { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2.2); opacity: 0; } }
+.radarPt {
+  position: absolute; z-index: 2; width: var(--f); height: var(--f); padding: 0; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2); opacity: 0;
+  transition: transform 1.1s var(--ease), opacity 0.4s, filter 0.25s; transition-delay: calc(var(--d) * 45ms + 0.3s), calc(var(--d) * 45ms + 0.3s), 0s;
+  img, i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: u(3) solid #fff; box-shadow: 0 u(6) u(18) rgba(0, 40, 15, 0.22); background: var(--soft); font: 700 u(16) / 1 var(--font-sans), system-ui, sans-serif; font-style: normal; color: var(--green); transition: border-color 0.25s, transform 0.3s var(--ease); }
+  b { position: absolute; right: u(-4); top: u(-4); min-width: u(20); height: u(20); padding: 0 u(5); border-radius: u(10); background: var(--yellow); color: var(--green); font: 700 u(11) / u(20) var(--font-sans), system-ui, sans-serif; text-align: center; }
+  span { position: absolute; left: 50%; top: calc(100% + u(4)); transform: translateX(-50%); padding: u(1) u(6); border-radius: u(6); background: rgba(255, 255, 255, 0.85); font: 600 u(12) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); white-space: nowrap; transition: background 0.25s, color 0.25s; }
+  &:focus-visible { outline: none; img, i { border-color: var(--green); } }
+  &[data-hot] { z-index: 4; img, i { border-color: var(--yellow); transform: scale(1.18); } span { background: var(--green); color: #fff; } }
+  &[data-dim] { filter: grayscale(1) opacity(0.3); }
+  @include mobile { span { display: none; } b { min-width: u(16); height: u(16); line-height: u(16); font-size: u(10); right: u(-5); top: u(-5); } img, i { border-width: u(2); } }
+}
+.radarBox[data-go] .radarPt { transform: translate(-50%, -50%) translate(var(--x), var(--y)); opacity: 1; }
+.radarBox[data-go] .radarPt[data-hot] { transition-delay: 0s; }
+.radarList { display: none; @include mobile { display: flex; flex-direction: column; gap: u(8); list-style: none; margin-top: u(16); } }
+@media (prefers-reduced-motion: reduce) { .radarPt, .radarRing, .radarLine { transition: none !important; } .radarFarm::after { animation: none; } }

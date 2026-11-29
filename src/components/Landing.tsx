@@ -1358,6 +1358,187 @@ function RepDirectory() {
   );
 }
 
+// ---------- тест 29.11 (/test-avatars-radar): «радар» от фермы вместо географической карты ----------
+// В центре — ферма BODAI в Бавлах. Каждый город стоит в своём настоящем направлении от фермы, а расстояние
+// сжато логарифмом: соседние Октябрьский и Туймазы не слипаются, а Москва, Питер и Новосибирск влезают в экран.
+// Кольца — 50 / 150 / 500 / 1500 км. При показе лица «разлетаются» с фермы по городам, ближние первыми.
+const GEO: Record<string, [number, number]> = {
+  Азнакаево: [54.86, 53.07], Алексеевск: [55.3, 50.1], Альметьевск: [54.9, 52.3], Бавлы: [54.4, 53.25],
+  Балаково: [52.03, 47.8], Белебей: [54.1, 54.12], Бугульма: [54.54, 52.79], Димитровград: [54.23, 49.58],
+  Елабуга: [55.76, 52.05], Заинск: [55.3, 52.01], Казань: [55.79, 49.12], Кукмор: [56.19, 50.89],
+  Лениногорск: [54.6, 52.44], Москва: [55.75, 37.62], "Набережные Челны": [55.74, 52.4], Нижнекамск: [55.64, 51.82],
+  Новосибирск: [55.03, 82.92], Нурлат: [54.43, 50.8], Октябрьский: [54.48, 53.47], Оренбург: [51.77, 55.1],
+  Самара: [53.2, 50.15], "Санкт-Петербург": [59.94, 30.31], Сарманово: [55.25, 52.58], Танайка: [55.68, 51.93],
+  Туймазы: [54.6, 53.71], Ульяновск: [54.32, 48.4], Уруссу: [54.6, 53.47], Уфа: [54.74, 55.97], Чебоксары: [56.13, 47.25],
+};
+const R_FARM = "Бавлы";
+const RINGS = [50, 150, 500, 1500];
+const radN = (km: number) => Math.log1p(km / 40) / Math.log1p(2600 / 40);
+function geoFrom(name: string) {
+  const [la0, lo0] = GEO[R_FARM];
+  const [la, lo] = GEO[name];
+  const rad = Math.PI / 180;
+  const x = (lo - lo0) * Math.cos(((la + la0) / 2) * rad);
+  const y = la - la0;
+  return { km: Math.hypot(x, y) * 111.2, a: Math.atan2(y, x) };
+}
+type RPt = { c: City; x: number; y: number; km: number; lx: number; ly: number };
+function layoutRadar(w: number, h: number, face: number, labels: boolean) {
+  const cx = w / 2, cy = h / 2;
+  const RX = w / 2 - face, RY = h / 2 - face * 0.9;
+  const pts: RPt[] = shownCities
+    .filter((c) => GEO[c.name] && c.name !== R_FARM)
+    .map((c) => {
+      const { km, a } = geoFrom(c.name);
+      const r = radN(km);
+      const x = cx + Math.cos(a) * r * RX, y = cy - Math.sin(a) * r * RY;
+      return { c, x, y, km, lx: x, ly: y };
+    });
+  // раздвигаем прямоугольники «лицо + подпись», ферма в центре — неподвижное препятствие
+  const box = (p: RPt) => ({ w: labels ? Math.max(face, p.c.name.length * 7.2 + 10) : face + 6, h: labels ? face + 22 : face + 6 });
+  // ферма: фото 72 + плашка «Ферма BODAI» под ним (до cy + ~85 px)
+  const farm = labels ? { x: cx, y: cy + 22, w: 160, h: 136 } : { x: cx, y: cy, w: face * 1.9, h: face * 1.9 };
+  for (let it = 0; it < 300; it++) {
+    for (let i = 0; i < pts.length; i++) {
+      const A = box(pts[i]);
+      for (let j = i + 1; j < pts.length; j++) {
+        const B = box(pts[j]);
+        const dx = pts[j].x - pts[i].x, dy = pts[j].y + (labels ? 11 : 0) - pts[i].y - (labels ? 11 : 0);
+        const ox = (A.w + B.w) / 2 + 4 - Math.abs(dx), oy = (A.h + B.h) / 2 + 2 - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        if (ox < oy) { const m = (ox / 2) * Math.sign(dx || 1) * 0.6; pts[i].x -= m; pts[j].x += m; }
+        else { const m = (oy / 2) * Math.sign(dy || 1) * 0.6; pts[i].y -= m; pts[j].y += m; }
+      }
+      const p = pts[i];
+      const dx = p.x - farm.x, dy = p.y + (labels ? 11 : 0) - farm.y;
+      const ox = (A.w + farm.w) / 2 + 6 - Math.abs(dx), oy = (A.h + farm.h) / 2 + 4 - Math.abs(dy);
+      if (ox > 0 && oy > 0) { if (ox < oy) p.x += ox * Math.sign(dx || 1) * 0.6; else p.y += oy * Math.sign(dy || 1) * 0.6; }
+    }
+    pts.forEach((p) => {
+      p.x += (p.lx - p.x) * 0.01; p.y += (p.ly - p.y) * 0.01;
+      const b = box(p);
+      p.x = Math.min(w - b.w / 2 - 4, Math.max(b.w / 2 + 4, p.x));
+      p.y = Math.min(h - b.h + face / 2 - 4, Math.max(face / 2 + 4, p.y));
+    });
+  }
+  return { cx, cy, RX, RY, pts };
+}
+function CityRadar() {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [go, setGo] = useState(false);
+  const [open, setOpen] = useState<City | null>(null);
+  const [hot, setHot] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const close = useCallback(() => setOpen(null), []);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setGo(true), io.disconnect()), { threshold: 0.35 });
+    io.observe(el);
+    return () => (ro.disconnect(), io.disconnect());
+  }, []);
+  const mob = size.w > 0 && size.w < 700;
+  const face = mob ? 30 : 46;
+  const L = useMemo(() => (size.w ? layoutRadar(size.w, size.h, face, !mob) : null), [size, face, mob]);
+  const query = q.trim().toLowerCase();
+  const hit = (c: City) => !query || c.name.toLowerCase().includes(query) || c.reps.some((r) => `${r.name || ""} ${r.place || ""}`.toLowerCase().includes(query));
+  const found = shownCities.filter(hit);
+  const home = shownCities.find((c) => c.name === R_FARM)!;
+  const homePhoto = home.reps.find((r) => r.photo)?.photo;
+  const order = L ? [...L.pts].sort((a, b) => a.km - b.km).map((p) => p.c.name) : [];
+  return (
+    <section className={s.radar} id="cities">
+      <div className={s.radarHead} data-reveal>
+        <div>
+          <h2 className={s.h2}>{cities.title}</h2>
+          <p>Свежий сок едет с нашей фермы в Бавлах — представители ждут в {shownCities.length} городах</p>
+        </div>
+        <label className={s.dirSearch}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4.5 4.5" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Город, имя или магазин"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && found[0] && setOpen(found[0])}
+            aria-label="Найти город, представителя или магазин"
+          />
+          {query && <small>{found.length ? plural(found.length) : "Не нашли — позвоните Алине"}</small>}
+        </label>
+      </div>
+      <div ref={box} className={s.radarBox} data-go={go || undefined} data-q={query ? "" : undefined}>
+        {L && (
+          <svg className={s.radarSvg} viewBox={`0 0 ${size.w} ${size.h}`} aria-hidden="true">
+            {RINGS.map((km, k) => {
+              const r = radN(km);
+              return (
+                <g key={km} className={s.radarRing} style={d(k)}>
+                  <ellipse cx={L.cx} cy={L.cy} rx={r * L.RX} ry={r * L.RY} />
+                  {km > 50 && (
+                    <text x={L.cx + r * L.RX * Math.cos(-0.5)} y={L.cy + r * L.RY * Math.sin(-0.5)}>
+                      {km} км
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {L.pts.map((p) => (
+              <line key={p.c.name} x1={L.cx} y1={L.cy} x2={p.x} y2={p.y} pathLength={1} className={s.radarLine} data-hot={hot === p.c.name || undefined} data-dim={(query && !hit(p.c)) || undefined} style={d(order.indexOf(p.c.name))} />
+            ))}
+          </svg>
+        )}
+        {L && (
+          <button type="button" className={s.radarFarm} style={{ left: L.cx, top: L.cy }} onClick={() => setOpen(home)} aria-label="Бавлы — ферма BODAI">
+            {homePhoto ? <img src={src(homePhoto)} alt="" /> : <img src={src("/img/bodai/mark.png")} alt="" />}
+            <span>
+              Ферма BODAI <em>Бавлы</em>
+            </span>
+          </button>
+        )}
+        {L &&
+          L.pts.map((p) => {
+            const ph = p.c.reps.find((r) => r.photo)?.photo;
+            return (
+              <button
+                key={p.c.name}
+                type="button"
+                className={s.radarPt}
+                style={{ left: L.cx, top: L.cy, "--x": `${p.x - L.cx}px`, "--y": `${p.y - L.cy}px`, "--d": order.indexOf(p.c.name), "--f": `${face}px` } as CSSProperties}
+                data-hot={hot === p.c.name || undefined}
+                data-dim={(query && !hit(p.c)) || undefined}
+                onMouseEnter={() => setHot(p.c.name)}
+                onMouseLeave={() => setHot(null)}
+                onFocus={() => setHot(p.c.name)}
+                onBlur={() => setHot(null)}
+                onClick={() => setOpen(p.c)}
+                aria-label={`${p.c.name}: ${repCount(p.c.reps.length)}`}
+              >
+                {ph ? <img src={src(ph)} alt="" loading="lazy" /> : <i>{p.c.name[0]}</i>}
+                {p.c.reps.length > 1 && <b>{p.c.reps.length}</b>}
+                <span>{p.c.name}</span>
+              </button>
+            );
+          })}
+      </div>
+      {/* МВ: под схемой — привычный список, лица на схеме без подписей */}
+      <FlyReps.Provider value={true}>
+        <ul className={s.radarList}>
+          {found.map((c) => (
+            <CityItem key={c.name} city={c} onOpen={setOpen} />
+          ))}
+        </ul>
+      </FlyReps.Provider>
+      {open && <RepDialog city={open} onClose={close} />}
+    </section>
+  );
+}
+
 // ---------- попап «Представители в …» (макет 544:667) ----------
 // Связь — только звонок (Instagram убран 23.11, MAX убран 24.11; иконка maxIcon и useCopied остались в коде). Под именем — телефон.
 // Один представитель — «Заказать в …», несколько — «Представители в …»; карточки одинаковые,
@@ -2804,7 +2985,7 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
 // gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
-export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV, flyReps }: { flyReps?: boolean | "directory"; brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean | "lora" | "playfair" | "prata"; withMap?: boolean | "faces"; productsV?: number }) {
+export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV, flyReps }: { flyReps?: boolean | "directory"; brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean | "lora" | "playfair" | "prata"; withMap?: boolean | "faces" | "radar"; productsV?: number }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
@@ -2818,7 +2999,9 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
         <Compound alt={productsV === 5} />
         <Advantages />
         {withStats && <Stats />}
-        {withMap ? (
+        {withMap === "radar" ? (
+          <CityRadar />
+        ) : withMap ? (
           <>
             <div className={s.onlyDesk}>
               <CityMap faces={withMap === "faces"} />
