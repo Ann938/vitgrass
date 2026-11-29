@@ -1831,7 +1831,8 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   height: u(56);
   border-radius: 50%;
   background: var(--green);
-  svg { width: u(28); height: u(28); fill: none; stroke: var(--yellow); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  // 29.11: единый стиль значков — зелёный круг, белая линия Iconsax (как «Почему выбирают нас» и свойства)
+  svg { width: u(26); height: u(26); fill: none; stroke: #fff; }
 }
 
 // первый экран
@@ -1993,7 +1994,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: u(16);
   li { @include card(28, 24); display: flex; flex-direction: column; gap: u(8); }
-  .pIco { margin-bottom: u(8); background: var(--soft); svg { stroke: var(--green); } }
+  .pIco { margin-bottom: u(8); }
   h3 { font: 700 u(19) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
   p { font: 500 u(15) / 1.45 var(--font-sans), system-ui, sans-serif; color: var(--muted); }
   @include mobile {
@@ -2225,7 +2226,7 @@ li:last-child > .pJNum { background: var(--yellow); }
   }
   button[data-on] { box-shadow: inset 0 0 0 u(2) var(--green), 0 u(14) u(30) rgba(0, 40, 14, 0.08); }
   .pIco { width: u(52); height: u(52); background: var(--soft); transition: background 0.3s; svg { stroke: var(--green); transition: stroke 0.3s; } }
-  button[data-on] .pIco { background: var(--green); svg { stroke: var(--yellow); } }
+  button[data-on] .pIco { background: var(--green); svg { stroke: #fff; } }
   @include mobile {
     gap: u(8);
     button { grid-template-columns: u(44) 1fr; row-gap: u(4); column-gap: u(12); padding: u(14); }
@@ -2326,7 +2327,7 @@ li:last-child > .pJNum { background: var(--yellow); }
   ul { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   li { display: flex; flex-direction: column; gap: u(8); padding: u(32) u(28) u(36); }
   li + li { border-left: 1px solid #eef0ec; }
-  li .pIco { margin-bottom: u(10); background: var(--soft); svg { stroke: var(--green); } }
+  li .pIco { margin-bottom: u(10); }
   li > b { @include display; font-size: u(30); line-height: 1.1; color: var(--heading); }
   h3 { font: 700 u(17) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
   li p { font: 500 u(14) / 1.5 var(--font-sans), system-ui, sans-serif; color: var(--muted); }
@@ -2554,7 +2555,7 @@ li:last-child > .pJNum { background: var(--yellow); }
   display: flex; align-items: center; justify-content: center; gap: u(12); padding: u(16) u(24);
   border-top: 1px solid #eef0ec; background: var(--soft);
   font: 600 u(15) / 1.4 var(--font-sans), system-ui, sans-serif; color: var(--green);
-  .pIco { width: u(36); height: u(36); background: var(--green); svg { width: u(18); height: u(18); stroke: var(--yellow); } }
+  .pIco { width: u(36); height: u(36); svg { width: u(18); height: u(18); } }
   @include mobile { justify-content: flex-start; padding: u(14) u(16); font-size: u(13); text-align: left; }
 }
 // стаканы: карточки одной высоты; на МВ — строками, стакан слева

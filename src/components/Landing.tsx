@@ -2655,6 +2655,7 @@ export function ProductJuice() {
   return (
     <OnHome.Provider value={false}>
       <Brand.Provider value="bodai">
+        <FlyReps.Provider value={true}>
         <div className={s.bodai}>
           <Header />
           <main className={s.pMain}>
@@ -2664,6 +2665,7 @@ export function ProductJuice() {
           <Footer />
           <ToTop />
         </div>
+        </FlyReps.Provider>
       </Brand.Provider>
     </OnHome.Provider>
   );
