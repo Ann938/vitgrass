@@ -103,7 +103,7 @@
 // пункт только для ДВ (номер с иконкой трубки)
 .navDesk {
   gap: u(6);
-  img { width: u(22); height: u(22); }
+  img { width: u(18); height: u(18); } // 29.11: меньше (Iconsax крупнее старой трубки)
   @include mobile { display: none; }
 }
 .burger {
@@ -535,7 +535,7 @@
   background: var(--green);
   transition: transform 0.5s var(--ease);
   img { width: u(48); height: u(48); }
-  svg { width: u(40); height: u(40); color: #fff; }
+  svg { width: u(32); height: u(32); color: #fff; }
 }
 
 // ---------- блок «в цифрах» (черновик 27.11, /stats) ----------
@@ -829,8 +829,8 @@
 // телефон в подвале — с трубкой, как в шапке (29.11)
 .footPhone {
   gap: u(6);
-  img { width: u(22); height: u(22); }
-  @include mobile { img { width: u(20); height: u(20); } }
+  img { width: u(18); height: u(18); }
+  @include mobile { img { width: u(18); height: u(18); } }
 }
 
 // =================================================================
@@ -1150,7 +1150,7 @@
     width: u(64);
     height: u(64);
     img { width: u(42); height: u(42); }
-    svg { width: u(34); height: u(34); }
+    svg { width: u(28); height: u(28); }
   }
 
   .cities {
