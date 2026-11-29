@@ -274,7 +274,8 @@ function Hero() {
                   return (
                     <T className={s.h1}>
                       <span className={s.onlyD}>{sl.title}</span>
-                      <span className={s.onlyM}>{sl.titleMobile}</span>
+                      {/* мобильный вариант того же заголовка — скрыт от поиска и экранных читалок, чтобы h1 не дублировался */}
+                      <span className={s.onlyM} aria-hidden="true" data-nosnippet="">{sl.titleMobile}</span>
                     </T>
                   );
                 })()}
@@ -457,10 +458,10 @@ function ScrollShow({ items }: { items: ShowP[] }) {
             <div className={s.scrMobWrap}>
               {about(p) ? (
                 <a href={about(p)} tabIndex={-1} aria-hidden="true">
-                  <img className={s.scrMobImg} src={src(p.img)} alt="" loading="lazy" />
+                  <img className={s.scrMobImg} src={src(p.img)} alt={p.name} loading="lazy" />
                 </a>
               ) : (
-                <img className={s.scrMobImg} src={src(p.img)} alt="" loading="lazy" />
+                <img className={s.scrMobImg} src={src(p.img)} alt={p.name} loading="lazy" />
               )}
             </div>
             <h3 className={s.scrHead}>{about(p) ? <a href={about(p)} className={s.scrTitleLink}>{p.name}</a> : p.name}</h3>
@@ -584,7 +585,7 @@ function ProductsAlt({ v }: { v: number }) {
           {items.map((p, k) => (
             <li key={p.name} className={s.bentoTile} data-k={k} data-reveal style={d(k)}>
               <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.bentoLink} aria-label={p.name}>
-                <img src={src(p.img)} alt="" loading="lazy" />
+                <img src={src(p.img)} alt={p.name} loading="lazy" />
               </a>
               <div className={s.bentoText}>
                 <p className={s.tags}>
@@ -2433,7 +2434,7 @@ function OtherCard({ p, k }: { p: OtherP; k: number }) {
     <li className={s.oCard} data-reveal style={d(k)}>
       <a href={href} className={s.oCardLink}>
         <span className={s.oCardImg}>
-          <img src={src(p.img)} alt="" loading="lazy" />
+          <img src={src(p.img)} alt={p.name} loading="lazy" />
         </span>
         <span className={s.oCardText}>
           <span className={s.tags}>

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: capsPage.seo.title,
   description: capsPage.seo.description,
   alternates: { canonical: `/${capsPage.slug}/` },
-  openGraph: { title: capsPage.seo.title, description: capsPage.seo.description, type: "website", locale: "ru_RU" },
+  openGraph: { title: capsPage.seo.title, description: capsPage.seo.description, type: "website", locale: "ru_RU", siteName: "BODAI", url: `/${capsPage.slug}/`, images: [{ url: "/og/sublimirovannyj-sok.jpg", width: 1200, height: 630 }] },
 };
 
 export default function Page() {

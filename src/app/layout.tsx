@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Commissioner, EB_Garamond, Lora, Manrope, Playfair_Display, Prata } from "next/font/google";
-import { site } from "@/content";
+import { cities, site } from "@/content";
 import "@/styles/globals.scss";
 
 // Шрифты: заголовки — EB Garamond (29.11, антиква под логотип BODAI; было Montserrat Alternates),
@@ -30,13 +30,19 @@ const prata = Prata({ variable: "--font-prata", subsets: ["latin", "cyrillic"], 
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
+// 29.11 SEO: абсолютные ссылки (canonical, og:image) — от адреса будущего домена
+const SITE = process.env.SITE_URL || "https://vitgrassalina.ru";
+const description = site.description.replace("{N}", String(cities.items.length));
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   // черновик на GitHub Pages не индексируется
   robots: process.env.PAGES_EXPORT === "1" ? { index: false, follow: false } : undefined,
   title: site.title,
-  description: site.description,
+  description,
+  alternates: { canonical: "/" },
   icons: { icon: `${base}/img/bodai/mark.png` },
-  openGraph: { title: site.title, description: site.description, type: "website", locale: "ru_RU" },
+  openGraph: { title: site.title, description, type: "website", locale: "ru_RU", siteName: "BODAI", url: "/", images: [{ url: "/og/home.jpg", width: 1200, height: 630 }] },
 };
 
 export const viewport: Viewport = {
