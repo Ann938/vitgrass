@@ -169,11 +169,7 @@ function Header() {
                   {l.label}
                 </a>
               ))}
-              {/* 29.11: вместо «Контакты» — номер Алины, звонок в одно касание */}
-              <a href={links.phone} className={`${s.navLink} ${s.mPhone}`}>
-                <Ico n="call" />
-                {links.phoneText}
-              </a>
+
               <div className={s.mCta}>
                 {page.cta === "cities" ? (
                   <a href="#cities" className={s.btnPrimary} data-label="Выбрать представителя" onClick={close}>
@@ -182,6 +178,10 @@ function Header() {
                 ) : (
                   <ShopButtons shops={page.cta} />
                 )}
+                {/* 29.11: бесплатная консультация — звонок Алине (номер в меню не показываем) */}
+                <a href={links.phone} className={s.btnOutlineGreen} data-label="Бесплатная консультация">
+                  Бесплатная консультация
+                </a>
               </div>
             </div>
           )}
