@@ -848,15 +848,60 @@ type VB = [number, number, number, number];
 const VB_ALL: VB = [110, 320, 790, 380];
 const VB_NEAR: VB = [290, 470, 260, 160];
 const zoomTo = (x: number, y: number, w: number): VB => [x - w / 2, y - (w * 380) / 790 / 2, w, (w * 380) / 790];
-function CityMap() {
+const FACE_PX = 16; // радиус лица на экране
+function useFaceLayout(svg: { current: SVGSVGElement | null }, vb: VB, on: boolean) {
+  const [res, setRes] = useState<{ pos: Record<string, [number, number]>; r: number }>({ pos: {}, r: 13 });
+  useEffect(() => {
+    if (!on) return;
+    const place = () => {
+      const el = svg.current;
+      if (!el) return;
+      const W = el.clientWidth, H = el.clientHeight;
+      const sc = Math.min(W / vb[2], H / vb[3]); // px на единицу карты
+      const unit = sc * (vb[2] / VB_ALL[2]); // px на единицу внутри cmapScale
+      const names = shownCities.filter((c) => MAP_PTS[c.name] && c.reps.some((r) => r.photo)).map((c) => c.name);
+      const p = names.map((n) => [(MAP_PTS[n][0] - vb[0]) * sc, (MAP_PTS[n][1] - vb[1]) * sc]);
+      const o = names.map(() => [0, 0]);
+      const D = FACE_PX * 2 + 6;
+      for (let it = 0; it < 400; it++) {
+        for (let i = 0; i < p.length; i++)
+          for (let j = i + 1; j < p.length; j++) {
+            let dx = p[j][0] + o[j][0] - p[i][0] - o[i][0];
+            let dy = p[j][1] + o[j][1] - p[i][1] - o[i][1];
+            let dd = Math.hypot(dx, dy);
+            if (dd >= D) continue;
+            if (dd < 0.01) { dx = Math.cos(i + j); dy = Math.sin(i + j); dd = 1; }
+            const push = ((D - dd) / 2) * 0.5;
+            o[i][0] -= (dx / dd) * push; o[i][1] -= (dy / dd) * push;
+            o[j][0] += (dx / dd) * push; o[j][1] += (dy / dd) * push;
+          }
+        // пружина обратно к своей точке
+        o.forEach((v) => { v[0] *= 0.993; v[1] *= 0.993; });
+      }
+      const pos: Record<string, [number, number]> = {};
+      names.forEach((n, i) => (pos[n] = [o[i][0] / unit, o[i][1] / unit]));
+      setRes({ pos, r: FACE_PX / unit });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [svg, vb, on]);
+  return res;
+}
+
+function CityMap({ faces = false }: { faces?: boolean }) {
   const [open, setOpen] = useState<City | null>(null);
   const [hot, setHot] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [vb, setVb] = useState<VB>(VB_ALL);
-  const cur = useRef<VB>(VB_ALL);
+  // с лицами начинаем с Поволжья — там почти все города, на всей России лица слипаются
+  const [vb, setVb] = useState<VB>(faces ? VB_NEAR : VB_ALL);
+  const cur = useRef<VB>(faces ? VB_NEAR : VB_ALL);
+  const secRef = useRef<HTMLElement>(null);
+  useFlyReps(secRef, faces, false);
   const svg = useRef<SVGSVGElement>(null);
   const close = useCallback(() => setOpen(null), []);
   const [ref, seen] = useSeen<HTMLDivElement>(0.25);
+  const off = useFaceLayout(svg, vb, faces);
   const all = shownCities.filter((c) => MAP_PTS[c.name]);
   const query = q.trim().toLowerCase();
   const list = query ? all.filter((c) => c.name.toLowerCase().includes(query)) : all;
@@ -886,7 +931,7 @@ function CityMap() {
   };
   const zoomed = vb !== VB_ALL;
   return (
-    <section className={s.cmap} id="cities">
+    <section ref={secRef} className={s.cmap} id="cities" data-faces={faces || undefined}>
       <div ref={ref} className={s.cmapBox} data-seen={seen || undefined}>
         <div className={s.cmapHead}>
           <p className={s.cmapKicker}>Сок витграсс по всей России</p>
@@ -904,6 +949,11 @@ function CityMap() {
           </div>
         </div>
         <svg ref={svg} className={s.cmapSvg} viewBox={VB_ALL.join(" ")} aria-hidden="true" data-zoomed={zoomed || undefined}>
+          <defs>
+            <clipPath id="faceClip" clipPathUnits="objectBoundingBox">
+              <circle cx="0.5" cy="0.5" r="0.5" />
+            </clipPath>
+          </defs>
           <path d={MAP_NEAR} className={s.cmapNear} />
           <path d={MAP_LAND} className={s.cmapLand} />
           {all.map((c, k) => {
@@ -915,6 +965,33 @@ function CityMap() {
             const [x, y] = MAP_PTS[c.name];
             const home = c.name === HOME;
             const dim = !!query && !list.includes(c);
+            const face = faces ? c.reps.find((r) => r.photo) : undefined;
+            const o = off.pos[c.name] || [0, 0];
+            const R = off.r;
+            if (face)
+              return (
+                <g key={c.name} className={s.cmapPt} data-fly-row="" data-hot={hot === c.name || undefined} data-dim={dim || undefined} style={{ "--d": k } as CSSProperties} transform={`translate(${x} ${y})`} onClick={() => setOpen(c)} onMouseEnter={() => setHot(c.name)} onMouseLeave={() => setHot(null)}>
+                  <g className={s.cmapScale}>
+                    <circle r={2.4} className={s.cmapDot} />
+                    <g className={s.cmapFace} data-face="" style={{ transform: `translate(${o[0]}px, ${o[1]}px)` }}>
+                      {(o[0] || o[1]) && <line x1={0} y1={0} x2={-o[0]} y2={-o[1]} className={s.cmapLeg} />}
+                      <circle r={R + 1.6} className={s.cmapFaceRing} />
+                      <image data-ava="" href={src(face.photo!)} x={-R} y={-R} width={R * 2} height={R * 2} clipPath="url(#faceClip)" preserveAspectRatio="xMidYMid slice" />
+                      {c.reps.length > 1 && (
+                        <g transform={`translate(${R * 0.78} ${R * 0.78})`} className={s.cmapBadge}>
+                          <circle r={R * 0.5} />
+                          <text dy="0.35em">{c.reps.length}</text>
+                        </g>
+                      )}
+                      {hot === c.name && (
+                        <text y={-R - 6} className={s.cmapLabel}>
+                          {c.name}
+                        </text>
+                      )}
+                    </g>
+                  </g>
+                </g>
+              );
             return (
               <g key={c.name} className={s.cmapPt} data-hot={hot === c.name || undefined} data-home={home || undefined} data-dim={dim || undefined} style={{ "--d": k } as CSSProperties} transform={`translate(${x} ${y})`} onClick={() => setOpen(c)} onMouseEnter={() => setHot(c.name)} onMouseLeave={() => setHot(null)}>
                 <g className={s.cmapScale}>
@@ -1074,7 +1151,7 @@ function CityAvas({ city }: { city: City }) {
 // Сцена «слетаются»: когда список городов показывается, между заголовком и сеткой «распускается»
 // облако аватарок (по одной на каждое фото в видимых строках), чуть парит — и каждая по дуге садится
 // в свою строку. Строки проявляются волной, пока летят аватарки. reduce-motion — всё сразу на местах.
-function useFlyReps(sec: { current: HTMLElement | null }, on: boolean) {
+function useFlyReps(sec: { current: HTMLElement | null }, on: boolean, hideRows = true) {
   useEffect(() => {
     const root = sec.current;
     if (!on || !root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1082,12 +1159,13 @@ function useFlyReps(sec: { current: HTMLElement | null }, on: boolean) {
     let tl: { kill: () => void } | null = null;
     const layer = document.createElement("div");
     layer.className = s.flyLayer;
-    const visRows = () => Array.from(root.querySelectorAll<HTMLElement>("[data-fly-row]")).filter((r) => r.offsetParent);
+    // видимые строки/точки (у SVG нет offsetParent — проверяем по прямоугольникам)
+    const visRows = () => Array.from(root.querySelectorAll<HTMLElement>("[data-fly-row]")).filter((r) => r.getClientRects().length > 0 && getComputedStyle(r).visibility !== "hidden" && !r.closest("[hidden]") && (r instanceof SVGElement || r.offsetParent));
     const parts = "[data-fly-row], [data-fly-row] [data-ava], [data-fly-row] b";
     const show = () => root.querySelectorAll<HTMLElement>(parts).forEach((e) => (e.style.opacity = ""));
     // прячем заранее: строки и фото в них
     visRows().forEach((r) => {
-      r.style.opacity = "0";
+      if (hideRows) r.style.opacity = "0";
       r.querySelectorAll<HTMLElement>("[data-ava], b").forEach((a) => (a.style.opacity = "0"));
     });
     const run = async () => {
@@ -1097,17 +1175,18 @@ function useFlyReps(sec: { current: HTMLElement | null }, on: boolean) {
       const rows = visRows();
       const R = root.getBoundingClientRect();
       // облако — над будущим списком (строки пока пустые), в пределах экрана
-      const top = rows[0].getBoundingClientRect().top;
-      const bottom = Math.min(rows[rows.length - 1].getBoundingClientRect().bottom, innerHeight);
+      const rects = rows.map((r) => r.getBoundingClientRect());
+      const top = Math.max(0, Math.min(...rects.map((r) => r.top)));
+      const bottom = Math.min(Math.max(...rects.map((r) => r.bottom)), innerHeight);
       const big = 56 * (parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1);
       const cx = R.width / 2;
       const cy = (top + bottom) / 2 - R.top;
       const rx = Math.min(R.width * 0.44, 600);
       const ry = Math.max(80, (bottom - top) * 0.36);
-      const avas = rows.flatMap((row) => Array.from(row.querySelectorAll<HTMLImageElement>("[data-ava]")).map((img) => ({ row, img })));
+      const avas = rows.flatMap((row) => Array.from(row.querySelectorAll<HTMLElement>("[data-ava]")).map((img) => ({ row, img })));
       const flies = avas.map(({ row, img }, k) => {
         const c = document.createElement("img");
-        c.src = img.currentSrc || img.src;
+        c.src = img instanceof HTMLImageElement ? img.currentSrc || img.src : img.getAttribute("href") || "";
         c.alt = "";
         layer.appendChild(c);
         // золотой угол — ровное облако без комков
@@ -1132,7 +1211,7 @@ function useFlyReps(sec: { current: HTMLElement | null }, on: boolean) {
       });
       const fly0 = 0.9 + flies.length * 0.012;
       // 2. строки проявляются волной
-      rows.forEach((r, k) => q.to(r, { opacity: 1, duration: 0.5, ease: "power1.out" }, fly0 - 0.4 + k * 0.03));
+      if (hideRows) rows.forEach((r, k) => q.to(r, { opacity: 1, duration: 0.5, ease: "power1.out" }, fly0 - 0.4 + k * 0.03));
       // 3. перелёт по дуге: x плавно, y с разгоном — траектория изгибается; садятся сверху вниз
       flies
         .slice()
@@ -1145,7 +1224,7 @@ function useFlyReps(sec: { current: HTMLElement | null }, on: boolean) {
             f.img.style.opacity = "";
             f.c.remove();
             f.row.querySelectorAll<HTMLElement>("b").forEach((b) => (b.style.opacity = ""));
-            const btn = f.row.querySelector("button");
+            const btn = f.row.querySelector("button"); // у лиц на карте свой сдвиг в transform — их не трогаем
             if (btn) gsap.fromTo(btn, { scale: 0.97 }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)", clearProps: "transform" });
           }, undefined, at + 0.8);
         });
@@ -1167,7 +1246,116 @@ function useFlyReps(sec: { current: HTMLElement | null }, on: boolean) {
       layer.remove();
       show();
     };
-  }, [sec, on]);
+  }, [sec, on, hideRows]);
+}
+
+// ---------- тест 29.11 (/test-avatars-spravochnik): справочник представителей без попапа ----------
+// ДВ: слева поиск и города (фото стопкой, число), справа — карточки выбранного города сразу с кнопками.
+// МВ: тот же список, карточки раскрываются под городом. Поиск — по городу, имени и названию магазина.
+// Аватарки при первом показе слетаются в строки, как в /test-avatars.
+const repCount = (n: number) => `${n} ${pl(n, "контакт", "контакта", "контактов")}`;
+function RepCardsInline({ city }: { city: City }) {
+  return (
+    <div className={s.dirCards}>
+      {city.reps.map((r, k) => {
+        const place = isPlace(r);
+        return (
+          <div key={`${city.name}-${k}`} className={s.repCard} data-place={place || undefined} data-photo={r.photo ? "" : undefined} style={d(k)}>
+            <div className={s.repWho}>
+              {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
+              {place ? <PlaceWho r={r} /> : <RepWho r={r} />}
+            </div>
+            {(r.phone || r.vk || r.map) && (
+              <div className={s.repChips}>
+                {r.phone && (
+                  <a href={tel(r.phone)} className={s.repChip}>
+                    <img src={callIcon} alt="" width={24} height={24} />
+                    <span className={s.chipTxt}>Позвонить</span>
+                  </a>
+                )}
+                {r.map && !r.phone && (
+                  <A href={mapHref(r.map)} className={s.repChip}>
+                    <img src={routeIcon} alt="" width={24} height={24} />
+                    <span className={s.chipTxt}>Маршрут</span>
+                  </A>
+                )}
+                {r.vk && (
+                  <A href={r.vk} className={s.repChip} aria-label="ВКонтакте">
+                    <img src={vkIcon} alt="" width={24} height={24} />
+                    <span className={s.chipTxt}>ВКонтакте</span>
+                  </A>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function RepDirectory() {
+  const secRef = useRef<HTMLElement>(null);
+  useFlyReps(secRef, true);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState<string>("Казань");
+  const query = q.trim().toLowerCase();
+  const match = (c: City) =>
+    !query || c.name.toLowerCase().includes(query) || c.reps.some((r) => `${r.name || ""} ${r.place || ""}`.toLowerCase().includes(query));
+  const list = shownCities.filter(match);
+  const cur = list.find((c) => c.name === sel) || list[0];
+  return (
+    <section ref={secRef} className={`${s.cities} ${s.dir}`} id="cities">
+      <div className={s.citiesHead} data-reveal>
+        <h2 className={s.h2}>{cities.title}</h2>
+        <p>{cities.lead}</p>
+      </div>
+      <div className={s.dirBox}>
+        <div className={s.dirSide}>
+          <label className={s.dirSearch}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <input type="search" placeholder="Город, имя или магазин" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Найти город, представителя или магазин" />
+          </label>
+          <ul className={s.dirList}>
+            {list.map((c) => {
+              const on = cur?.name === c.name;
+              return (
+                <li key={c.name} data-fly-row="" data-on={on || undefined}>
+                  <button type="button" className={s.dirItem} aria-expanded={on} onClick={() => setSel(c.name)}>
+                    <span>
+                      {c.name}
+                      <small>{repCount(c.reps.length)}</small>
+                    </span>
+                    <CityAvas city={c} />
+                    <Chevron />
+                  </button>
+                  {/* МВ: карточки под городом */}
+                  {on && (
+                    <div className={s.dirInline}>
+                      <RepCardsInline city={c} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+            {!list.length && <li className={s.dirEmpty}>Ничего не нашли — позвоните Алине, она подскажет: {links.phoneText}</li>}
+          </ul>
+        </div>
+        {/* ДВ: карточки выбранного города справа */}
+        {cur && (
+          <div className={s.dirMain} key={cur.name}>
+            <div className={s.dirMainHead}>
+              <h3>{cur.name}</h3>
+              <p>{cur.reps.length > 1 ? "Выберите, с кем связаться для заказа" : "Свяжитесь с представителем для заказа"}</p>
+            </div>
+            <RepCardsInline city={cur} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }
 
 // ---------- попап «Представители в …» (макет 544:667) ----------
@@ -2616,7 +2804,7 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
 // gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
-export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV, flyReps }: { flyReps?: boolean; brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean | "lora" | "playfair" | "prata"; withMap?: boolean; productsV?: number }) {
+export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV, flyReps }: { flyReps?: boolean | "directory"; brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean | "lora" | "playfair" | "prata"; withMap?: boolean | "faces"; productsV?: number }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
@@ -2633,12 +2821,14 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
         {withMap ? (
           <>
             <div className={s.onlyDesk}>
-              <CityMap />
+              <CityMap faces={withMap === "faces"} />
             </div>
             <div className={s.onlyMob}>
               <Cities />
             </div>
           </>
+        ) : flyReps === "directory" ? (
+          <RepDirectory />
         ) : (
           <Cities />
         )}
