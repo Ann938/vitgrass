@@ -1132,16 +1132,22 @@ function CityItem({ city, onOpen }: { city: City; onOpen: (c: City) => void }) {
 }
 
 // тест: до трёх фото представителей стопкой в строке города, остальные — «+N»
+// заглушки для тех, у кого нет фото (29.11): силуэт человека / витрина магазина — svg-картинкой,
+// чтобы тоже могли «слететь» в строку вместе с фото
+const svgUri = (body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#E3EBDF"/>${body}</svg>`)}`;
+const AVA_PERSON = svgUri('<circle cx="32" cy="25" r="11" fill="#7E9B86"/><path d="M12 58c2-12 10-18 20-18s18 6 20 18z" fill="#7E9B86"/>');
+const AVA_PLACE = svgUri('<g fill="none" stroke="#2F6B43" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 27v18h30V27"/><path d="M14 19h36l3 8a6 6 0 0 1-12 0 6 6 0 0 1-12 0 6 6 0 0 1-12 0z"/><path d="M28 45v-9h8v9"/></g>');
 function CityAvas({ city }: { city: City }) {
   const on = useContext(FlyReps);
-  if (!on) return null;
-  const ph = city.reps.filter((r) => r.photo);
-  if (!ph.length) return null;
-  const more = city.reps.length - Math.min(3, ph.length);
+  if (!on || !city.reps.length) return null;
+  // все контакты считаем (и магазины); сначала с фото, без фото — заглушкой; больше трёх — серый кружок «+N»
+  const reps = [...city.reps].sort((x, y) => Number(!x.photo) - Number(!y.photo));
+  const shown = reps.length > 3 ? reps.slice(0, 2) : reps;
+  const more = reps.length - shown.length;
   return (
     <i className={s.cityAvas} aria-hidden="true">
-      {ph.slice(0, 3).map((r, k) => (
-        <img key={k} src={src(r.photo!)} alt="" data-ava="" />
+      {shown.map((r, k) => (
+        <img key={k} src={r.photo ? src(r.photo) : isPlace(r) ? AVA_PLACE : AVA_PERSON} alt="" data-ava="" />
       ))}
       {more > 0 && <b>+{more}</b>}
     </i>
