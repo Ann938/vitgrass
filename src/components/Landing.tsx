@@ -1134,9 +1134,11 @@ function CityItem({ city, onOpen }: { city: City; onOpen: (c: City) => void }) {
 // тест: до трёх фото представителей стопкой в строке города, остальные — «+N»
 // заглушки для тех, у кого нет фото (29.11): силуэт человека / витрина магазина — svg-картинкой,
 // чтобы тоже могли «слететь» в строку вместе с фото
-const svgUri = (body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#E3EBDF"/>${body}</svg>`)}`;
-const AVA_PERSON = svgUri('<circle cx="32" cy="25" r="11" fill="#7E9B86"/><path d="M12 58c2-12 10-18 20-18s18 6 20 18z" fill="#7E9B86"/>');
-const AVA_PLACE = svgUri('<g fill="none" stroke="#2F6B43" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 27v18h30V27"/><path d="M14 19h36l3 8a6 6 0 0 1-12 0 6 6 0 0 1-12 0 6 6 0 0 1-12 0z"/><path d="M28 45v-9h8v9"/></g>');
+// те же значки, что в попапе (PersonIcon / PlaceIcon): контур зелёный BODAI на светлом фоне --soft
+const svgUri = (d: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#e7ede6"/><g transform="translate(4.56 4.56) scale(0.62)" fill="none" stroke="#003e15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`)}`;
+const AVA_PERSON = svgUri('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/>');
+const AVA_PLACE = svgUri('<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5 12v8h14v-8M10 20v-5h4v5"/>');
 function CityAvas({ city }: { city: City }) {
   const on = useContext(FlyReps);
   if (!on || !city.reps.length) return null;
