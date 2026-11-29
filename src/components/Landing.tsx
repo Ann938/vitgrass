@@ -34,6 +34,10 @@ const src = (p: string) => (p.startsWith("/") ? base + p : p);
 const OnHome = createContext(true);
 // тест 29.11 (/test-avatars): аватарки представителей слетаются в строки городов
 const FlyReps = createContext(false);
+// 29.11: меню страниц товаров — свои разделы (якоря на этой же странице) и кнопка покупки внизу мобильного меню.
+// На главной контекста нет — меню как было.
+type PageMenu = { slug: string; links: { label: string; id: string }[]; cta: "cities" | Shop[] };
+const PageNav = createContext<PageMenu | null>(null);
 const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h : `${base}/${h === "#top" ? "" : h}`);
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
 const ext = (href: string) => /^https?:/.test(href);
@@ -108,24 +112,79 @@ function Logo({ className, foot }: { className?: string; foot?: boolean }) {
 // ---------- шапка ----------
 function Header() {
   const [open, setOpen] = useState(false);
+  const [prods, setProds] = useState(false);
   const home = useContext(OnHome);
+  const page = useContext(PageNav);
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [open]);
+  const close = () => setOpen(false);
+  // раздел есть на этой странице товара — ведём к нему здесь, иначе на главную
+  const href = (h: string) => (page?.links.some((l) => `#${l.id}` === h) ? h : homeHref(h, home));
+  const cls = (n: (typeof nav)[number]) => [s.navLink, n.mobile ? s.navMob : n.desktop ? s.navDesk : "", page ? s.navHideM : ""].join(" ").trim();
   return (
     <header className={s.header} data-open={open || undefined}>
       <div className={s.headerRow}>
         <Logo className={s.logo} />
         <nav className={s.nav} aria-label="Разделы">
           {nav.map((n) => (
-            <A key={n.label} href={homeHref(n.href, home)} className={n.mobile ? `${s.navLink} ${s.navMob}` : n.desktop ? `${s.navLink} ${s.navDesk}` : s.navLink} onClick={() => setOpen(false)}>
+            <A key={n.label} href={href(n.href)} className={cls(n)} onClick={close}>
               {n.desktop && <img src={callIcon} alt="" width={24} height={24} />}
               {n.label}
             </A>
           ))}
+          {page && (
+            <div className={s.mMenu}>
+              <a href={`${base}/`} className={s.mBack} onClick={close}>
+                <Ico n="chev-left" />
+                На главную
+              </a>
+              <button type="button" className={s.mProdBtn} aria-expanded={prods} onClick={() => setProds(!prods)}>
+                Продукция
+                <Chevron dir={prods ? "up" : "down"} />
+              </button>
+              {prods && (
+                <ul className={s.mProds}>
+                  {products.items
+                    .filter((p) => "page" in p && p.page)
+                    .map((p) => {
+                      const slug = (p as { page: string }).page;
+                      const cur = slug === page.slug;
+                      return (
+                        <li key={slug}>
+                          <a href={`${base}/${slug}/`} aria-current={cur ? "page" : undefined} onClick={close}>
+                            <img src={src(p.img)} alt="" />
+                            <span>{p.name}</span>
+                            {cur && <small>вы здесь</small>}
+                          </a>
+                        </li>
+                      );
+                    })}
+                </ul>
+              )}
+              {page.links.map((l) => (
+                <a key={l.id} href={`#${l.id}`} className={s.navLink} onClick={close}>
+                  {l.label}
+                </a>
+              ))}
+              <div className={s.mCta}>
+                {page.cta === "cities" ? (
+                  <a href="#cities" className={s.btnPrimary} data-label="Выбрать представителя" onClick={close}>
+                    Выбрать представителя
+                  </a>
+                ) : (
+                  <ShopButtons shops={page.cta} />
+                )}
+                <a href={links.phone} className={s.mCall}>
+                  <Ico n="call" />
+                  Позвонить Алине · {links.phoneText}
+                </a>
+              </div>
+            </div>
+          )}
         </nav>
         <button type="button" className={s.burger} aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open} onClick={() => setOpen(!open)}>
           <span />
@@ -1075,9 +1134,22 @@ function Stats() {
 const DEFAULT_COUNT = 5;
 const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "Найден" : "Найдено") + ` ${n} ` + (n % 10 === 1 && n % 100 !== 11 ? "город" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "города" : "городов");
 
-function CityItem({ city, onOpen }: { city: City; onOpen: (c: City) => void }) {
+// 29.11: ДВ — города по алфавиту сверху вниз в три колонки. Колонок всегда три: когда городов меньше
+// (поиск), убывает нижняя строка — первые колонки на один город длиннее остальных.
+function colPos(i: number, n: number): CSSProperties {
+  const rows = Math.ceil(n / 3);
+  const full = n - (rows - 1) * 3; // сколько колонок длиной rows (остальные — rows - 1)
+  let col = 0, start = 0;
+  for (; col < 3; col++) {
+    const len = col < full ? rows : rows - 1;
+    if (i < start + len) break;
+    start += len;
+  }
+  return { gridColumn: col + 1, gridRow: i - start + 1 };
+}
+function CityItem({ city, onOpen, pos }: { city: City; onOpen: (c: City) => void; pos?: CSSProperties }) {
   return (
-    <li data-fly-row="">
+    <li data-fly-row="" style={pos}>
       <button type="button" className={s.item} onClick={() => onOpen(city)}>
         <span>{city.name}</span>
         <CityAvas city={city} />
@@ -1896,8 +1968,8 @@ function Cities() {
         </div>
       )}
       <ul className={s.cityCols} data-reveal={fly ? undefined : ""} data-search={found ? "" : undefined} style={found && !found.length ? { display: "none" } : undefined}>
-        {listD.map((c2) => (
-          <CityItem key={c2.name} city={c2} onOpen={setOpen} />
+        {listD.map((c2, k) => (
+          <CityItem key={c2.name} city={c2} onOpen={setOpen} pos={colPos(k, listD.length)} />
         ))}
       </ul>
 
@@ -2160,7 +2232,7 @@ function Steps({ title, lead, items }: { title: string; lead: string; items: [st
 // «Как разморозить»: одна большая карточка — жёлтая полоса «10 минут» и 4 способа колонками
 function ThawCard({ data }: { data: { title: string; lead: string; badge: string[]; items: [string, string, string, string, string][]; note: string } }) {
   return (
-    <section className={s.pThaw3}>
+    <section className={s.pThaw3} id="thaw">
       <div className={s.pHead} data-reveal>
         <h2 className={s.h2}>{data.title}</h2>
         <p>{data.lead}</p>
@@ -2401,7 +2473,7 @@ function DoseGlasses({ title, lead, items }: { title: string; lead: string; item
   const [ref, seen] = useSeen<HTMLDivElement>();
   const max = Math.max(...items.map((x) => x[0]));
   return (
-    <section className={s.pDose}>
+    <section className={s.pDose} id="dose">
       <div ref={ref} className={s.pDoseBox} data-seen={seen || undefined}>
         <div className={s.pDoseHead} data-reveal>
           <h2>{title}</h2>
@@ -2556,10 +2628,43 @@ function CapsPage() {
   );
 }
 
+const shopsOf = (slug: string) => (products.items.find((p) => "page" in p && p.page === slug) as unknown as { shops: Shop[] }).shops;
+const MENU_JUICE: PageMenu = {
+  slug: "sok-vitgrass",
+  links: [
+    { label: "Как принимать", id: "dose" },
+    { label: "Как разморозить", id: "thaw" },
+    { label: "Представители", id: "cities" },
+    { label: "Вопросы", id: "faq" },
+    { label: "Отзывы", id: "reviews" },
+    { label: "Контакты", id: "contacts" },
+  ],
+  cta: "cities",
+};
+const MENU_CAPS: PageMenu = {
+  slug: "sublimirovannyj-sok",
+  links: [
+    { label: "Вопросы", id: "faq" },
+    { label: "Отзывы", id: "reviews" },
+    { label: "Контакты", id: "contacts" },
+  ],
+  cta: shopsOf("sublimirovannyj-sok"),
+};
+const MENU_FLOUR: PageMenu = {
+  slug: "muka-fioletovaya",
+  links: [
+    { label: "Что испечь", id: "bake" },
+    { label: "Вопросы", id: "faq" },
+    { label: "Контакты", id: "contacts" },
+  ],
+  cta: shopsOf("muka-fioletovaya"),
+};
+
 export function ProductCaps() {
   useReveal();
   return (
     <OnHome.Provider value={false}>
+      <PageNav.Provider value={MENU_CAPS}>
       <Brand.Provider value="bodai">
         <div className={`${s.bodai} ${s.capsHead}`}>
           <Header />
@@ -2571,6 +2676,7 @@ export function ProductCaps() {
           <ToTop />
         </div>
       </Brand.Provider>
+      </PageNav.Provider>
     </OnHome.Provider>
   );
 }
@@ -2654,6 +2760,7 @@ export function ProductJuice() {
   useReveal();
   return (
     <OnHome.Provider value={false}>
+      <PageNav.Provider value={MENU_JUICE}>
       <Brand.Provider value="bodai">
         <FlyReps.Provider value={true}>
         <div className={`${s.bodai} ${s.capsHead}`}>
@@ -2667,6 +2774,7 @@ export function ProductJuice() {
         </div>
         </FlyReps.Provider>
       </Brand.Provider>
+      </PageNav.Provider>
     </OnHome.Provider>
   );
 }
@@ -2778,7 +2886,7 @@ function FlourPage() {
       <WhatCenter title={f.what.title} lead={f.what.lead} points={f.what.points} />
 
 
-      <section className={s.pBake}>
+      <section className={s.pBake} id="bake">
         <div className={s.pHead} data-reveal>
           <h2 className={s.h2}>{f.bake.title}</h2>
           <p>{f.bake.lead}</p>
@@ -2826,6 +2934,7 @@ export function ProductFlour() {
   useReveal();
   return (
     <OnHome.Provider value={false}>
+      <PageNav.Provider value={MENU_FLOUR}>
       <Brand.Provider value="bodai">
         <div className={`${s.bodai} ${s.capsHead}`}>
           <Header />
@@ -2837,6 +2946,7 @@ export function ProductFlour() {
           <ToTop />
         </div>
       </Brand.Provider>
+      </PageNav.Provider>
     </OnHome.Provider>
   );
 }
