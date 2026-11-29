@@ -3199,9 +3199,9 @@ li:last-child > .pJNum { background: var(--yellow); }
 
 
 
-// 28.11, ред. 2: на тёмно-зелёных блоках у всех кнопок один ховер — без «капли»:
-// жёлтая и белая контурная плавно заливаются белым, текст зелёный (одинаково на главной и страницах товаров)
-:is(.pFinal, .pCrossBox, .svPartner, .bentoPartner) :is(.btnPrimary, .btnSecondary, .btnOutlineGreen) {
+// 28.11, ред. 2: на тёмно-зелёных блоках белая контурная кнопка плавно заливается белым, текст зелёный.
+// 29.11: жёлтые кнопки здесь — с обычной «каплей» с края (зелёная, буквы под ней белеют), как «Стать партнёром»
+:is(.pFinal, .pCrossBox, .svPartner, .bentoPartner) .btnOutlineGreen {
   transition: background 0.3s var(--ease), color 0.3s var(--ease), box-shadow 0.3s var(--ease), transform 0.2s var(--ease);
   &::before, &::after { display: none !important; }
   @media (hover: hover) {
