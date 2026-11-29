@@ -31,6 +31,8 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const src = (p: string) => (p.startsWith("/") ? base + p : p);
 // на страницах товаров якоря шапки (#products, #faq…) ведут на главную
 const OnHome = createContext(true);
+// тест 29.11 (/test-avatars): аватарки представителей слетаются в строки городов
+const FlyReps = createContext(false);
 const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h : `${base}/${h === "#top" ? "" : h}`);
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
 const ext = (href: string) => /^https?:/.test(href);
@@ -1037,9 +1039,10 @@ const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "Найден" :
 
 function CityItem({ city, onOpen }: { city: City; onOpen: (c: City) => void }) {
   return (
-    <li>
+    <li data-fly-row="">
       <button type="button" className={s.item} onClick={() => onOpen(city)}>
         <span>{city.name}</span>
+        <CityAvas city={city} />
         {!city.reps.length && (
           <i className={s.pending} title="Контакты уточняются" aria-label="контакты уточняются">
             !
@@ -1049,6 +1052,122 @@ function CityItem({ city, onOpen }: { city: City; onOpen: (c: City) => void }) {
       </button>
     </li>
   );
+}
+
+// тест: до трёх фото представителей стопкой в строке города, остальные — «+N»
+function CityAvas({ city }: { city: City }) {
+  const on = useContext(FlyReps);
+  if (!on) return null;
+  const ph = city.reps.filter((r) => r.photo);
+  if (!ph.length) return null;
+  const more = city.reps.length - Math.min(3, ph.length);
+  return (
+    <i className={s.cityAvas} aria-hidden="true">
+      {ph.slice(0, 3).map((r, k) => (
+        <img key={k} src={src(r.photo!)} alt="" data-ava="" />
+      ))}
+      {more > 0 && <b>+{more}</b>}
+    </i>
+  );
+}
+
+// Сцена «слетаются»: когда список городов показывается, между заголовком и сеткой «распускается»
+// облако аватарок (по одной на каждое фото в видимых строках), чуть парит — и каждая по дуге садится
+// в свою строку. Строки проявляются волной, пока летят аватарки. reduce-motion — всё сразу на местах.
+function useFlyReps(sec: { current: HTMLElement | null }, on: boolean) {
+  useEffect(() => {
+    const root = sec.current;
+    if (!on || !root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let killed = false;
+    let tl: { kill: () => void } | null = null;
+    const layer = document.createElement("div");
+    layer.className = s.flyLayer;
+    const visRows = () => Array.from(root.querySelectorAll<HTMLElement>("[data-fly-row]")).filter((r) => r.offsetParent);
+    const parts = "[data-fly-row], [data-fly-row] [data-ava], [data-fly-row] b";
+    const show = () => root.querySelectorAll<HTMLElement>(parts).forEach((e) => (e.style.opacity = ""));
+    // прячем заранее: строки и фото в них
+    visRows().forEach((r) => {
+      r.style.opacity = "0";
+      r.querySelectorAll<HTMLElement>("[data-ava], b").forEach((a) => (a.style.opacity = "0"));
+    });
+    const run = async () => {
+      const { gsap } = await import("gsap");
+      if (killed) return;
+      root.appendChild(layer);
+      const rows = visRows();
+      const R = root.getBoundingClientRect();
+      // облако — над будущим списком (строки пока пустые), в пределах экрана
+      const top = rows[0].getBoundingClientRect().top;
+      const bottom = Math.min(rows[rows.length - 1].getBoundingClientRect().bottom, innerHeight);
+      const big = 56 * (parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1);
+      const cx = R.width / 2;
+      const cy = (top + bottom) / 2 - R.top;
+      const rx = Math.min(R.width * 0.44, 600);
+      const ry = Math.max(80, (bottom - top) * 0.36);
+      const avas = rows.flatMap((row) => Array.from(row.querySelectorAll<HTMLImageElement>("[data-ava]")).map((img) => ({ row, img })));
+      const flies = avas.map(({ row, img }, k) => {
+        const c = document.createElement("img");
+        c.src = img.currentSrc || img.src;
+        c.alt = "";
+        layer.appendChild(c);
+        // золотой угол — ровное облако без комков
+        const a = k * 2.39996;
+        const rr = Math.sqrt((k + 0.5) / avas.length);
+        const t = img.getBoundingClientRect();
+        const w = c.offsetWidth || big;
+        return {
+          c, img, row, w,
+          from: { x: cx + Math.cos(a) * rr * rx - w / 2, y: cy + Math.sin(a) * rr * ry - w / 2 },
+          to: { x: t.left - R.left + t.width / 2 - w / 2, y: t.top - R.top + t.height / 2 - w / 2, s: t.width / w },
+        };
+      });
+      const q = gsap.timeline({ onComplete: () => { layer.remove(); show(); } });
+      tl = q;
+      // 1. облако: аватарки «распускаются» из центра
+      flies.forEach((f, k) => {
+        gsap.set(f.c, { x: cx - f.w / 2, y: cy - f.w / 2, scale: 0, opacity: 0 });
+        q.to(f.c, { x: f.from.x, y: f.from.y, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, k * 0.012);
+        // лёгкое парение, пока все собираются
+        q.to(f.c, { y: `+=${(k % 2 ? 1 : -1) * 6}`, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.7 + k * 0.012);
+      });
+      const fly0 = 0.9 + flies.length * 0.012;
+      // 2. строки проявляются волной
+      rows.forEach((r, k) => q.to(r, { opacity: 1, duration: 0.5, ease: "power1.out" }, fly0 - 0.4 + k * 0.03));
+      // 3. перелёт по дуге: x плавно, y с разгоном — траектория изгибается; садятся сверху вниз
+      flies
+        .slice()
+        .sort((a, b) => a.to.y - b.to.y || a.to.x - b.to.x)
+        .forEach((f, n) => {
+          const at = fly0 + n * 0.02;
+          q.to(f.c, { x: f.to.x, duration: 0.8, ease: "power2.inOut" }, at);
+          q.to(f.c, { y: f.to.y, scale: f.to.s, duration: 0.8, ease: "power3.in" }, at);
+          q.call(() => {
+            f.img.style.opacity = "";
+            f.c.remove();
+            f.row.querySelectorAll<HTMLElement>("b").forEach((b) => (b.style.opacity = ""));
+            const btn = f.row.querySelector("button");
+            if (btn) gsap.fromTo(btn, { scale: 0.97 }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)", clearProps: "transform" });
+          }, undefined, at + 0.8);
+        });
+    };
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        run();
+      },
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    const first = visRows()[0];
+    if (first) io.observe(first);
+    return () => {
+      killed = true;
+      io.disconnect();
+      tl?.kill();
+      layer.remove();
+      show();
+    };
+  }, [sec, on]);
 }
 
 // ---------- попап «Представители в …» (макет 544:667) ----------
@@ -1352,6 +1471,9 @@ function CityEmpty({ onReset }: { onReset: () => void }) {
 }
 
 function Cities() {
+  const fly = useContext(FlyReps);
+  const secRef = useRef<HTMLElement>(null);
+  useFlyReps(secRef, fly);
   const [open, setOpen] = useState<City | null>(null);
   const close = useCallback(() => setOpen(null), []);
   useEffect(() => {
@@ -1432,7 +1554,7 @@ function Cities() {
   const searchProps = { q, setQ, setFocus, focus, typed };
 
   return (
-    <section className={s.cities} id="cities">
+    <section ref={secRef} className={s.cities} id="cities">
       <div className={s.citiesTop} data-reveal>
       <div className={s.citiesHead}>
           <h2 className={s.h2}>{cities.title}</h2>
@@ -1448,7 +1570,7 @@ function Cities() {
           <CityEmpty onReset={reset} />
         </div>
       )}
-      <ul className={s.cityCols} data-reveal="" data-search={found ? "" : undefined} style={found && !found.length ? { display: "none" } : undefined}>
+      <ul className={s.cityCols} data-reveal={fly ? undefined : ""} data-search={found ? "" : undefined} style={found && !found.length ? { display: "none" } : undefined}>
         {listD.map((c2) => (
           <CityItem key={c2.name} city={c2} onOpen={setOpen} />
         ))}
@@ -1595,7 +1717,8 @@ function Footer() {
     <footer className={s.footer}>
       <Logo className={s.logo} foot />
       <nav className={s.footNav} aria-label="Контакты">
-        <a href={links.phone} className={s.navLink}>
+        <a href={links.phone} className={`${s.navLink} ${s.footPhone}`}>
+          <img src={callIcon} alt="" width={24} height={24} />
           {links.phoneText}
         </a>
         {/* Instagram из подвала убран 23.11 */}
@@ -2493,10 +2616,11 @@ function BgLayers({ bg }: { bg: "dew" | "wheat" | "field" }) {
 
 // bg — тестовый фон страницы (капли росы / колоски), только на тестовых страницах /test-dew и /test-wheat
 // gallery — черновик галереи (варианты 1–3), только на тестовых /test-gallery-N
-export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV }: { brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean | "lora" | "playfair" | "prata"; withMap?: boolean; productsV?: number }) {
+export default function Landing({ brand = "", bg, gallery, withStats, brandFont, withMap, productsV, flyReps }: { flyReps?: boolean; brand?: "" | "bodai"; bg?: "dew" | "wheat" | "field"; gallery?: GalleryV; withStats?: boolean; brandFont?: boolean | "lora" | "playfair" | "prata"; withMap?: boolean; productsV?: number }) {
   useReveal();
   return (
     <Brand.Provider value={brand}>
+    <FlyReps.Provider value={!!flyReps}>
     <div className={[brand === "bodai" ? s.bodai : "", brandFont ? s.brandFont : ""].join(" ").trim() || undefined} data-serif={typeof brandFont === "string" ? brandFont : undefined} style={brand ? undefined : { display: "contents" }}>
       {bg && <BgLayers bg={bg} />}
       <Header />
@@ -2527,6 +2651,7 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
       <Footer />
       <ToTop />
     </div>
+    </FlyReps.Provider>
     </Brand.Provider>
   );
 }

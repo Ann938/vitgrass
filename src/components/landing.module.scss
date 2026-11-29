@@ -825,6 +825,12 @@
   display: flex;
   gap: u(32);
 }
+// телефон в подвале — с трубкой, как в шапке (29.11)
+.footPhone {
+  gap: u(6);
+  img { width: u(22); height: u(22); }
+  @include mobile { img { width: u(20); height: u(20); } }
+}
 
 // =================================================================
 // МВ: колонка 358, поля 16
@@ -3228,3 +3234,45 @@ li:last-child > .pJNum { background: var(--yellow); }
 .repCard .repName { text-wrap: balance; }
 // заглушка аватара на МВ — размера фото (48)
 @include mobile { .repCard .placeIcon { width: u(48); height: u(48); svg { width: u(22); height: u(22); } } }
+
+// тест «аватарки слетаются» (/test-avatars, 29.11)
+.cities { position: relative; }
+.cityAvas {
+  display: flex;
+  align-items: center;
+  font-style: normal;
+  margin-block: u(-4); // аватарки 32 не раздувают строку (текст 26)
+  img {
+    width: u(32);
+    height: u(32);
+    margin-left: u(-10);
+    border-radius: 50%;
+    border: u(2) solid var(--card);
+    object-fit: cover;
+    background: var(--soft);
+    &:first-child { margin-left: 0; }
+  }
+  b {
+    margin-left: u(6);
+    font: 600 u(13) / u(16) var(--font-sans), system-ui, sans-serif;
+    color: var(--muted);
+  }
+}
+.flyLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: u(56);
+    height: u(56);
+    border-radius: 50%;
+    border: u(3) solid #fff;
+    object-fit: cover;
+    box-shadow: 0 u(8) u(24) rgba(0, 40, 15, 0.18);
+    will-change: transform;
+  }
+}
