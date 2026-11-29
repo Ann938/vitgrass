@@ -3469,3 +3469,17 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 // 29.11: кнопка консультации внизу мобильного меню на всех страницах (на ДВ не показываем)
 .mCta { display: none; }
 @include mobile { .nav > .mCta { display: flex; margin-top: auto; } .nav { display: flex; } }
+
+// 29.11: сравнение текстов «Свойств»
+.cmpLabel { @include container; margin-top: u(48); padding: u(10) u(18); border-radius: u(100); background: var(--yellow); color: var(--green); font: 600 u(16) / 1.2 var(--font-sans), system-ui, sans-serif; width: fit-content; }
+// 29.11: страницы городов
+.repCityLink { display: inline-flex; align-items: center; gap: u(6); margin-top: u(10); font: 600 u(15) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--yellow);
+  svg { width: u(18); height: u(18); } @include hover { &:hover svg { transform: translateX(u(3)); } } svg { transition: transform 0.3s var(--ease); } }
+.cityHero { @include container; padding-top: u(24); display: flex; flex-direction: column; gap: u(28);
+  .dirCards { grid-template-columns: repeat(3, minmax(0, 1fr)); @include mobile { grid-template-columns: 1fr; } } }
+.cityHeroHead { display: flex; flex-direction: column; gap: u(14); max-width: u(860);
+  h1 { @include type-h1; color: var(--heading); }
+  p { @include type-lead; } }
+.cityHeroCta { display: flex; align-items: center; gap: u(24); flex-wrap: wrap; .btnOutlineGreen { min-width: u(280); } @include mobile { .btnOutlineGreen { width: 100%; } } }
+.cityNear { @include container; @include section;
+  ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: u(16) u(22); margin-top: u(32); @include mobile { grid-template-columns: 1fr; gap: u(8); margin-top: u(20); } } }

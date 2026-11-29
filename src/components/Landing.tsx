@@ -5,6 +5,8 @@ import {
   advantages,
   cities,
   compound,
+  compoundAlt,
+  citySlug,
   contacts,
   faq,
   capsPage,
@@ -38,6 +40,10 @@ const FlyReps = createContext(false);
 // На главной контекста нет — меню как было.
 type PageMenu = { slug: string; links: { label: string; id: string }[] };
 const PageNav = createContext<PageMenu | null>(null);
+// 29.11: другой вариант текстов «Свойств» (сравнение на /test-svoystva)
+const PropsTexts = createContext<{ left: { title: string; text: string }[]; right: { title: string; text: string }[] } | null>(null);
+// адрес сайта для разметки (как в layout)
+const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "https://vitgrassalina.ru";
 const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h : `${base}/${h === "#top" ? "" : h}`);
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
 const ext = (href: string) => /^https?:/.test(href);
@@ -685,6 +691,7 @@ function Compound({ alt }: { alt?: boolean }) {
     </li>
   );
   const ins = compound.inside;
+  const tx = useContext(PropsTexts) ?? compound;
   return (
     <section className={s.compound}>
       <h2 className={s.h2} data-reveal>
@@ -693,7 +700,7 @@ function Compound({ alt }: { alt?: boolean }) {
       {/* на МВ сердце убрано 26.11 (на ДВ останется, позже заменим картинку) */}
       <div className={s.compoundRow}>
         <ul className={s.propCol}>
-          {compound.left.map((c, k) => (
+          {tx.left.map((c, k) => (
             <Card key={c.title} c={c} k={k} n={k} />
           ))}
         </ul>
@@ -708,7 +715,7 @@ function Compound({ alt }: { alt?: boolean }) {
           </div>
         )}
         <ul className={s.propCol}>
-          {compound.right.map((c, k) => (
+          {tx.right.map((c, k) => (
             <Card key={c.title} c={c} k={k} n={k + 3} />
           ))}
         </ul>
@@ -1743,6 +1750,10 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
             </button>
           </div>
           <p className={s.repLead}>{lead}</p>
+          <a className={s.repCityLink} href={`${base}/gorod/${citySlug(city.name)}/`}>
+            Страница города
+            <Ico n="arrow-right" />
+          </a>
         </div>
         <div ref={grid} className={s.repGrid}>
           {!n && (
@@ -3044,5 +3055,181 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
     </div>
     </FlyReps.Provider>
     </Brand.Provider>
+  );
+}
+
+// ---------- 29.11: сравнение текстов «Свойства сока» (/test-svoystva) ----------
+export function PropsCompare() {
+  useReveal();
+  return (
+    <OnHome.Provider value={false}>
+      <Brand.Provider value="bodai">
+        <div className={`${s.bodai} ${s.capsHead}`}>
+          <Header />
+          <main>
+            <p className={s.cmpLabel}>Вариант 1 — текст сейчас</p>
+            <Compound alt />
+            <p className={s.cmpLabel}>Вариант 2 — без медицинских обещаний</p>
+            <PropsTexts.Provider value={compoundAlt}>
+              <Compound alt />
+            </PropsTexts.Provider>
+          </main>
+          <Footer />
+        </div>
+      </Brand.Provider>
+    </OnHome.Provider>
+  );
+}
+
+// ---------- 29.11: страница города (/gorod/<slug>/) ----------
+// Представители города сразу открыты карточками, ниже — польза сока (с главной и страницы сока),
+// «Почему выбирают нас», вопросы, отзывы, соседние города. Для поиска: «сок витграсс в Казани».
+const cityBySlug = (slug: string) => shownCities.find((c) => citySlug(c.name) === slug);
+function nearCities(name: string, n = 6) {
+  const p = MAP_PTS[name];
+  return shownCities
+    .filter((c) => c.name !== name && c.reps.length)
+    .map((c) => ({ c, d: p && MAP_PTS[c.name] ? Math.hypot(MAP_PTS[c.name][0] - p[0], MAP_PTS[c.name][1] - p[1]) : 1e9 }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, n)
+    .map((x) => x.c);
+}
+const MENU_CITY: PageMenu = {
+  slug: "",
+  links: [
+    { label: "Представители", id: "reps" },
+    { label: "Польза сока", id: "props" },
+    { label: "Почему мы", id: "why" },
+    { label: "Вопросы", id: "faq" },
+    { label: "Отзывы", id: "reviews" },
+  ],
+};
+function CityLd({ city }: { city: City }) {
+  const url = `${SITE_ORIGIN}/gorod/${citySlug(city.name)}/`;
+  const places = city.reps.filter(isPlace).filter((r) => r.note || r.map);
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Главная", item: `${SITE_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "Представители", item: `${SITE_ORIGIN}/#cities` },
+          { "@type": "ListItem", position: 3, name: city.name, item: url },
+        ],
+      },
+      ...places.map((r) => ({
+        "@type": "Store",
+        name: r.place || r.name,
+        telephone: r.phone ? `+${r.phone}` : undefined,
+        address: { "@type": "PostalAddress", addressLocality: city.name, streetAddress: r.note || r.map, addressCountry: "RU" },
+        brand: { "@type": "Brand", name: "BODAI" },
+      })),
+    ],
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
+}
+function CityPage({ city }: { city: City }) {
+  const n = city.reps.length;
+  const places = city.reps.filter(isPlace).length;
+  const people = n - places;
+  const who = [people ? `${people} ${pl(people, "представитель", "представителя", "представителей")}` : "", places ? `${places} ${pl(places, "магазин", "магазина", "магазинов")}` : ""].filter(Boolean).join(" и ");
+  const near = nearCities(city.name);
+  return (
+    <>
+      <CityLd city={city} />
+      <nav className={s.crumbs} aria-label="Хлебные крошки">
+        <a href={`${base}/`}>Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href={`${base}/#cities`}>Представители</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{city.name}</span>
+      </nav>
+
+      <section className={s.cityHero} id="reps">
+        <div className={s.cityHeroHead} data-reveal>
+          <h1>Сок витграсс в {city.loc}</h1>
+          <p>
+            {n
+              ? `Свежий сок ростков пшеницы с семейной фермы BODAI в ${city.loc} привезут ${who}. Позвоните — подскажут цену, наличие и как получить заказ.`
+              : `Представитель в ${city.loc} скоро появится. Позвоните Алине — она подскажет, как получить сок.`}
+          </p>
+        </div>
+        {n ? <RepCardsInline city={city} /> : null}
+        <div className={s.cityHeroCta} data-reveal>
+          <a href={links.phone} className={s.btnOutlineGreen} data-label="Бесплатная консультация">
+            Бесплатная консультация
+          </a>
+          <a href={`${base}/${juicePage.slug}/`} className={s.goText}>
+            О замороженном соке
+            <Ico n="arrow-right" />
+          </a>
+        </div>
+      </section>
+
+      <WhatCenter title={juicePage.what.title} lead={juicePage.what.lead} points={juicePage.what.points} />
+      <div id="props">
+        <Compound alt />
+      </div>
+      <div id="why">
+        <Advantages />
+      </div>
+
+      <section className={s.pOthers}>
+        <h2 className={s.h2} data-reveal>
+          Продукция BODAI
+        </h2>
+        <ul className={s.oGrid}>
+          {productList()
+            .filter((p) => p.page)
+            .map((p, k) => (
+              <OtherCard key={p.name} p={p} k={k} />
+            ))}
+        </ul>
+      </section>
+
+      <Faq />
+      <Reviews />
+
+      {near.length > 0 && (
+        <section className={s.cityNear}>
+          <h2 className={s.h2} data-reveal>
+            Представители рядом
+          </h2>
+          <ul data-reveal>
+            {near.map((c) => (
+              <li key={c.name}>
+                <a href={`${base}/gorod/${citySlug(c.name)}/`} className={s.item}>
+                  <span>{c.name}</span>
+                  <Chevron />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+export function CityPageView({ slug }: { slug: string }) {
+  useReveal();
+  const city = cityBySlug(slug);
+  if (!city) return null;
+  return (
+    <OnHome.Provider value={false}>
+      <PageNav.Provider value={MENU_CITY}>
+        <Brand.Provider value="bodai">
+          <div className={`${s.bodai} ${s.capsHead}`}>
+            <Header />
+            <main className={s.pMain}>
+              <CityPage city={city} />
+              <Contacts />
+            </main>
+            <Footer />
+            <ToTop />
+          </div>
+        </Brand.Provider>
+      </PageNav.Provider>
+    </OnHome.Provider>
   );
 }

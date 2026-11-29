@@ -15,6 +15,12 @@ const PAGES = [
   ["/sublimirovannyj-sok/", "monthly", "0.9"],
   ["/muka-fioletovaya/", "monthly", "0.9"],
 ];
+// страницы городов (29.11): названия — из src/content.ts, адрес — как citySlug() там же
+import { readFileSync } from "node:fs";
+const TR = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
+const slug = (n) => n.toLowerCase().split("").map((ch) => (ch in TR ? TR[ch] : /[a-z0-9]/.test(ch) ? ch : "-")).join("").replace(/-+/g, "-").replace(/^-|-$/g, "");
+const names = [...readFileSync("src/content.ts", "utf8").matchAll(/\{ name: "([^"]+)", loc: "/g)].map((m) => m[1]);
+for (const n of names) PAGES.push([`/gorod/${slug(n)}/`, "monthly", "0.7"]);
 const DRAFTS = ["/font", "/stats/", "/gallery/", "/concepts/", "/test-", "/karta/", "/staraya-glavnaya/", "/vitrina-"];
 
 const robots =
