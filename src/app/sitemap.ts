@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { capsPage, flourPage, juicePage } from "@/content";
 
 // Карта сайта для поиска (27.11). SITE_URL — будущий домен; черновики (/font, /stats, /test-*, /gallery) не включаем.
+// нужно для статической сборки (output: export); в dev с cacheComponents robots/sitemap не открываются — это нормально
+export const dynamic = "force-static";
 const SITE = process.env.SITE_URL || "https://vitgrassalina.ru";
 
 export default function sitemap(): MetadataRoute.Sitemap {
