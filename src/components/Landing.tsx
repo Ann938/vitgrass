@@ -5,7 +5,6 @@ import {
   advantages,
   cities,
   compound,
-  compoundAlt,
   citySlug,
   contacts,
   faq,
@@ -40,8 +39,6 @@ const FlyReps = createContext(false);
 // На главной контекста нет — меню как было.
 type PageMenu = { slug: string; links: { label: string; id: string }[] };
 const PageNav = createContext<PageMenu | null>(null);
-// 29.11: другой вариант текстов «Свойств» (сравнение на /test-svoystva)
-const PropsTexts = createContext<{ left: { title: string; text: string }[]; right: { title: string; text: string }[] } | null>(null);
 // адрес сайта для разметки (как в layout)
 const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "https://vitgrassalina.ru";
 const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h : `${base}/${h === "#top" ? "" : h}`);
@@ -691,7 +688,7 @@ function Compound({ alt }: { alt?: boolean }) {
     </li>
   );
   const ins = compound.inside;
-  const tx = useContext(PropsTexts) ?? compound;
+  const tx = compound;
   return (
     <section className={s.compound}>
       <h2 className={s.h2} data-reveal>
@@ -3055,29 +3052,6 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
     </div>
     </FlyReps.Provider>
     </Brand.Provider>
-  );
-}
-
-// ---------- 29.11: сравнение текстов «Свойства сока» (/test-svoystva) ----------
-export function PropsCompare() {
-  useReveal();
-  return (
-    <OnHome.Provider value={false}>
-      <Brand.Provider value="bodai">
-        <div className={`${s.bodai} ${s.capsHead}`}>
-          <Header />
-          <main>
-            <p className={s.cmpLabel}>Вариант 1 — текст сейчас</p>
-            <Compound alt />
-            <p className={s.cmpLabel}>Вариант 2 — без медицинских обещаний</p>
-            <PropsTexts.Provider value={compoundAlt}>
-              <Compound alt />
-            </PropsTexts.Provider>
-          </main>
-          <Footer />
-        </div>
-      </Brand.Provider>
-    </OnHome.Provider>
   );
 }
 
