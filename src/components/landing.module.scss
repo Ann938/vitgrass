@@ -3433,3 +3433,6 @@ h3.scrHead, .scrHead h3, h3 .scrTitleLink, h3.scrHead a { font-family: var(--fon
 
 // тест 29.11 (/test-commissioner): текст и кнопки — Commissioner из брендбука BODAI, заголовки — Garamond как на сайте
 .textComm { --font-sans: var(--font-comm); --font-btn: var(--font-comm); font-family: var(--font-comm), system-ui, sans-serif; }
+
+// 29.11: витрина «Наша продукция» — описание ближе к названию товара (у заглавных строка выше самих букв)
+h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); } }
