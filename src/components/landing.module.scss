@@ -3393,3 +3393,15 @@ li:last-child > .pJNum { background: var(--yellow); }
 .radarBox[data-go] .radarPt[data-hot] { transition-delay: 0s; }
 .radarList { display: none; @include mobile { display: flex; flex-direction: column; gap: u(8); list-style: none; margin-top: u(16); } }
 @media (prefers-reduced-motion: reduce) { .radarPt, .radarRing, .radarLine { transition: none !important; } .radarFarm::after { animation: none; } }
+
+// 29.11: МВ — все значки в зелёных кругах одного размера на всех страницах
+// (свойства, хлорофилл, «Почему выбирают нас», «Как разморозить», подсказка со снежинкой): круг 48, иконка 24.
+// Линия Iconsax 1.5 в сетке 24 — при одном размере толщина тоже совпадает. Серые «пустые» в сравнении не трогаем.
+@include mobile {
+  .propIcon, .compound .leaf, .advIcon, :is(.pPath, .pThawGrid, .pThawList, .pThawCard, .pThawFoot) .pIco {
+    width: u(48) !important;
+    height: u(48) !important;
+    background: var(--green);
+    svg { width: u(24) !important; height: u(24) !important; }
+  }
+}
