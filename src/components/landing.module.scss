@@ -3408,3 +3408,12 @@ li:last-child > .pJNum { background: var(--yellow); }
 
 // 29.11: названия товаров в витрине — заголовки, антиквой EB Garamond, как h1/h2
 h3.scrHead, .scrHead h3, h3 .scrTitleLink, h3.scrHead a { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; }
+
+// тест 29.11 (/test-caps): заголовки заглавными, как логотип BODAI — с разрядкой и чуть мельче
+.capsHead {
+  :is(h1, h2, .h1, h3.scrHead, .repHead h3, .svPartner h3, .bentoPartner :is(h2, h3), .pFinal :is(h2, h3)) { text-transform: uppercase; letter-spacing: 0.04em; }
+  .svPartner h3 { font-size: u(30); @include mobile { font-size: u(22); } }
+  .h1 { font-size: u(46); line-height: 1.15; @include mobile { font-size: u(27); line-height: u(34); } }
+  .h2 { font-size: u(38); line-height: 1.15; @include mobile { font-size: u(23); line-height: u(30); } }
+  h3.scrHead { font-size: u(32); @include mobile { font-size: u(22); } }
+}
