@@ -1536,7 +1536,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   border-radius: u(100);
   background: var(--card);
   box-shadow: inset 0 0 0 1.5px var(--green);
-  font: 500 u(15) / 1 var(--font-btn), system-ui, sans-serif;
+  font: 600 u(15) / 1 var(--font-btn, var(--font-sans)), system-ui, sans-serif;
   color: var(--green);
   white-space: nowrap;
   cursor: pointer;
@@ -1709,7 +1709,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
     border: 0;
     border-radius: u(100);
     background: var(--yellow);
-    font: 500 u(15) / 1 var(--font-btn), system-ui, sans-serif;
+    font: 600 u(15) / 1 var(--font-btn, var(--font-sans)), system-ui, sans-serif;
     color: var(--btn-ink);
     cursor: pointer;
     transition: background 0.2s;
@@ -3057,7 +3057,8 @@ li:last-child > .pJNum { background: var(--yellow); }
   > div { flex: 1; display: flex; flex-direction: column; gap: u(4); padding: 0 u(18); }
   > div:first-child { padding-left: 0; }
   > div + div { border-left: 1px solid var(--line, rgba(0, 62, 21, 0.12)); }
-  dt { font: 700 u(26) / 1.1 var(--font-sans), system-ui, sans-serif; color: var(--green); white-space: nowrap; letter-spacing: -0.01em; }
+  // 29.11: крупные цифры — Garamond, как на страницах товаров и в «цифрах»
+  dt { font: 600 u(28) / 1.1 var(--font-display), Georgia, serif; font-variant-numeric: lining-nums; color: var(--green); white-space: nowrap; }
   dd { margin: 0; font: 500 u(14) / 1.35 var(--font-sans), system-ui, sans-serif; color: var(--body); }
   @include mobile { padding: u(14) 0; > div { padding: 0 u(10); } dt { font-size: u(19); } dd { font-size: u(12.5); } }
 }

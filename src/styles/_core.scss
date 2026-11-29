@@ -108,8 +108,8 @@ $m-content: 358;
   height: u(60);
   padding-inline: u(16);
   border-radius: u(100);
-  font-family: var(--font-btn), system-ui, sans-serif;
-  font-weight: 500;
+  font-family: var(--font-btn, var(--font-sans)), system-ui, sans-serif; // кнопки — Manrope, как текст
+  font-weight: 600;
   font-size: u(16);
   line-height: u(32);
   white-space: nowrap;

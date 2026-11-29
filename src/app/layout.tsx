@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Commissioner, EB_Garamond, Inter, Lora, Manrope, Playfair_Display, Prata } from "next/font/google";
+import { Commissioner, EB_Garamond, Lora, Manrope, Playfair_Display, Prata } from "next/font/google";
 import { site } from "@/content";
 import "@/styles/globals.scss";
 
 // Шрифты: заголовки — EB Garamond (29.11, антиква под логотип BODAI; было Montserrat Alternates),
-// тексты — Manrope, кнопки — Inter. Файлы шрифтов лежат на сайте (next/font), к Google посетители не ходят.
+// тексты и кнопки — Manrope (29.11: Inter в кнопках убран — два почти одинаковых гротеска были лишними). Файлы шрифтов лежат на сайте (next/font), к Google посетители не ходят.
 const display = EB_Garamond({
   variable: "--font-display",
   subsets: ["latin", "cyrillic"],
@@ -14,11 +14,6 @@ const sans = Manrope({
   variable: "--font-sans",
   subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600", "700", "800"],
-});
-const btn = Inter({
-  variable: "--font-btn",
-  subsets: ["latin", "cyrillic"],
-  weight: ["500"],
 });
 
 // шрифт брендбука BODAI (гайдлайн, стр. 15): заголовки Commissioner Medium, текст Regular — тест на /font (27.11)
@@ -50,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${display.variable} ${sans.variable} ${btn.variable} ${comm.variable} ${lora.variable} ${playfair.variable} ${prata.variable}`}>
+    <html lang="ru" className={`${display.variable} ${sans.variable} ${comm.variable} ${lora.variable} ${playfair.variable} ${prata.variable}`}>
       <body>{children}</body>
     </html>
   );
