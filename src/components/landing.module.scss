@@ -1493,7 +1493,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   img { width: u(13); height: u(13); transition: filter 0.2s; }
   @media (hover: hover) { &:hover { text-decoration-color: currentColor; > span { background: var(--green); } img { filter: brightness(0) invert(1); } } }
 }
-.repName { font: 700 u(20) / u(26) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+.repName { font: 700 u(18) / u(24) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
 .repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {
   flex: none;

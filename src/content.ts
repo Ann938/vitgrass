@@ -49,6 +49,7 @@ export const slides = [
     videoMobile: "/video/hero-1-m.mp4",
     // главная кнопка слайда: сок продают представители — ведём к выбору города
     cta: { label: "Выбрать город", href: "#cities" },
+    page: "sok-vitgrass", // «Подробнее» — страница товара (29.11, вместо консультации)
   },
   {
     title: "Цельнозерновая мука с наших полей",
@@ -60,9 +61,10 @@ export const slides = [
     videoMobile: "/video/hero-2-m.mp4",
     // мука одна («Солнечную» сняли с производства) — ведём прямо на Ozon
     cta: { label: "Купить на Ozon", href: "https://ozon.ru/t/k43Aaew" },
+    page: "muka-fioletovaya",
   },
 ];
-export const hero = { order: "Оформить заказ", consult: "Бесплатная консультация" };
+export const hero = { order: "Оформить заказ", consult: "Бесплатная консультация", more: "Подробнее" };
 
 export const products = {
   title: "Наша продукция",

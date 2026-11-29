@@ -251,8 +251,8 @@ function Hero() {
             <A href={slides[i].cta.href} className={s.btnSecondary} data-label={slides[i].cta.label}>
               {slides[i].cta.label}
             </A>
-            <A href={links.consult} className={s.btnOutline}>
-              {hero.consult}
+            <A href={`${base}/${slides[i].page}/`} className={s.btnOutline}>
+              {hero.more}
             </A>
           </div>
         </div>
