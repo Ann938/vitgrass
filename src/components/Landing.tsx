@@ -130,9 +130,9 @@ function Header() {
       <div className={s.headerRow}>
         <Logo className={s.logo} />
         <nav className={s.nav} aria-label="Разделы">
-          {nav.map((n) => (
-            <A key={n.label} href={href(n.href)} className={cls(n)} onClick={close}>
-              {n.desktop && <img src={callIcon} alt="" width={24} height={24} />}
+          {nav.map((n, k) => (
+            <A key={k} href={href(n.href)} className={cls(n)} onClick={close}>
+              {n.href === links.phone && <img src={callIcon} alt="" width={24} height={24} />}
               {n.label}
             </A>
           ))}
@@ -158,7 +158,6 @@ function Header() {
                           <a href={`${base}/${slug}/`} aria-current={cur ? "page" : undefined} onClick={close}>
                             <img src={src(p.img)} alt="" />
                             <span>{p.name}</span>
-                            {cur && <small>вы здесь</small>}
                           </a>
                         </li>
                       );
@@ -170,6 +169,11 @@ function Header() {
                   {l.label}
                 </a>
               ))}
+              {/* 29.11: вместо «Контакты» — номер Алины, звонок в одно касание */}
+              <a href={links.phone} className={`${s.navLink} ${s.mPhone}`}>
+                <Ico n="call" />
+                {links.phoneText}
+              </a>
               <div className={s.mCta}>
                 {page.cta === "cities" ? (
                   <a href="#cities" className={s.btnPrimary} data-label="Выбрать представителя" onClick={close}>
@@ -178,10 +182,6 @@ function Header() {
                 ) : (
                   <ShopButtons shops={page.cta} />
                 )}
-                <a href={links.phone} className={s.mCall}>
-                  <Ico n="call" />
-                  Позвонить Алине · {links.phoneText}
-                </a>
               </div>
             </div>
           )}
@@ -2637,7 +2637,6 @@ const MENU_JUICE: PageMenu = {
     { label: "Представители", id: "cities" },
     { label: "Вопросы", id: "faq" },
     { label: "Отзывы", id: "reviews" },
-    { label: "Контакты", id: "contacts" },
   ],
   cta: "cities",
 };
@@ -2646,7 +2645,6 @@ const MENU_CAPS: PageMenu = {
   links: [
     { label: "Вопросы", id: "faq" },
     { label: "Отзывы", id: "reviews" },
-    { label: "Контакты", id: "contacts" },
   ],
   cta: shopsOf("sublimirovannyj-sok"),
 };
@@ -2655,7 +2653,6 @@ const MENU_FLOUR: PageMenu = {
   links: [
     { label: "Что испечь", id: "bake" },
     { label: "Вопросы", id: "faq" },
-    { label: "Контакты", id: "contacts" },
   ],
   cta: shopsOf("muka-fioletovaya"),
 };

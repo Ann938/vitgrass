@@ -3460,3 +3460,8 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
   .mCall { display: inline-flex; align-items: center; justify-content: center; gap: u(8); padding: u(10) 0; font: 500 u(16) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--green);
     svg { width: u(20); height: u(20); } }
 }
+
+// 29.11: номер Алины в мобильном меню — пункт с трубкой
+@include mobile {
+  .mPhone, .navMob { display: flex; align-items: center; gap: u(10); svg, img { flex: none; width: u(22); height: u(22); } }
+}
