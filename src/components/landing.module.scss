@@ -1070,8 +1070,8 @@
     width: u(44);
     height: u(44);
     border-radius: 50%;
-    background: var(--soft);
-    svg { width: u(24); height: u(24); fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    background: var(--green); // 29.11: как значки свойств — белая линия в зелёном круге
+    svg { width: u(22); height: u(22); fill: none; stroke: var(--card); }
   }
   .compoundRow {
     flex-direction: column;
