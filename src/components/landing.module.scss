@@ -180,7 +180,7 @@
   max-width: u(680);
 }
 .heroLead {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif; // 29.11: текст — не антиквой
   font-weight: 400;
   font-size: u(18);
 }
@@ -197,7 +197,7 @@
   gap: u(16);
 }
 .counter {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   white-space: nowrap;
   b { font-weight: 500; font-size: u(32); }
   span { font-size: u(16); color: rgba(255, 255, 255, 0.64); }
@@ -2985,7 +2985,7 @@ li:last-child > .pJNum { background: var(--yellow); }
   img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity 0.7s var(--ease), transform 1.4s var(--ease); }
   img[data-on] { opacity: 1; transform: none; }
 }
-.scrCount { position: absolute; left: u(20); bottom: u(20); padding: u(8) u(14); border-radius: u(100); background: rgba(255, 255, 255, 0.92); color: var(--green); font: 700 u(15) / 1 var(--font-display), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.scrCount { position: absolute; left: u(20); bottom: u(20); padding: u(8) u(14); border-radius: u(100); background: rgba(255, 255, 255, 0.92); color: var(--green); font: 700 u(15) / 1 var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .scrList {
   list-style: none; display: flex; flex-direction: column;
   > li { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; gap: u(16); padding: u(24) 0; opacity: 0.3; transition: opacity 0.5s var(--ease); }
@@ -3405,3 +3405,6 @@ li:last-child > .pJNum { background: var(--yellow); }
     svg { width: u(24) !important; height: u(24) !important; }
   }
 }
+
+// 29.11: названия товаров в витрине — заголовки, антиквой EB Garamond, как h1/h2
+h3.scrHead, .scrHead h3, h3 .scrTitleLink, h3.scrHead a { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; }

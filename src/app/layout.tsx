@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Commissioner, Inter, Lora, Manrope, Montserrat_Alternates, Playfair_Display, Prata } from "next/font/google";
+import { Commissioner, EB_Garamond, Inter, Lora, Manrope, Playfair_Display, Prata } from "next/font/google";
 import { site } from "@/content";
 import "@/styles/globals.scss";
 
-// Шрифты макета: заголовки — Montserrat Alternates, тексты — Manrope, кнопки — Inter
-const display = Montserrat_Alternates({
+// Шрифты: заголовки — EB Garamond (29.11, антиква под логотип BODAI; было Montserrat Alternates),
+// тексты — Manrope, кнопки — Inter. Файлы шрифтов лежат на сайте (next/font), к Google посетители не ходят.
+const display = EB_Garamond({
   variable: "--font-display",
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "700"],
+  weight: ["500", "600", "700"],
 });
 const sans = Manrope({
   variable: "--font-sans",

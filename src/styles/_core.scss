@@ -26,7 +26,8 @@ $m-content: 358;
 }
 
 // ---- Шкала текста (стили макета V/h1, V/h2, V/ExtraBolt, V/MediumBolt) ----
-@mixin display { font-family: var(--font-display), system-ui, sans-serif; font-weight: 700; }
+// заголовки — EB Garamond 600 (антиква под логотип), цифры ровные (не «старинные» с выносами)
+@mixin display { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; }
 @mixin type-h1 {
   @include display;
   font-size: u(56);
