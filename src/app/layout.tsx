@@ -20,7 +20,7 @@ const sans = Manrope({
 const comm = Commissioner({
   variable: "--font-comm",
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
 });
 
 // тест 28.11: заголовки антиквой «как в логотипе» (логотип BODAI — контрастная антиква с засечками), текст — Commissioner
