@@ -12,9 +12,6 @@ import {
   hero,
   juicePage,
   links,
-  MAX_HREF,
-  MAX_ON,
-  PHONE,
   nav,
   products,
   showcase,
@@ -38,45 +35,12 @@ const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h :
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
 const ext = (href: string) => /^https?:/.test(href);
 
-// ссылка: внешние — в новой вкладке; ссылка на MAX ещё и копирует номер Алины (чата по номеру у MAX нет)
-const copyMax = () => {
-  navigator.clipboard?.writeText(`+${PHONE}`).catch(() => {});
-  window.dispatchEvent(new Event("max-copied"));
-};
+// ссылка: внешние — в новой вкладке
 function A({ href, className, children, ...rest }: { href: string; className?: string; children: ReactNode } & Record<string, unknown>) {
   return (
-    <a
-      href={href}
-      className={className}
-      {...(ext(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      {...(href === MAX_HREF ? { onClick: copyMax } : {})}
-      {...rest}
-    >
+    <a href={href} className={className} {...(ext(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
       {children}
     </a>
-  );
-}
-
-// подсказка после нажатия на кнопку MAX
-function MaxToast() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    let t: ReturnType<typeof setTimeout>;
-    const show = () => {
-      setOn(true);
-      clearTimeout(t);
-      t = setTimeout(() => setOn(false), 4000);
-    };
-    window.addEventListener("max-copied", show);
-    return () => {
-      window.removeEventListener("max-copied", show);
-      clearTimeout(t);
-    };
-  }, []);
-  return (
-    <p className={s.maxToast} data-on={on || undefined} role="status" aria-live="polite">
-      Номер Алины скопирован — вставьте его в&nbsp;поиск MAX
-    </p>
   );
 }
 
@@ -2535,7 +2499,6 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
     <Brand.Provider value={brand}>
     <div className={[brand === "bodai" ? s.bodai : "", brandFont ? s.brandFont : ""].join(" ").trim() || undefined} data-serif={typeof brandFont === "string" ? brandFont : undefined} style={brand ? undefined : { display: "contents" }}>
       {bg && <BgLayers bg={bg} />}
-      {MAX_ON && <MaxToast />}
       <Header />
       <main>
         <Hero />

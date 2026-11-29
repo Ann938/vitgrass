@@ -1781,30 +1781,6 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
 }
 
 
-// подсказка «Номер Алины скопирован» после кнопки MAX
-.maxToast {
-  position: fixed;
-  z-index: 200;
-  left: 50%;
-  bottom: u(24);
-  width: max-content;
-  max-width: calc(100vw - #{u(32)});
-  padding: u(14) u(24);
-  border-radius: u(20);
-  background: var(--heading);
-  color: var(--card);
-  font-weight: 500;
-  font-size: u(16);
-  line-height: u(22);
-  text-align: center;
-  box-shadow: 0 u(12) u(32) rgba(0, 0, 0, 0.18);
-  transform: translate(-50%, u(16));
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s, transform 0.4s var(--ease);
-  &[data-on] { opacity: 1; transform: translate(-50%, 0); }
-  @include mobile { font-size: u(14); line-height: u(20); padding: u(12) u(20); }
-}
 
 // тест 27.11: шрифт брендбука BODAI — Commissioner (заголовки Medium, текст Regular). Только на /font.
 .brandFont {
