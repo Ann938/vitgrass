@@ -557,6 +557,8 @@
   display: flex;
   flex-direction: column;
   gap: u(8);
+  // 29.11: на ДВ заголовок и подзаголовок по центру блока
+  @include desktop { align-items: center; text-align: center; }
   h2 { @include display; font-size: u(44); line-height: 1.15; color: #fff; }
   p { font: 500 u(18) / 1.4 var(--font-sans), system-ui, sans-serif; color: rgba(255, 255, 255, 0.75); }
 }
@@ -3409,11 +3411,14 @@ li:last-child > .pJNum { background: var(--yellow); }
 // 29.11: названия товаров в витрине — заголовки, антиквой EB Garamond, как h1/h2
 h3.scrHead, .scrHead h3, h3 .scrTitleLink, h3.scrHead a { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; }
 
-// тест 29.11 (/test-caps): заголовки заглавными, как логотип BODAI — с разрядкой и чуть мельче
+// 29.11: заголовки заглавными на всех страницах (главная — caps, страницы товаров — класс в обёртке).
+// Заглавные крупнее строчных — уменьшаем все одним правилом: высота прописной = 0.54 кегля (у Garamond ~0.65),
+// т.е. примерно на 18% мельче, пропорции между заголовками сохраняются. Разрядка 0.04em — как в логотипе.
 .capsHead {
-  :is(h1, h2, .h1, h3.scrHead, .repHead h3, .svPartner h3, .bentoPartner :is(h2, h3), .pFinal :is(h2, h3)) { text-transform: uppercase; letter-spacing: 0.04em; }
-  .svPartner h3 { font-size: u(30); @include mobile { font-size: u(22); } }
-  .h1 { font-size: u(46); line-height: 1.15; @include mobile { font-size: u(27); line-height: u(34); } }
-  .h2 { font-size: u(38); line-height: 1.15; @include mobile { font-size: u(23); line-height: u(30); } }
-  h3.scrHead { font-size: u(32); @include mobile { font-size: u(22); } }
+  :is(h1, h2, .h1, .h2, h3.scrHead, .repHead h3, .svPartner h3, .bentoPartner :is(h2, h3), .pFinal :is(h2, h3), .pDoseHead h2, .pHeroText h1) {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size-adjust: cap-height 0.54;
+    line-height: 1.15;
+  }
 }

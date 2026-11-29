@@ -2561,7 +2561,7 @@ export function ProductCaps() {
   return (
     <OnHome.Provider value={false}>
       <Brand.Provider value="bodai">
-        <div className={s.bodai}>
+        <div className={`${s.bodai} ${s.capsHead}`}>
           <Header />
           <main className={s.pMain}>
             <CapsPage />
@@ -2656,7 +2656,7 @@ export function ProductJuice() {
     <OnHome.Provider value={false}>
       <Brand.Provider value="bodai">
         <FlyReps.Provider value={true}>
-        <div className={s.bodai}>
+        <div className={`${s.bodai} ${s.capsHead}`}>
           <Header />
           <main className={s.pMain}>
             <JuicePage />
@@ -2827,7 +2827,7 @@ export function ProductFlour() {
   return (
     <OnHome.Provider value={false}>
       <Brand.Provider value="bodai">
-        <div className={s.bodai}>
+        <div className={`${s.bodai} ${s.capsHead}`}>
           <Header />
           <main className={s.pMain}>
             <FlourPage />
