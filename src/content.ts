@@ -34,7 +34,6 @@ export const nav: { label: string; href: string; external?: boolean; mobile?: bo
   { label: "Вопросы", href: "#faq" },
   // 24.11: на ДВ — номер Алины с иконкой (звонок в одно касание), в мобильном меню — «Контакты»; «Стать партнером» убран
   { label: links.phoneText, href: links.phone, desktop: true },
-  { label: links.phoneText, href: links.phone, mobile: true }, // 29.11: в мобильном меню номер вместо «Контакты»
 ];
 
 // Слайды первого экрана: ролик (для ДВ 1920×1080, для МВ — вертикальный центр кадра 720×1200) и постер с первого кадра.

@@ -22,6 +22,8 @@ const build = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "b
 if (build.status !== 0) process.exit(build.status ?? 1);
 if (!existsSync("out/index.html")) throw new Error("Сборка не создала out/index.html");
 writeFileSync("out/.nojekyll", ""); // иначе GitHub Pages спрячет папку _next
+// черновик на GitHub Pages закрыт от поиска целиком (robots.txt), sitemap — с адресами будущего домена
+spawnSync(process.execPath, ["scripts/seo-files.mjs", "out", "--closed"], { stdio: "inherit" });
 
 // Next при статической сборке кладёт данные предзагрузки страниц в
 // `__next.checkout/__PAGE__.txt`, а браузер запрашивает их как

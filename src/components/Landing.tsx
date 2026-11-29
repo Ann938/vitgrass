@@ -34,9 +34,9 @@ const src = (p: string) => (p.startsWith("/") ? base + p : p);
 const OnHome = createContext(true);
 // тест 29.11 (/test-avatars): аватарки представителей слетаются в строки городов
 const FlyReps = createContext(false);
-// 29.11: меню страниц товаров — свои разделы (якоря на этой же странице) и кнопка покупки внизу мобильного меню.
+// 29.11: меню страниц товаров — свои разделы (якоря на этой же странице); внизу мобильного меню — консультация.
 // На главной контекста нет — меню как было.
-type PageMenu = { slug: string; links: { label: string; id: string }[]; cta: "cities" | Shop[] };
+type PageMenu = { slug: string; links: { label: string; id: string }[] };
 const PageNav = createContext<PageMenu | null>(null);
 const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h : `${base}/${h === "#top" ? "" : h}`);
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
@@ -170,21 +170,14 @@ function Header() {
                 </a>
               ))}
 
-              <div className={s.mCta}>
-                {page.cta === "cities" ? (
-                  <a href="#cities" className={s.btnPrimary} data-label="Выбрать представителя" onClick={close}>
-                    Выбрать представителя
-                  </a>
-                ) : (
-                  <ShopButtons shops={page.cta} />
-                )}
-                {/* 29.11: бесплатная консультация — звонок Алине (номер в меню не показываем) */}
-                <a href={links.phone} className={s.btnOutlineGreen} data-label="Бесплатная консультация">
-                  Бесплатная консультация
-                </a>
-              </div>
             </div>
           )}
+          {/* 29.11: внизу мобильного меню на всех страницах — только «Бесплатная консультация» (звонок Алине) */}
+          <div className={s.mCta}>
+            <a href={links.phone} className={s.btnOutlineGreen} data-label="Бесплатная консультация">
+              Бесплатная консультация
+            </a>
+          </div>
         </nav>
         <button type="button" className={s.burger} aria-label={open ? "Закрыть меню" : "Открыть меню"} aria-expanded={open} onClick={() => setOpen(!open)}>
           <span />
@@ -2629,7 +2622,6 @@ function CapsPage() {
   );
 }
 
-const shopsOf = (slug: string) => (products.items.find((p) => "page" in p && p.page === slug) as unknown as { shops: Shop[] }).shops;
 const MENU_JUICE: PageMenu = {
   slug: "sok-vitgrass",
   links: [
@@ -2639,7 +2631,6 @@ const MENU_JUICE: PageMenu = {
     { label: "Вопросы", id: "faq" },
     { label: "Отзывы", id: "reviews" },
   ],
-  cta: "cities",
 };
 const MENU_CAPS: PageMenu = {
   slug: "sublimirovannyj-sok",
@@ -2647,7 +2638,6 @@ const MENU_CAPS: PageMenu = {
     { label: "Вопросы", id: "faq" },
     { label: "Отзывы", id: "reviews" },
   ],
-  cta: shopsOf("sublimirovannyj-sok"),
 };
 const MENU_FLOUR: PageMenu = {
   slug: "muka-fioletovaya",
@@ -2655,7 +2645,6 @@ const MENU_FLOUR: PageMenu = {
     { label: "Что испечь", id: "bake" },
     { label: "Вопросы", id: "faq" },
   ],
-  cta: shopsOf("muka-fioletovaya"),
 };
 
 export function ProductCaps() {

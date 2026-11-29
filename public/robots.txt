@@ -1,0 +1,12 @@
+User-Agent: *
+Allow: /
+Disallow: /font
+Disallow: /stats/
+Disallow: /gallery/
+Disallow: /concepts/
+Disallow: /test-
+Disallow: /karta/
+Disallow: /staraya-glavnaya/
+Disallow: /vitrina-
+
+Sitemap: https://vitgrassalina.ru/sitemap.xml
