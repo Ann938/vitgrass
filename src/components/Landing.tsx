@@ -1731,7 +1731,8 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
             if (!who || !txt) return false;
             // свободная ширина под текст: от начала текста до правого края колонки
             const free = who.getBoundingClientRect().right - txt.getBoundingClientRect().left;
-            return free < 170 || Array.from(txt.querySelectorAll<HTMLElement>("p")).some((t) => t.scrollWidth > t.clientWidth + 1);
+            // 30.11: и если имя/адрес переносятся на 2+ строки (XFIT в Альметьевске)
+            return free < 170 || Array.from(txt.querySelectorAll<HTMLElement>("p")).some((t) => t.scrollWidth > t.clientWidth + 1 || t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
           }
           if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
           return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);

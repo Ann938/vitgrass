@@ -3589,7 +3589,7 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 @include desktop {
   .repBox .repCard[data-stack] {
     justify-content: flex-start; gap: u(14);
-    .repChips { margin-top: 0; padding-left: u(72); }
-    .repChip { flex: 1 1 0; min-width: 0; justify-content: center; }
+    .repChips { margin-top: 0; padding-left: u(72); justify-content: flex-start; }
+    .repChip { flex: none; width: auto; justify-content: center; } // 30.11: по ширине текста кнопки, не на всю ширину
   }
 }
