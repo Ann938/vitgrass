@@ -2433,7 +2433,7 @@ function ToTop() {
 // разметка товара для поиска — общая
 function ProductLd({ name, desc, imgs, slug, crumb, category, faqItems }: { name: string; desc: string; imgs: string[]; slug: string; crumb: string; category: string; faqItems: { q: string; a: string[] }[] }) {
   const ld = [
-    { "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs.map((i) => src(i)), brand: { "@type": "Brand", name: "BODAI" }, category, url: `${base}/${slug}/` },
+    { "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs.filter((i) => !i.endsWith(".mp4")).map((i) => src(i)), /* 30.11: видео в галерее — не в image */ brand: { "@type": "Brand", name: "BODAI" }, category, url: `${base}/${slug}/` },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqItems.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a.map(plain).join(" ") } })) },
     {
       "@context": "https://schema.org",
@@ -2897,15 +2897,34 @@ function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [imgs.length]);
+  // 30.11: миниатюр может быть много — лента прокручивается, выбранная подкручивается в видимую часть
+  const thumbs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = thumbs.current;
+    const b = box?.children[i] as HTMLElement | undefined;
+    if (!box || !b) return;
+    const v = box.scrollHeight > box.clientHeight + 1;
+    if (v) box.scrollTo({ top: b.offsetTop - (box.clientHeight - b.offsetHeight) / 2, behavior: "smooth" });
+    else box.scrollTo({ left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+  }, [i]);
+  // карточки с текстом (маркетплейс, /img/card-*) показываем целиком, без обрезки
+  const fit = (m: string) => (/\/card-|caps-info/.test(m) ? "" : undefined);
+  // 30.11: видео в галерее — /video/x.mp4, обложка /img/x.webp; крутится само, без звука, по кругу
+  const isVid = (m: string) => m.endsWith(".mp4");
+  const poster = (m: string) => m.replace("/video/", "/img/").replace(/\.mp4$/, ".webp");
   return (
     <div className={s.pGal} data-reveal>
-      <div className={s.pGalMain}>
-        <img key={i} src={src(imgs[i])} alt={`${alt} — фото ${i + 1}`} />
+      <div className={s.pGalMain} data-contain={fit(imgs[i])}>
+        {isVid(imgs[i]) ? (
+          <video key={i} src={src(imgs[i])} poster={src(poster(imgs[i]))} autoPlay muted loop playsInline preload="metadata" aria-label={`${alt} — видео с производства`} />
+        ) : (
+          <img key={i} src={src(imgs[i])} alt={`${alt} — фото ${i + 1}`} />
+        )}
       </div>
-      <div className={s.pGalThumbs}>
+      <div className={s.pGalThumbs} ref={thumbs}>
         {imgs.map((m, k) => (
-          <button key={m} type="button" data-on={k === i || undefined} onClick={() => setI(k)} aria-label={`Фото ${k + 1}`}>
-            <img src={src(m)} alt="" loading="lazy" />
+          <button key={m} type="button" data-on={k === i || undefined} data-video={isVid(m) || undefined} onClick={() => setI(k)} aria-label={isVid(m) ? `Видео ${k + 1}` : `Фото ${k + 1}`}>
+            <img src={src(isVid(m) ? poster(m) : m)} alt="" loading="lazy" />
           </button>
         ))}
       </div>

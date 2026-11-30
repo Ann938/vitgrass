@@ -3599,3 +3599,16 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 @include mobile {
   .repBox .repCard:has(.repChip[data-mob]) .repAddrLink { pointer-events: none; color: inherit; font-weight: inherit; > span { display: none; } }
 }
+
+// 30.11: галерея товара — много фото: миниатюры прокручиваются (ДВ — колонка высотой с главное фото, МВ — лента вбок);
+// карточки с текстом (data-contain) показываем целиком на мягком фоне
+.pGalMain[data-contain] { background: #eef1e8; img { object-fit: contain; } }
+.pGalThumbs { scrollbar-width: none; &::-webkit-scrollbar { display: none; } button { flex: none; } }
+@media (min-width: 1024px) { .pGalThumbs { max-height: u(520); overflow-y: auto; overscroll-behavior: contain; padding: 2px 0; } }
+@include mobile { .pGalThumbs { overflow-x: auto; overscroll-behavior-x: contain; button { flex: none; width: u(64); } } }
+// 30.11: видео в галерее товара — как фото (cover), миниатюра с кружком «плей»
+.pGalMain video { display: block; width: 100%; height: u(520); object-fit: cover; animation: pFade 0.6s var(--ease); @include mobile { height: u(320); } }
+.pGalThumbs button[data-video] { position: relative;
+  &::after { content: ""; position: absolute; left: 50%; top: 50%; width: u(28); height: u(28); margin: u(-14) 0 0 u(-14); border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7.5v9l7-4.5z' fill='%23003E15'/%3E%3C/svg%3E") center / 70% no-repeat; }
+}
