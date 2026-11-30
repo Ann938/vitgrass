@@ -3593,3 +3593,9 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
     .repChip { flex: none; width: auto; justify-content: center; } // 30.11: по ширине текста кнопки, не на всю ширину
   }
 }
+
+// 30.11: звонок + адрес — на МВ кнопка «Маршрут» рядом с «Позвонить», метка у адреса не нужна (адрес простым текстом)
+@include desktop { .repBox .repChip[data-mob] { display: none; } }
+@include mobile {
+  .repBox .repCard:has(.repChip[data-mob]) .repAddrLink { pointer-events: none; color: inherit; font-weight: inherit; > span { display: none; } }
+}

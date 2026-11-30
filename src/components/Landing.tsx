@@ -1687,6 +1687,8 @@ function PlaceIcon() {
   );
 }
 
+// города, где на МВ у всех карточек попапа кнопки под именем (30.11)
+const STACK_M = ["Казань"];
 function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1734,7 +1736,9 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
             // 30.11: и если имя/адрес переносятся на 2+ строки (XFIT в Альметьевске)
             return free < 170 || Array.from(txt.querySelectorAll<HTMLElement>("p")).some((t) => t.scrollWidth > t.clientWidth + 1 || t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
           }
-          if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
+          // 30.11: в Казани на МВ у всех кнопки внизу — однотипно
+          if (STACK_M.includes(city.name)) return true;
+          if (Array.from(c.querySelectorAll<HTMLElement>(`.${s.repChips} > a`)).filter((a) => a.offsetParent).length > 1) return true;
           return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
         });
         cards.forEach((c, i) => prev[i] !== null && c.setAttribute("data-stack", prev[i]!));
@@ -1811,8 +1815,9 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                               <span className={s.chipTxt}>Позвонить</span>
                             </a>
                           )}
-                          {r.map && !r.phone && (
-                            <A href={mapHref(r.map)} className={s.repChip}>
+                          {r.map && (
+                            // 30.11: звонок + адрес — на МВ второй кнопкой «Маршрут» (data-mob, на ДВ скрыта — там метка у адреса)
+                            <A href={mapHref(r.map)} className={s.repChip} data-mob={r.phone ? "" : undefined}>
                               <img src={routeIcon} alt="" width={24} height={24} />
                               <span className={s.chipTxt}>Маршрут</span>
                             </A>
