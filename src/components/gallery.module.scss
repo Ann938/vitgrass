@@ -483,5 +483,5 @@
 // лишние ~20px по высоте — сдвиг карточек при появлении (data-reveal), его и отрезаем
 .stories { @include mobile { overflow-y: hidden; overscroll-behavior-x: contain; } }
 
-// 30.11: в галерее пока 3 ролика — на ДВ колонки по числу роликов (до 300px), ряд по центру
-.stories[data-few] { @include desktop { grid-template-columns: repeat(var(--n), minmax(0, u(300))); justify-content: center; } }
+// 30.11: в галерее пока 3 ролика — на ДВ они растянуты на всю ширину, от левого края (колонки по числу роликов)
+.stories[data-few] { @include desktop { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
