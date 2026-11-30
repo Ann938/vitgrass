@@ -3553,3 +3553,6 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 
 // 30.11: при открытом окне представителей кнопку «наверх» не показываем (ДВ и МВ)
 :global(html[data-modal]) .toTop { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+
+// 30.11: «Стать партнёром» на странице города — перед продукцией
+.cityPartner { @include container; padding-top: u(24); @include mobile { padding-top: u(8); } }

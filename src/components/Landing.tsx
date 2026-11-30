@@ -3237,6 +3237,17 @@ function CityPage({ city }: { city: City }) {
         <Advantages />
       </div>
 
+      {/* 30.11: небольшой блок «Стать партнёром», как под списком городов на главной */}
+      <section className={s.cityPartner}>
+        <div className={s.partner} data-reveal>
+          <img src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" loading="lazy" />
+          <p>{cities.partner}</p>
+          <A href={links.partner} className={s.btnSecondary} data-label={cities.partnerCta}>
+            {cities.partnerCta}
+          </A>
+        </div>
+      </section>
+
       <section className={s.pOthers}>
         <h2 className={s.h2} data-reveal>
           Продукция BODAI
