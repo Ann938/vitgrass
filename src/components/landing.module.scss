@@ -3556,3 +3556,21 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 
 // 30.11: «Стать партнёром» на странице города — перед продукцией
 .cityPartner { @include container; padding-top: u(24); @include mobile { padding-top: u(8); } }
+
+// 30.11: слайдер «Продукция BODAI» (больше двух карточек) — только ДВ
+.oHead { display: flex; align-items: flex-end; justify-content: space-between; gap: u(24); }
+.oArrows { display: none; }
+@include desktop {
+  .oArrows { display: flex; gap: u(10); margin-bottom: u(4);
+    button { display: grid; place-items: center; width: u(52); height: u(52); border-radius: 50%; box-shadow: inset 0 0 0 u(1.5) var(--green); color: var(--green); transition: background 0.3s var(--ease), color 0.3s var(--ease), opacity 0.3s;
+      svg { width: u(22); height: u(22); }
+      &:not(:disabled):hover { background: var(--green); color: #fff; }
+      &:disabled { opacity: 0.3; cursor: default; } } }
+  .oGrid[data-slider] {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - #{u(20)}) / 2);
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+    padding-block: u(6) u(24); margin-block: u(-6) u(-24);
+    &::-webkit-scrollbar { display: none; }
+    > li { scroll-snap-align: start; }
+  }
+}

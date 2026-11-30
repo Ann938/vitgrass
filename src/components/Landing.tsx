@@ -2433,6 +2433,54 @@ const Eyebrow = ({ text }: { text: string }) => (
 
 // карточка в «Другие продукты BODAI»: фото слева, теги и название справа, «Подробнее» стрелкой (27.11)
 type OtherP = { name: string; img: string; page?: string; tags: string[]; shops?: Shop[] };
+// 30.11: «Другие продукты / Продукция BODAI». Больше двух — на ДВ слайдер по две карточки со стрелками
+// (иначе в сетке на две колонки остаётся дырка); на МВ — как было, списком.
+function OthersBlock({ title, items }: { title: string; items: OtherP[] }) {
+  const list = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState({ start: true, end: false });
+  const slider = items.length > 2;
+  const upd = useCallback(() => {
+    const el = list.current;
+    if (!el) return;
+    setAt({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  }, []);
+  useEffect(() => {
+    if (!slider) return;
+    upd();
+    window.addEventListener("resize", upd);
+    return () => window.removeEventListener("resize", upd);
+  }, [slider, upd]);
+  const go = (dir: number) => {
+    const el = list.current;
+    const card = el?.querySelector("li");
+    if (!el || !card) return;
+    el.scrollBy({ left: dir * (card.getBoundingClientRect().width + 20), behavior: "smooth" });
+  };
+  return (
+    <section className={s.pOthers}>
+      <div className={s.oHead}>
+        <h2 className={s.h2} data-reveal>
+          {title}
+        </h2>
+        {slider && (
+          <div className={s.oArrows}>
+            <button type="button" aria-label="Назад" disabled={at.start} onClick={() => go(-1)}>
+              <Ico n="chev-left" />
+            </button>
+            <button type="button" aria-label="Дальше" disabled={at.end} onClick={() => go(1)}>
+              <Ico n="chev-right" />
+            </button>
+          </div>
+        )}
+      </div>
+      <ul ref={list} className={s.oGrid} data-slider={slider || undefined} onScroll={slider ? upd : undefined}>
+        {items.map((p, k) => (
+          <OtherCard key={p.name} p={p} k={k} />
+        ))}
+      </ul>
+    </section>
+  );
+}
 function OtherCard({ p, k }: { p: OtherP; k: number }) {
   const href = `${base}/${p.page}/`;
   return (
@@ -3248,18 +3296,7 @@ function CityPage({ city }: { city: City }) {
         </div>
       </section>
 
-      <section className={s.pOthers}>
-        <h2 className={s.h2} data-reveal>
-          Продукция BODAI
-        </h2>
-        <ul className={s.oGrid}>
-          {productList()
-            .filter((p) => p.page)
-            .map((p, k) => (
-              <OtherCard key={p.name} p={p} k={k} />
-            ))}
-        </ul>
-      </section>
+      <OthersBlock title="Продукция BODAI" items={productList().filter((p) => p.page)} />
 
       <Faq />
       <Reviews />
