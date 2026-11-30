@@ -3497,7 +3497,6 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
   // число — просто цифрой после заголовка, приглушённо
   span { color: var(--muted); font-weight: 500; }
   @include mobile { font-size: u(21); } }
-.cityGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(16); @include mobile { grid-template-columns: 1fr; gap: u(10); } }
 .cityCard { @include card(24, 20); display: flex; align-items: center; gap: u(16);
   transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
   @include hover { &:hover { box-shadow: 0 u(14) u(36) rgba(0, 62, 21, 0.1); transform: translateY(u(-2)); } }
@@ -3515,29 +3514,40 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 .cityNear { @include container; @include section;
   ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: u(16) u(22); margin-top: u(32); @include mobile { grid-template-columns: 1fr; gap: u(8); margin-top: u(20); } } }
 
-// 30.11: страница города, ДВ — баннер с карточкой товара справа; представители плитками с крупным фото
-.cityProd { display: none; }
+// 30.11: страница города, ДВ — карточки представителей рядами без пустых мест (см. cityRows)
+.cityGrid { display: flex; flex-direction: column; gap: u(10); }
+.cityRow { display: contents; }
 @include desktop {
-  .cityTop { display: grid; grid-template-columns: minmax(0, 1fr) u(380); gap: u(48); align-items: end; }
-  .cityProd {
-    display: flex; flex-direction: column; overflow: hidden; border-radius: u(28); background: rgba(255, 255, 255, 0.96); color: var(--heading);
-    box-shadow: 0 u(20) u(50) rgba(0, 20, 8, 0.35); transition: transform 0.4s var(--ease);
-    img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-    @include hover { &:hover { transform: translateY(u(-4)); } }
+  .cityGrid { gap: u(20); }
+  .cityRow { display: flex; gap: u(20); > * { flex: 1 1 0; min-width: 0; } }
+  // 3–5 в ряду — плитка: фото сверху, имя, контакт, кнопки внизу
+  .cityRow:is([data-k="3"], [data-k="4"], [data-k="5"]) .cityCard {
+    flex-direction: column; align-items: stretch; gap: u(14); padding: u(14) u(14) u(18); border-radius: u(28);
+    .cityPhoto, .placeIcon { width: 100%; height: auto; aspect-ratio: 1; border-radius: u(20); }
+    .placeIcon svg { width: u(56); height: u(56); }
+    .cityWho { padding: 0 u(6); flex: 1; }
+    .cityBtns { padding: 0 u(4); flex-wrap: wrap; .repChip { flex: 1; justify-content: center; } }
   }
-  .cityProdText { display: flex; flex-direction: column; gap: u(14); padding: u(18) u(22) u(22);
-    > b { font: 600 u(22) / 1.15 var(--font-display), Georgia, serif; text-transform: uppercase; letter-spacing: 0.03em; } }
-  .cityProdFacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: u(8);
-    > span { display: flex; flex-direction: column; gap: u(2); padding: u(10); border-radius: u(14); background: var(--soft); font: 500 u(12) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--body); }
-    b { font: 600 u(18) / 1.1 var(--font-display), Georgia, serif; font-variant-numeric: lining-nums; color: var(--heading); } }
-  .cityJuice { display: none; }
-  // плитки представителей: фото сверху, имя, телефон/адрес, кнопки внизу
-  .cityGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: u(20); }
-  .cityCard { flex-direction: column; align-items: stretch; gap: u(14); padding: u(14) u(14) u(18); border-radius: u(28);
-    .placeIcon { width: 100%; height: auto; aspect-ratio: 1; border-radius: u(20); svg { width: u(56); height: u(56); } }
-    .repName { font-size: u(20); }
+  .cityRow[data-k="3"] .cityCard :is(.cityPhoto, .placeIcon) { aspect-ratio: 4 / 3; }
+  // 1–2 в ряду — горизонтальная карточка: крупное фото слева, кнопки справа
+  .cityRow:is([data-k="1"], [data-k="2"]) .cityCard {
+    padding: u(20); gap: u(24); border-radius: u(28);
+    .cityPhoto, .placeIcon { width: u(140); height: u(140); border-radius: u(24); }
+    .placeIcon svg { width: u(48); height: u(48); }
+    .repName { font-size: u(24); }
   }
-  .cityPhoto, .cityCard[data-place] .cityPhoto { width: 100%; height: auto; aspect-ratio: 1; border-radius: u(20); }
-  .cityWho { padding: 0 u(6); flex: 1; }
-  .cityBtns { padding: 0 u(4); .repChip { flex: 1; justify-content: center; } }
+  .cityRow[data-k="1"] .cityCard { padding: u(24); :is(.cityPhoto, .placeIcon) { width: u(180); height: u(180); } .repName { font-size: u(28); } }
+}
+
+// 30.11: список городов на ДВ — без жёлтой капли и без стрелки; при наведении стрелка плавно выезжает
+@include desktop {
+  .item {
+    &::before { display: none; }
+    transition: box-shadow 0.3s var(--ease);
+    .chev { opacity: 0; transform: translateX(u(-10)); transition: opacity 0.3s var(--ease), transform 0.4s var(--ease); }
+    @media (hover: hover) {
+      &:hover { box-shadow: 0 u(8) u(24) rgba(0, 62, 21, 0.08); .chev { opacity: 1; transform: none; color: var(--green); } }
+    }
+    &:focus-visible .chev { opacity: 1; transform: none; }
+  }
 }

@@ -3105,6 +3105,21 @@ function CityLd({ city }: { city: City }) {
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
 }
+// 30.11: ДВ — ряды без пустых мест: не больше 5 в ряду, ряды поровну (6 → 3+3, 7 → 4+3, 9 → 5+4),
+// каждый ряд на всю ширину. 1–2 карточки в ряду — горизонтальные, 3–5 — плитки с фото сверху.
+function cityRows<T>(list: T[]): T[][] {
+  const rows = Math.max(1, Math.ceil(list.length / 5));
+  const base = Math.floor(list.length / rows);
+  const extra = list.length % rows;
+  const out: T[][] = [];
+  let i = 0;
+  for (let r = 0; r < rows; r++) {
+    const k = base + (r < extra ? 1 : 0);
+    out.push(list.slice(i, i + k));
+    i += k;
+  }
+  return out;
+}
 function CityRepCard({ r, k }: { r: Rep; k: number }) {
   const place = isPlace(r);
   return (
@@ -3164,21 +3179,6 @@ function CityPage({ city }: { city: City }) {
               : `Представитель в ${city.loc} скоро появится — позвоните Алине, она подскажет, как получить сок.`}
           </p>
         </div>
-        {/* ДВ: карточка товара справа в баннере — что именно привезёт представитель */}
-        <a href={`${base}/${juicePage.slug}/`} className={s.cityProd} data-reveal style={d(1)}>
-          <img src={src(juicePage.imgs[0])} alt={juicePage.h1} />
-          <span className={s.cityProdText}>
-            <b>{juicePage.h1}</b>
-            <span className={s.cityProdFacts}>
-              {juicePage.facts.map(([fn, ft]) => (
-                <span key={ft}>
-                  <b>{fn}</b>
-                  {ft}
-                </span>
-              ))}
-            </span>
-          </span>
-        </a>
       </section>
 
       {n > 0 && (
@@ -3193,8 +3193,12 @@ function CityPage({ city }: { city: City }) {
                   {title as string} <span>{(list as Rep[]).length}</span>
                 </h2>
                 <div className={s.cityGrid}>
-                  {(list as Rep[]).map((r, k) => (
-                    <CityRepCard key={k} r={r} k={k} />
+                  {cityRows(list as Rep[]).map((row, ri) => (
+                    <div key={ri} className={s.cityRow} data-k={row.length}>
+                      {row.map((r, k) => (
+                        <CityRepCard key={k} r={r} k={k} />
+                      ))}
+                    </div>
                   ))}
                 </div>
               </div>
