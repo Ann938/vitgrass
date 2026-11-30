@@ -1688,7 +1688,7 @@ function PlaceIcon() {
 }
 
 // города, где на МВ у всех карточек попапа кнопки под именем (30.11)
-const STACK_M = ["Казань"];
+const STACK_M = ["Казань", "Ульяновск"];
 function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
