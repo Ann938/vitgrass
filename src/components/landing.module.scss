@@ -3043,7 +3043,7 @@ li:last-child > .pJNum { background: var(--yellow); }
 // проба 27.11: фото Алины вместо сердца (только ДВ, вариант 5)
 .heartAlt {
   position: relative; flex: 1; align-self: stretch; min-height: u(514); margin: 0; overflow: hidden; border-radius: u(32); background: #d6d7cf;
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: transform 1.2s var(--ease); }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 1.2s var(--ease); } // 30.11: лицо и чашка в кадре
   @include hover { &:hover img { transform: scale(1.04); } }
   figcaption { position: absolute; left: u(16); bottom: u(16); display: flex; flex-direction: column; gap: u(2); padding: u(10) u(16); border-radius: u(16); background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px); }
   b { font: 700 u(16) / 1.2 var(--font-sans), system-ui, sans-serif; color: var(--green); }

@@ -705,7 +705,8 @@ function Compound({ alt }: { alt?: boolean }) {
         {alt ? (
           <figure className={s.heartAlt} data-reveal>
             {/* фото только на ДВ, без подписи (на МВ блок скрыт) */}
-            <img src={src("/img/alina-field.webp")} alt="Алина, основатель BODAI, с подносом ростков пшеницы" loading="lazy" />
+            {/* 30.11: новое фото от Ани (D:\обучение\алина\представители\свойства сока.webp), 1000×1500 для чётких экранов; было alina-field 638×900 */}
+            <img src={src("/img/alina-juice.webp")} alt="Сок витграсс: размороженная порция в чашке с водой" loading="lazy" />
           </figure>
         ) : (
           <div className={s.heart} data-reveal>
