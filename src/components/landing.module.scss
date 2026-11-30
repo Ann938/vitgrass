@@ -3574,3 +3574,13 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
     > li { scroll-snap-align: start; }
   }
 }
+
+// 30.11: две карточки в ряду — кнопки под текстом (длинный адрес не сжимается в узкую колонку)
+@include desktop {
+  .cityRow[data-k="2"] .cityCard {
+    display: grid; grid-template-columns: u(140) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: u(24); row-gap: u(14); align-items: start;
+    > :first-child { grid-row: 1 / -1; align-self: center; }
+    .cityWho { grid-column: 2; grid-row: 2; }
+    .cityBtns { grid-column: 2; grid-row: 3; justify-content: flex-start; .repChip { flex: none; } }
+  }
+}
