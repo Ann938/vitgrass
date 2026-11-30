@@ -3627,3 +3627,14 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
     @include hover { background: var(--green); color: #fff; }
   }
 }
+
+// 30.11: подвал — нижняя строка: копирайт слева, «Дизайн и разработка — Анна» справа (мелко, приглушённо)
+.footer { flex-wrap: wrap; height: auto; padding-top: u(16); padding-bottom: u(20); row-gap: u(14); }
+.footBottom {
+  flex: 0 0 100%; display: flex; justify-content: space-between; gap: u(16); padding-top: u(14);
+  border-top: 1px solid rgba(0, 62, 21, 0.1);
+  font: 400 u(13) / 1.4 var(--font-sans), system-ui, sans-serif; color: var(--muted);
+  a { color: var(--green); font-weight: 500; text-decoration: underline; text-decoration-color: rgba(0, 62, 21, 0.3); text-underline-offset: u(3); transition: text-decoration-color 0.2s; }
+  @include hover { a:hover { text-decoration-color: currentColor; } }
+  @include mobile { flex-direction: column; align-items: center; gap: u(4); padding-top: u(12); text-align: center; }
+}

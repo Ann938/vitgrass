@@ -23,6 +23,7 @@ import {
   story,
   type City,
   type Rep,
+  DEV_HREF,
 } from "@/content";
 import Gallery, { type GalleryV } from "./Gallery";
 import { Ico, icoUri, type IconName } from "./icons";
@@ -2150,6 +2151,17 @@ function Footer() {
         </a>
         {/* Instagram из подвала убран 23.11 */}
       </nav>
+      {/* 30.11: нижняя строка — копирайт и подпись разработчика (Анна, ссылка на её MAX) */}
+      <div className={s.footBottom}>
+        {/* только текущий год: в логотипе «since 2004», а сок — с 2019, чтобы не было двух разных дат рядом */}
+        <span>© {new Date().getFullYear()} BODAI</span>
+        <span>
+          Дизайн и разработка —{" "}
+          <a href={DEV_HREF} target="_blank" rel="noopener">
+            Анна
+          </a>
+        </span>
+      </div>
     </footer>
   );
 }

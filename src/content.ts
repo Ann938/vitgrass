@@ -3,6 +3,8 @@
 export const PHONE = "79375826866";
 // 29.11 WhatsApp заменён на MAX Алины — ссылка на её профиль, открывает чат с ней.
 // Готовый текст сообщения в MAX не передать — параметр оставлен, чтобы не трогать вызовы.
+// 30.11: подпись в подвале «Дизайн и разработка — Анна» ведёт в MAX Ани (не путать с MAX_HREF Алины)
+export const DEV_HREF = "https://max.ru/u/f9LHodD0cOJB94MeCHi4QaVMfs40k6vkCEJNNZT-SoHTASb-KyeaV3gKDGQ";
 export const MAX_HREF = "https://max.ru/u/f9LHodD0cOJVXDSQnxleRETH9PlEmyPQTvPVG_x4HM8T5ZaQyrc1L0hi8mE";
 // MAX_ON = false вернёт кнопки на WhatsApp
 export const MAX_ON = true;
