@@ -3585,3 +3585,4 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
     .cityBtns { grid-column: 2; grid-row: 3; justify-content: flex-start; .repChip { flex: none; width: u(200); justify-content: center; } } // 30.11: кнопки ~200px
   }
 }
+@include desktop { .cityRow[data-k="1"] .cityCard { grid-template-columns: u(180) minmax(0, 1fr); } }
