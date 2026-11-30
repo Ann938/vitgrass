@@ -246,7 +246,7 @@ export const cities = {
   items: [
     { name: "Азнакаево", loc: "Азнакаево", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
     { name: "Алексеевск", loc: "Алексеевске", reps: [{ name: "Алсу", phone: "79377721789", photo: "/img/rep/alsu-alekseevsk.webp" }] },
-    { name: "Альметьевск", loc: "Альметьевске", reps: [{ name: "Магазин «Биомаркет»", note: "ул. Радищева, 18", map: "Альметьевск, улица Радищева, 18" }, { place: "Фитнес-клуб XFIT", name: "Фарида", ig: "xfit_almet", phone: "79227000414", photo: "/img/rep/farida-alm.webp" }] },
+    { name: "Альметьевск", loc: "Альметьевске", reps: [{ name: "Магазин «Биомаркет»", note: "ул. Радищева, 18", map: "Альметьевск, улица Радищева, 18" }, { place: "Фитнес-клуб XFIT", name: "Фарида", ig: "xfit_almet", phone: "79227000414", note: "ул. Ленина, 140, ТЦ «Западный», цокольный этаж", map: "Альметьевск, улица Ленина, 140", photo: "/img/rep/farida-alm.webp" }] },
     { name: "Бавлы", loc: "Бавлах", reps: [{ name: "Алина", phone: "79375826866", photo: "/img/rep/alina-bavly.webp" }] },
     { name: "Балаково", loc: "Балаково", reps: [{ name: "Алена", phone: "79267932606" }] },
     { name: "Белебей", loc: "Белебее", reps: [{ name: "Регина", ig: "vitgrass_tmz", phone: "79874765333", photo: "/img/rep/regina-tmz.webp" }] },
