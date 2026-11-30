@@ -3504,7 +3504,7 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
   .repName { font-size: u(20); }
   @include mobile { flex-wrap: wrap; gap: u(12) u(14); padding: u(16);
     .placeIcon { width: u(56); height: u(56); } .repName { font-size: u(18); } } }
-.cityPhoto { flex: none; width: u(72); height: u(72); border-radius: 50%; object-fit: cover; background: var(--soft); @include mobile { width: u(56); height: u(56); } }
+.cityPhoto { object-position: 50% 30%; flex: none; width: u(72); height: u(72); border-radius: 50%; object-fit: cover; background: var(--soft); @include mobile { width: u(56); height: u(56); } }
 .cityCard[data-place] .cityPhoto, .cityCard[data-place] .placeIcon { border-radius: u(18); }
 .cityWho { flex: 1; min-width: 0; }
 .cityBtns { flex: none; display: flex; gap: u(8);
@@ -3557,4 +3557,4 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 }
 
 // 30.11: от представителей до карточки товара — обычный отступ между блоками
-.cityJuice { padding-top: u(144); @include mobile { padding-top: u(80); } }
+.cityJuice { padding-top: u(96); @include mobile { padding-top: u(56); } }

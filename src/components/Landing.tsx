@@ -3124,7 +3124,7 @@ function CityRepCard({ r, k }: { r: Rep; k: number }) {
   const place = isPlace(r);
   return (
     <div className={s.cityCard} data-place={place || undefined} data-reveal style={d(k)}>
-      {r.photo ? <img className={s.cityPhoto} src={src(r.photo)} alt={place ? r.place || r.name || "" : r.name || ""} loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
+      {r.photo ? <img className={s.cityPhoto} src={src(r.photo.replace("/img/rep/", "/img/rep/lg/"))} alt={place ? r.place || r.name || "" : r.name || ""} loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
       <div className={s.cityWho}>{place ? <PlaceWho r={r} /> : <RepWho r={r} />}</div>
       <div className={s.cityBtns}>
         {r.phone && (
