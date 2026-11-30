@@ -2331,7 +2331,7 @@ li:last-child > .pJNum { background: var(--yellow); }
   li + li { border-left: 1px solid #eef0ec; }
   li .pIco { margin-bottom: u(10); }
   li > b { @include display; font-size: u(30); line-height: 1.1; color: var(--heading); }
-  h3 { font: 700 u(17) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+  h3 { font: 700 u(20) / 1.3 var(--font-sans), system-ui, sans-serif; color: var(--heading); } // 30.11: единственный заголовок шага
   li p { font: 500 u(14) / 1.5 var(--font-sans), system-ui, sans-serif; color: var(--muted); }
   @include mobile {
     border-radius: u(26);

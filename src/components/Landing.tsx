@@ -2245,10 +2245,10 @@ function ThawCard({ data }: { data: { title: string; lead: string; badge: string
       </div>
       <div className={s.pThawCard} data-reveal>
         <ul>
-          {data.items.map(([ic, time, t, x], k) => (
+          {data.items.map(([ic, , t, x], k) => (
             <li key={t} data-reveal style={d(k)}>
               <PIcon k={ic} />
-              <b>{time}</b>
+              {/* 30.11: один заголовок на шаг; время — в тексте */}
               <h3>{t}</h3>
               <p>{x}</p>
             </li>
