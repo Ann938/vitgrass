@@ -3584,3 +3584,13 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
     .cityBtns { grid-column: 2; grid-row: 3; justify-content: flex-start; .repChip { flex: none; } }
   }
 }
+
+// 30.11: окно представителей (ДВ) — во всех случаях кнопки под текстом, ширина ~200px, по левому краю текста
+@include desktop {
+  .repBox .repCard, .repBox .repCard[data-stack] {
+    flex-direction: column; align-items: stretch; justify-content: flex-start; gap: u(14);
+    .repWho { flex: none; }
+    .repChips { flex: none; margin-top: 0; padding-left: u(72); justify-content: flex-start; }
+    .repChip { flex: none; width: u(200); justify-content: center; }
+  }
+}
