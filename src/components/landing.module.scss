@@ -3528,7 +3528,7 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
     .placeIcon svg { width: u(48); height: u(48); }
     .repName { font-size: u(24); }
   }
-  .cityRow[data-k="1"] .cityCard { padding: u(24); :is(.cityPhoto, .placeIcon) { width: u(180); height: u(180); } .repName { font-size: u(28); } }
+  .cityRow[data-k="1"] .cityCard { padding: u(24); grid-template-columns: u(180) minmax(0, 1fr); :is(.cityPhoto, .placeIcon) { width: u(180); height: u(180); } .repName { font-size: u(28); } }
 }
 
 // 30.11: список городов на всех страницах (главная, сок, «рядом», тестовые варианты) — без жёлтой капли;
@@ -3577,7 +3577,8 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 
 // 30.11: две карточки в ряду — кнопки под текстом (длинный адрес не сжимается в узкую колонку)
 @include desktop {
-  .cityRow[data-k="2"] .cityCard {
+  // и при одной карточке в ряду — так же (30.11: «во всех кейсах»)
+  .cityRow:is([data-k="1"], [data-k="2"]) .cityCard {
     display: grid; grid-template-columns: u(140) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: u(24); row-gap: u(14); align-items: start;
     > :first-child { grid-row: 1 / -1; align-self: center; }
     .cityWho { grid-column: 2; grid-row: 2; }
