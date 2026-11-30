@@ -248,7 +248,7 @@ export const cities = {
   items: [
     { name: "Азнакаево", loc: "Азнакаево", reps: [{ name: "Алсу", ig: "vitgrass_zainsk", phone: "79656118266", photo: "/img/rep/alsu-zainsk.webp" }] },
     { name: "Алексеевск", loc: "Алексеевске", reps: [{ name: "Алсу", phone: "79377721789", photo: "/img/rep/alsu-alekseevsk.webp" }] },
-    { name: "Альметьевск", loc: "Альметьевске", reps: [{ name: "Магазин «Биомаркет»", note: "ул. Радищева, 18", map: "Альметьевск, улица Радищева, 18" }, { place: "Фитнес-клуб XFIT", name: "Фарида", ig: "xfit_almet", phone: "79227000414", note: "ул. Ленина, 140, ТЦ «Западный», цокольный этаж", map: "Альметьевск, улица Ленина, 140", photo: "/img/rep/farida-alm.webp" }] },
+    { name: "Альметьевск", loc: "Альметьевске", reps: [{ name: "Магазин «Биомаркет»", note: "ул. Радищева, 18", map: "Альметьевск, улица Радищева, 18" }, { place: "Фитнес-клуб XFIT", name: "Фарида", ig: "xfit_almet", phone: "79227000414", note: "ул. Ленина, 140, ТЦ «Западный», цокольный этаж", map: "Альметьевск, улица Ленина, 140", photo: "/img/rep/xfit-alm.webp" }] },
     { name: "Бавлы", loc: "Бавлах", reps: [{ name: "Алина", phone: "79375826866", photo: "/img/rep/alina-bavly.webp" }] },
     { name: "Балаково", loc: "Балаково", reps: [{ name: "Алена", phone: "79267932606" }] },
     { name: "Белебей", loc: "Белебее", reps: [{ name: "Регина", ig: "vitgrass_tmz", phone: "79874765333", photo: "/img/rep/regina-tmz.webp" }] },
@@ -529,7 +529,9 @@ export const flourPage = {
   eyebrow: "Своё зерно и мельница · Республика Татарстан",
   h1: "Мука из фиолетовой пшеницы",
   lead: "Цельнозерновая обойная мука из своего зерна. Мелем зерно целиком на мельнице по старинной технологии — без улучшителей и добавок.",
-  imgs: ["/img/p-flour-violet.webp", "/img/flour-buy.webp", "/img/flour-face.webp", "/img/old/bread-board.webp"], // 30.11: 2-е и 3-е — новые фото от Ани (мука1, мука 2); bread-flour убрано — там другая мука
+  // 30.11 (вечер): новые фото от Ани (3 сторис, надписи срезаны/закрашены, коллаж разрезан на кадры, public/img/flour);
+  // bread-board убрано — на нём мука, которая больше не выпускается
+  imgs: ["/img/p-flour-violet.webp", "/img/flour/flour-hug.webp", "/img/flour/flour-cut.webp", "/img/flour/flour-bag.webp", "/img/flour/flour-wall.webp", "/img/flour/flour-ribbon.webp", "/img/flour-buy.webp", "/img/flour-face.webp"],
   tags: ["Цельнозерновая", "Обойный помол", "5 кг"],
   facts: [
     ["100%", "цельное зерно"],
@@ -571,7 +573,7 @@ export const flourPage = {
     title: "Что испечь",
     lead: "Цельнозерновая мука даёт плотный ароматный мякиш с ореховым вкусом",
     items: [
-      ["/img/old/bread-board.webp", "Домашний хлеб", "Для пышного хлеба замените фиолетовой мукой треть или половину обычной"],
+      ["/img/flour/flour-loaves.webp", "Домашний хлеб", "Для пышного хлеба замените фиолетовой мукой треть или половину обычной"],
       ["/img/old/bake-alina.webp", "К семейному столу", "Блины, оладьи, лепёшки можно печь и на одной фиолетовой муке"],
       ["/img/flour-face.webp", "Выпечка к чаю", "Печенье, пироги, лепёшки — необычный цвет и вкус"],
     ] as [string, string, string][],

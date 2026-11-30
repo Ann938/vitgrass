@@ -122,6 +122,9 @@ function Header() {
   const page = useContext(PageNav);
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
+    // 30.11: при открытом меню кнопку «наверх» не показываем (МВ, все страницы)
+    if (open) document.documentElement.dataset.menu = "";
+    else delete document.documentElement.dataset.menu;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
@@ -1690,7 +1693,7 @@ function PlaceIcon() {
 }
 
 // города, где на МВ у всех карточек попапа кнопки под именем (30.11)
-const STACK_M = ["Казань", "Ульяновск"];
+const STACK_M = ["Казань", "Ульяновск", "Альметьевск"];
 function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {

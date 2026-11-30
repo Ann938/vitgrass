@@ -41,8 +41,9 @@ $m-content: 358;
   color: var(--heading);
   @include mobile { font-size: u(28); line-height: u(34); }
 }
+// 30.11: заголовки карточек 600 (было 700) — не жирнее заголовка блока
 @mixin type-card {
-  font-weight: 700;
+  font-weight: 600;
   font-size: u(22);
   line-height: u(34);
   color: var(--heading);
