@@ -3544,10 +3544,11 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
   .item {
     &::before { display: none; }
     transition: box-shadow 0.3s var(--ease);
-    .chev { opacity: 0; transform: translateX(u(-10)); transition: opacity 0.3s var(--ease), transform 0.4s var(--ease); }
+    // 30.11: аватарки у самого края; стрелка свёрнута в ноль и при наведении раскрывается, плавно сдвигая аватарки
+    .chev { width: 0; margin-left: u(-16); opacity: 0; transform: translateX(u(8)); transition: width 0.4s var(--ease), margin 0.4s var(--ease), opacity 0.3s var(--ease), transform 0.4s var(--ease); }
     @media (hover: hover) {
-      &:hover { box-shadow: 0 u(8) u(24) rgba(0, 62, 21, 0.08); .chev { opacity: 1; transform: none; color: var(--green); } }
+      &:hover { box-shadow: 0 u(8) u(24) rgba(0, 62, 21, 0.08); .chev { width: u(24); margin-left: 0; opacity: 1; transform: none; color: var(--green); } }
     }
-    &:focus-visible .chev { opacity: 1; transform: none; }
+    &:focus-visible .chev { width: u(24); margin-left: 0; opacity: 1; transform: none; }
   }
 }
