@@ -3160,19 +3160,9 @@ function CityPage({ city }: { city: City }) {
           <h1>Сок витграсс в {city.loc}</h1>
           <p>
             {n
-              ? `Свежий сок ростков пшеницы с нашей семейной фермы привезут ${who}. Позвоните — подскажут цену, наличие и как получить заказ.`
-              : `Представитель в ${city.loc} скоро появится. Позвоните Алине — она подскажет, как получить сок.`}
+              ? `Свяжитесь с представителем — он подскажет стоимость и привезёт вам свежий сок ростков пшеницы с нашей семейной фермы. В ${city.loc} — ${who}.`
+              : `Представитель в ${city.loc} скоро появится — позвоните Алине, она подскажет, как получить сок.`}
           </p>
-          <div className={s.cityTopBtns}>
-            {n > 0 && (
-              <a href="#reps" className={s.btnSecondary} data-label="Выбрать представителя">
-                Выбрать представителя
-              </a>
-            )}
-            <a href={links.phone} className={s.btnOutline}>
-              Бесплатная консультация
-            </a>
-          </div>
         </div>
       </section>
 
@@ -3251,16 +3241,19 @@ function CityPage({ city }: { city: City }) {
           <h2 className={s.h2} data-reveal>
             Представители рядом
           </h2>
-          <ul data-reveal>
-            {near.map((c) => (
-              <li key={c.name}>
-                <a href={`${base}/gorod/${citySlug(c.name)}/`} className={s.item}>
-                  <span>{c.name}</span>
-                  <Chevron />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <FlyReps.Provider value={true}>
+            <ul data-reveal>
+              {near.map((c) => (
+                <li key={c.name}>
+                  <a href={`${base}/gorod/${citySlug(c.name)}/`} className={s.item}>
+                    <span>{c.name}</span>
+                    <CityAvas city={c} />
+                    <Chevron />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </FlyReps.Provider>
         </section>
       )}
     </>
