@@ -3612,3 +3612,18 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
   &::after { content: ""; position: absolute; left: 50%; top: 50%; width: u(28); height: u(28); margin: u(-14) 0 0 u(-14); border-radius: 50%;
     background: rgba(255, 255, 255, 0.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7.5v9l7-4.5z' fill='%23003E15'/%3E%3C/svg%3E") center / 70% no-repeat; }
 }
+// 30.11: колонка миниатюр + стрелки листания (только ДВ; на МВ лента вбок, стрелок нет)
+.pGalSide { position: relative; min-width: 0; }
+.pGalArrow { display: none; }
+@media (min-width: 1024px) {
+  .pGalArrow {
+    position: absolute; left: 50%; z-index: 2; display: grid; place-items: center; width: u(36); height: u(36); margin-left: u(-18); padding: 0;
+    border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.95); color: var(--green); cursor: pointer;
+    box-shadow: 0 u(4) u(14) rgba(0, 40, 15, 0.18); opacity: 0; pointer-events: none; transform: scale(0.85); transition: opacity 0.25s, transform 0.25s var(--ease), background 0.2s, color 0.2s;
+    svg { width: u(18); height: u(18); }
+    &[data-dir="up"] { top: u(6); }
+    &[data-dir="down"] { bottom: u(6); svg { transform: rotate(180deg); } }
+    &[data-show] { opacity: 1; pointer-events: auto; transform: none; }
+    @include hover { background: var(--green); color: #fff; }
+  }
+}

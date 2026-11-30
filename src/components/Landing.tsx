@@ -2907,6 +2907,29 @@ function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
     if (v) box.scrollTo({ top: b.offsetTop - (box.clientHeight - b.offsetHeight) / 2, behavior: "smooth" });
     else box.scrollTo({ left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
   }, [i]);
+  // 30.11: ДВ — стрелки листания колонки миниатюр: вниз (если ниже ещё есть) и наверх (если уже прокрутили)
+  const [edge, setEdge] = useState({ up: false, down: false });
+  useEffect(() => {
+    const box = thumbs.current;
+    if (!box) return;
+    const upd = () => {
+      const v = box.scrollHeight > box.clientHeight + 1;
+      setEdge({ up: v && box.scrollTop > 4, down: v && box.scrollTop + box.clientHeight < box.scrollHeight - 4 });
+    };
+    upd();
+    box.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    const t = setTimeout(upd, 600); // после загрузки миниатюр
+    return () => {
+      box.removeEventListener("scroll", upd);
+      window.removeEventListener("resize", upd);
+      clearTimeout(t);
+    };
+  }, [imgs.length]);
+  const page = (d: number) => {
+    const box = thumbs.current;
+    if (box) box.scrollBy({ top: d * (box.clientHeight - 98), behavior: "smooth" });
+  };
   // карточки с текстом (маркетплейс, /img/card-*) показываем целиком, без обрезки
   const fit = (m: string) => (/\/card-|caps-info/.test(m) ? "" : undefined);
   // 30.11: видео в галерее — /video/x.mp4, обложка /img/x.webp; крутится само, без звука, по кругу
@@ -2921,12 +2944,20 @@ function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
           <img key={i} src={src(imgs[i])} alt={`${alt} — фото ${i + 1}`} />
         )}
       </div>
-      <div className={s.pGalThumbs} ref={thumbs}>
-        {imgs.map((m, k) => (
-          <button key={m} type="button" data-on={k === i || undefined} data-video={isVid(m) || undefined} onClick={() => setI(k)} aria-label={isVid(m) ? `Видео ${k + 1}` : `Фото ${k + 1}`}>
-            <img src={src(isVid(m) ? poster(m) : m)} alt="" loading="lazy" />
-          </button>
-        ))}
+      <div className={s.pGalSide}>
+        <div className={s.pGalThumbs} ref={thumbs}>
+          {imgs.map((m, k) => (
+            <button key={m} type="button" data-on={k === i || undefined} data-video={isVid(m) || undefined} onClick={() => setI(k)} aria-label={isVid(m) ? `Видео ${k + 1}` : `Фото ${k + 1}`}>
+              <img src={src(isVid(m) ? poster(m) : m)} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+        <button type="button" className={s.pGalArrow} data-dir="up" data-show={edge.up || undefined} onClick={() => page(-1)} aria-label="Листать наверх" tabIndex={edge.up ? 0 : -1}>
+          <Ico n="arrow-up" />
+        </button>
+        <button type="button" className={s.pGalArrow} data-dir="down" data-show={edge.down || undefined} onClick={() => page(1)} aria-label="Листать вниз" tabIndex={edge.down ? 0 : -1}>
+          <Ico n="arrow-up" />
+        </button>
       </div>
     </div>
   );
