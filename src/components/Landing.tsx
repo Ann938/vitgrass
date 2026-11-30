@@ -1650,7 +1650,7 @@ function PlaceWho({ r }: { r: Rep }) {
       {!(r.note || r.map) && (r.phone || r.place) && <p className={s.repSub}>{[r.place ? r.name : "", r.phone ? fmt(r.phone) : ""].filter(Boolean).join(" · ")}</p>}
       {(r.note || r.map) && (
         <p className={s.repSub}>
-          {r.map && r.phone ? (
+          {r.map ? ( /* 30.11: адрес со значком-меткой у всех, у кого есть маршрут (и без телефона — «БиоМир») */
             <A href={mapHref(r.map)} className={s.repAddrLink} title="Открыть маршрут">
               <span>
                 <img src={routeIcon} alt="" width={16} height={16} />
