@@ -18,7 +18,7 @@ ZOOM = float(sys.argv[1]) if len(sys.argv) > 1 else 1.65
 extra = {
     'IMG_7949.JPG': ('izuminka-kzn', 560, 140, 720),
     'алина москва.webp': ('alina-msk', 100, 150, 1000),
-    'брусника магазин.webp': ('brusnika-nch', 40, 150, 1000),
+    'брусника магазин.webp': ('brusnika-nch', 40, 150, 1000),  # аватарка 320 — тот же кадр (30.11)
 }
 names = os.listdir(SRC)
 done = []

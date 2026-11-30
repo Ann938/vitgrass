@@ -1685,11 +1685,14 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     document.documentElement.style.overflow = "hidden";
+    // 30.11: пока окно открыто — кнопку «наверх» прячем, она перекрывает карточки
+    document.documentElement.dataset.modal = "";
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", esc);
     box.current?.focus();
     return () => {
       document.documentElement.style.overflow = "";
+      delete document.documentElement.dataset.modal;
       window.removeEventListener("keydown", esc);
     };
   }, [onClose]);
