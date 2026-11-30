@@ -382,13 +382,15 @@ export const contacts = {
 export type GalleryItem = { type: "img" | "video"; src: string; poster?: string; vert?: string; sound?: boolean; w: number; h: number; caption: string; tag: string };
 export const gallery = {
   title: "Как мы живём и работаем",
-  lead: "Фото и видео с полей, из цеха и от наших клиентов",
+  lead: "Видео с нашего поля и из цеха", // 30.11: пока только 3 ролика (было «Фото и видео с полей, из цеха и от наших клиентов»)
   // 27.11: часть кадров — со старого сайта vitgrassalina.ru (public/img/old), пока Алина не пришлёт новые
   items: [
     // 27.11: ролики от Алины (cloud.mail.ru), вертикальные, со звуком — public/video/story-*.mp4
     { type: "video", src: "/video/story-field.mp4", poster: "/img/story-field.webp", sound: true, w: 9, h: 16, caption: "Уборка урожая на нашем поле", tag: "Поле" },
     { type: "video", src: "/video/story-workshop.mp4", poster: "/img/story-workshop.webp", sound: true, w: 9, h: 16, caption: "Альбина показывает наш цех", tag: "Цех" },
     { type: "video", src: "/video/story-drink.mp4", poster: "/img/story-drink.webp", sound: true, w: 9, h: 16, caption: "«Самый странный напиток» — пробуем витграсс", tag: "Сок" },
+    // 30.11: по просьбе Ани в галерее пока только 3 ролика Алины; остальные кадры убраны (вернуть — раскомментировать)
+    /*
     { type: "video", src: "/video/hero-1.mp4", poster: "/img/hero-1.webp", vert: "/video/hero-1-m.mp4", w: 16, h: 9, caption: "Цех: ростки пшеницы на стеллажах", tag: "Цех" },
     { type: "img", src: "/img/old/juice-glass.webp", w: 1600, h: 1067, caption: "Свежий сок витграсс", tag: "Сок" },
     { type: "img", src: "/img/old/bake-alina.webp", w: 853, h: 1280, caption: "Алина печёт хлеб из нашей муки", tag: "Семья" },
@@ -396,6 +398,7 @@ export const gallery = {
     { type: "img", src: "/img/old/bread-flour.webp", w: 960, h: 1280, caption: "Хлеб из цельнозерновой муки", tag: "Мука" },
     { type: "img", src: "/img/old/juice-drink.webp", w: 1108, h: 1600, caption: "Утро начинается с витграсса", tag: "Сок" },
     { type: "img", src: "/img/p-partners-full.webp", w: 816, h: 730, caption: "Наши представители из разных городов", tag: "Команда" },
+    */
 ] as GalleryItem[],
 };
 

@@ -319,7 +319,8 @@ function Stories() {
   return (
     <section className={g.section} id="gallery">
       <Head title={gallery.title} />
-      <ul className={g.stories}>
+      {/* 30.11: меньше 5 роликов — колонок столько, сколько роликов, ряд по центру */}
+      <ul className={g.stories} data-few={items.length < 5 ? "" : undefined} style={{ "--n": items.length } as CSSProperties}>
         {items.map((it, k) => (
           <li key={k} className={g.story} data-reveal style={{ "--d": k % 5 } as CSSProperties}>
             <button type="button" onClick={() => setI(k)} aria-label={`Смотреть: ${it.caption}`}>
