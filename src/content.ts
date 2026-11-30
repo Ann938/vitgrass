@@ -529,9 +529,9 @@ export const flourPage = {
   eyebrow: "Своё зерно и мельница · Республика Татарстан",
   h1: "Мука из фиолетовой пшеницы",
   lead: "Цельнозерновая обойная мука из своего зерна. Мелем зерно целиком на мельнице по старинной технологии — без улучшителей и добавок.",
-  // 30.11 (вечер): новые фото от Ани (3 сторис, надписи срезаны/закрашены, коллаж разрезан на кадры, public/img/flour);
+  // 30.11 (вечер): новые фото от Ани (3 сторис, надписи срезаны/закрашены, public/img/flour); коллаж из 4 фото убран по просьбе Ани;
   // bread-board убрано — на нём мука, которая больше не выпускается
-  imgs: ["/img/p-flour-violet.webp", "/img/flour/flour-hug.webp", "/img/flour/flour-cut.webp", "/img/flour/flour-bag.webp", "/img/flour/flour-wall.webp", "/img/flour/flour-ribbon.webp", "/img/flour-buy.webp", "/img/flour-face.webp"],
+  imgs: ["/img/p-flour-violet.webp", "/img/flour/flour-hug.webp", "/img/flour/flour-cut.webp", "/img/flour-buy.webp", "/img/flour-face.webp"],
   tags: ["Цельнозерновая", "Обойный помол", "5 кг"],
   facts: [
     ["100%", "цельное зерно"],
@@ -573,7 +573,7 @@ export const flourPage = {
     title: "Что испечь",
     lead: "Цельнозерновая мука даёт плотный ароматный мякиш с ореховым вкусом",
     items: [
-      ["/img/flour/flour-loaves.webp", "Домашний хлеб", "Для пышного хлеба замените фиолетовой мукой треть или половину обычной"],
+      ["/img/flour/flour-hug.webp", "Домашний хлеб", "Для пышного хлеба замените фиолетовой мукой треть или половину обычной"],
       ["/img/old/bake-alina.webp", "К семейному столу", "Блины, оладьи, лепёшки можно печь и на одной фиолетовой муке"],
       ["/img/flour-face.webp", "Выпечка к чаю", "Печенье, пироги, лепёшки — необычный цвет и вкус"],
     ] as [string, string, string][],
