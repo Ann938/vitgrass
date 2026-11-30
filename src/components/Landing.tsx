@@ -1301,7 +1301,7 @@ function RepCardsInline({ city }: { city: City }) {
           <div key={`${city.name}-${k}`} className={s.repCard} data-place={place || undefined} data-photo={r.photo ? "" : undefined} style={d(k)}>
             <div className={s.repWho}>
               {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
-              {place ? <PlaceWho r={r} /> : <RepWho r={r} />}
+              {place ? <PlaceWho r={r} btn={!!r.map && !r.phone} /> : <RepWho r={r} btn={!!r.map && !r.phone} />}
             </div>
             {(r.phone || r.vk || r.map) && (
               <div className={s.repChips}>
@@ -1610,7 +1610,8 @@ function useCopied() {
 // ссылка «Маршрут» — поиск адреса в Яндекс Картах
 const mapHref = (m: string) => `https://yandex.ru/maps/?text=${encodeURIComponent(m)}`;
 // Магазин/клуб (place) — заголовком, ниже «имя · телефон/адрес» (выбрано 27.11)
-function RepWho({ r }: { r: Rep }) {
+// btn — у карточки уже есть кнопка «Маршрут»: адрес простым текстом, без значка-метки (30.11)
+function RepWho({ r, btn }: { r: Rep; btn?: boolean }) {
   const sub = repSub(r);
   // звонок + маршрут: «Позвонить» — обычной кнопкой справа, маршрут — иконкой-меткой рядом с адресом (27.11)
   if (r.phone && r.map)
@@ -1618,14 +1619,18 @@ function RepWho({ r }: { r: Rep }) {
       <div>
         <p className={s.repName}>{r.place || repTitle(r)}</p>
         {r.place && <p className={s.repSub}>{repTitle(r)}</p>}
-        <p className={s.repSub}>
-          <A href={mapHref(r.map)} className={s.repAddrLink} title="Открыть маршрут">
-            <span>
-              <img src={routeIcon} alt="" width={16} height={16} />
-            </span>
-            {r.note || "Маршрут"}
-          </A>
-        </p>
+        {btn ? (
+          r.note && <p className={s.repSub}>{r.note}</p>
+        ) : (
+          <p className={s.repSub}>
+            <A href={mapHref(r.map)} className={s.repAddrLink} title="Открыть маршрут">
+              <span>
+                <img src={routeIcon} alt="" width={16} height={16} />
+              </span>
+              {r.note || "Маршрут"}
+            </A>
+          </p>
+        )}
       </div>
     );
   const title = r.place || repTitle(r);
@@ -1640,7 +1645,7 @@ function RepWho({ r }: { r: Rep }) {
 
 // магазин/офис/клуб — отдельной группой «Где купить» (28.11): своя карточка, у всех одна схема строк
 const isPlace = (r: Rep) => !!r.place || /^(Магазин|Экомаркет|Офис|Фитнес|Аптека)/.test(r.name || "");
-function PlaceWho({ r }: { r: Rep }) {
+function PlaceWho({ r, btn }: { r: Rep; btn?: boolean }) {
   const title = r.place || r.name || "Магазин";
   // 28.11: как карточка человека — две строки: название и адрес; без адреса — телефон
   return (
@@ -1650,7 +1655,7 @@ function PlaceWho({ r }: { r: Rep }) {
       {!(r.note || r.map) && (r.phone || r.place) && <p className={s.repSub}>{[r.place ? r.name : "", r.phone ? fmt(r.phone) : ""].filter(Boolean).join(" · ")}</p>}
       {(r.note || r.map) && (
         <p className={s.repSub}>
-          {r.map ? ( /* 30.11: адрес со значком-меткой у всех, у кого есть маршрут (и без телефона — «БиоМир») */
+          {r.map && !btn ? ( /* 30.11: адрес со значком-меткой у всех, у кого есть маршрут (и без телефона — «БиоМир») */
             <A href={mapHref(r.map)} className={s.repAddrLink} title="Открыть маршрут">
               <span>
                 <img src={routeIcon} alt="" width={16} height={16} />
@@ -1658,7 +1663,7 @@ function PlaceWho({ r }: { r: Rep }) {
               {r.note || "Маршрут"}
             </A>
           ) : (
-            r.note
+            r.note || null
           )}
         </p>
       )}
@@ -1714,12 +1719,24 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
       const res: boolean[] = [];
       el.querySelectorAll<HTMLElement>("[data-group]").forEach((g) => {
         const cards = Array.from(g.querySelectorAll<HTMLElement>("[data-rep]"));
+        // замеряем в положении «кнопка справа»: data-stack временно снимаем и сразу возвращаем
+        const prev = cards.map((c) => c.getAttribute("data-stack"));
+        cards.forEach((c) => c.removeAttribute("data-stack"));
         const wraps = cards.map((c) => {
+          // 30.11: на ДВ кнопки справа; вниз — только если справа не помещаются
+          // (колонке текста остаётся меньше 170px или слово в ней не влезает). Замер — в положении «справа».
+          if (window.matchMedia("(min-width: 1024px)").matches) {
+            const who = c.querySelector<HTMLElement>(`.${s.repWho}`);
+            const txt = c.querySelector<HTMLElement>(`.${s.repWho} > div`);
+            if (!who || !txt) return false;
+            // свободная ширина под текст: от начала текста до правого края колонки
+            const free = who.getBoundingClientRect().right - txt.getBoundingClientRect().left;
+            return free < 170 || Array.from(txt.querySelectorAll<HTMLElement>("p")).some((t) => t.scrollWidth > t.clientWidth + 1);
+          }
           if (c.querySelectorAll(`.${s.repChips} > a`).length > 1) return true;
-          // 28.11: на ДВ кнопка всегда справа (длинное название переносится); перенос считаем только на МВ
-          if (window.matchMedia("(min-width: 1024px)").matches) return false;
           return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
         });
+        cards.forEach((c, i) => prev[i] !== null && c.setAttribute("data-stack", prev[i]!));
         wraps.forEach((_, i) => res.push(wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
       });
       setStack(res);
@@ -1783,7 +1800,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                       <div className={s.repWho}>
                         {/* фото есть не у всех: у человека без фото круг не показываем, у места — значок магазина */}
                         {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
-                        {place ? <PlaceWho r={r} /> : <RepWho r={r} />}
+                        {place ? <PlaceWho r={r} btn={!!r.map && !r.phone} /> : <RepWho r={r} btn={!!r.map && !r.phone} />}
                       </div>
                       {(r.phone || r.vk || r.map) && (
                         <div className={s.repChips}>
@@ -3177,7 +3194,7 @@ function CityRepCard({ r, k }: { r: Rep; k: number }) {
   return (
     <div className={s.cityCard} data-place={place || undefined} data-reveal style={d(k)}>
       {r.photo ? <img className={s.cityPhoto} src={src(r.photo.replace("/img/rep/", "/img/rep/lg/"))} alt={place ? r.place || r.name || "" : r.name || ""} loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
-      <div className={s.cityWho}>{place ? <PlaceWho r={r} /> : <RepWho r={r} />}</div>
+      <div className={s.cityWho}>{place ? <PlaceWho r={r} btn={!!r.map} /> : <RepWho r={r} btn={!!r.map} />}</div>
       <div className={s.cityBtns}>
         {r.phone && (
           <a href={tel(r.phone)} className={s.repChip}>
