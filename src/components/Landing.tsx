@@ -3171,7 +3171,6 @@ function CityPage({ city }: { city: City }) {
       <section className={s.cityTop}>
         <img src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" />
         <div className={s.cityTopText} data-reveal>
-          <p className={s.cityKicker}>Представители BODAI</p>
           <h1>Сок витграсс в {city.loc}</h1>
           <p>
             {n
