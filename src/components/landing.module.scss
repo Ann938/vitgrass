@@ -380,9 +380,8 @@
     gap: u(4);
     & + li { border-left: u(1) solid #d8ddd4; padding-left: u(22); }
   }
-  // 30.11: жирнее — витамины и минералы читаются сразу
-  b { font-weight: 700; font-size: u(18); color: var(--heading); }
-  span { font-weight: 600; font-size: u(15); line-height: u(22); color: var(--heading); }
+  b { font-weight: 600; font-size: u(18); color: var(--heading); }
+  span { font-weight: 500; font-size: u(14); line-height: u(21); color: var(--body); }
 }
 
 // ---------- 04 · отзывы ----------
