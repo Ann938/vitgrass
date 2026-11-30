@@ -6,6 +6,7 @@ import {
   cities,
   compound,
   citySlug,
+  cityJuiceLead,
   contacts,
   faq,
   capsPage,
@@ -3214,7 +3215,7 @@ function CityPage({ city }: { city: City }) {
         <PGallery imgs={juicePage.imgs} alt={juicePage.h1} />
         <div className={s.pHeroText} data-reveal style={d(1)}>
           <h2 className={s.cityJuiceTitle}>{juicePage.h1}</h2>
-          <p className={s.pLead}>{juicePage.lead}</p>
+          <p className={s.pLead}>{cityJuiceLead}</p>
           <ul className={s.pFacts}>
             {juicePage.facts.map(([fn, ft]) => (
               <li key={ft}>

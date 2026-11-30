@@ -13,7 +13,6 @@ SRC = r'D:\обучение\алина\представители'
 OUT = os.path.join(here, '..', 'public', 'img', 'rep', 'lg')
 os.makedirs(OUT, exist_ok=True)
 ZOOM = float(sys.argv[1]) if len(sys.argv) > 1 else 1.65
-# свои кадры: файл → (slug, x0, y0, сторона) в долях ширины/высоты исходника
 # свои кадры (магазины — с вывеской целиком): файл → (slug, x0, y0, сторона) в пикселях исходника
 extra = {
     'IMG_7949.JPG': ('izuminka-kzn', 560, 140, 720),
