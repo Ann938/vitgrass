@@ -3539,16 +3539,22 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
   .cityRow[data-k="1"] .cityCard { padding: u(24); :is(.cityPhoto, .placeIcon) { width: u(180); height: u(180); } .repName { font-size: u(28); } }
 }
 
-// 30.11: список городов на ДВ — без жёлтой капли и без стрелки; при наведении стрелка плавно выезжает
-@include desktop {
+// 30.11: список городов на всех страницах (главная, сок, «рядом», тестовые варианты) — без жёлтой капли;
+// на устройствах с мышью стрелка свёрнута у края и при наведении выезжает, сдвигая аватарки. На тач — стрелка видна всегда.
+.item::before { display: none !important; }
+@media (hover: hover) {
   .item {
-    &::before { display: none; }
     transition: box-shadow 0.3s var(--ease);
-    // 30.11: аватарки у самого края; стрелка свёрнута в ноль и при наведении раскрывается, плавно сдвигая аватарки
     .chev { width: 0; margin-left: u(-16); opacity: 0; transform: translateX(u(8)); transition: width 0.4s var(--ease), margin 0.4s var(--ease), opacity 0.3s var(--ease), transform 0.4s var(--ease); }
-    @media (hover: hover) {
-      &:hover { box-shadow: 0 u(8) u(24) rgba(0, 62, 21, 0.08); .chev { width: u(24); margin-left: 0; opacity: 1; transform: none; color: var(--green); } }
-    }
+    &:hover { box-shadow: 0 u(8) u(24) rgba(0, 62, 21, 0.08); .chev { width: u(24); margin-left: 0; opacity: 1; transform: none; color: var(--green); } }
     &:focus-visible .chev { width: u(24); margin-left: 0; opacity: 1; transform: none; }
   }
+  .dirItem {
+    .chev { width: 0; margin-left: u(-12); opacity: 0; transform: translateX(u(8)); transition: width 0.4s var(--ease), margin 0.4s var(--ease), opacity 0.3s var(--ease), transform 0.4s var(--ease); }
+    &:hover { box-shadow: 0 u(8) u(24) rgba(0, 62, 21, 0.08) !important; .chev { width: u(24); margin-left: 0; opacity: 1; transform: none; } }
+  }
+  .dirList li[data-on] .dirItem .chev { width: u(24); margin-left: 0; opacity: 1; transform: none; }
 }
+
+// 30.11: от представителей до карточки товара — обычный отступ между блоками
+.cityJuice { padding-top: u(144); @include mobile { padding-top: u(80); } }
