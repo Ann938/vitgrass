@@ -3494,8 +3494,9 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 .cityReps { @include container; display: flex; flex-direction: column; gap: u(40); padding-top: u(56); @include mobile { gap: u(28); padding-top: u(36); } }
 .cityGroup { display: flex; flex-direction: column; gap: u(20); }
 .cityGroupTitle { display: flex; align-items: center; gap: u(12); font: 600 u(28) / 1.2 var(--font-display), Georgia, serif; text-transform: uppercase; letter-spacing: 0.04em; color: var(--heading);
-  span { display: grid; place-items: center; min-width: u(34); height: u(34); padding: 0 u(10); border-radius: u(100); background: var(--green); color: var(--yellow); font: 700 u(15) / 1 var(--font-sans), system-ui, sans-serif; letter-spacing: 0; }
-  @include mobile { font-size: u(21); span { min-width: u(28); height: u(28); font-size: u(13); } } }
+  // число — просто цифрой после заголовка, приглушённо
+  span { color: var(--muted); font-weight: 500; }
+  @include mobile { font-size: u(21); } }
 .cityGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: u(16); @include mobile { grid-template-columns: 1fr; gap: u(10); } }
 .cityCard { @include card(24, 20); display: flex; align-items: center; gap: u(16);
   transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
@@ -3513,3 +3514,30 @@ h3.scrHead + .svText { margin-top: u(-12); @include mobile { margin-top: u(-6); 
 .cityJuiceTitle { @include type-h2; color: var(--heading); }
 .cityNear { @include container; @include section;
   ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: u(16) u(22); margin-top: u(32); @include mobile { grid-template-columns: 1fr; gap: u(8); margin-top: u(20); } } }
+
+// 30.11: страница города, ДВ — баннер с карточкой товара справа; представители плитками с крупным фото
+.cityProd { display: none; }
+@include desktop {
+  .cityTop { display: grid; grid-template-columns: minmax(0, 1fr) u(380); gap: u(48); align-items: end; }
+  .cityProd {
+    display: flex; flex-direction: column; overflow: hidden; border-radius: u(28); background: rgba(255, 255, 255, 0.96); color: var(--heading);
+    box-shadow: 0 u(20) u(50) rgba(0, 20, 8, 0.35); transition: transform 0.4s var(--ease);
+    img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    @include hover { &:hover { transform: translateY(u(-4)); } }
+  }
+  .cityProdText { display: flex; flex-direction: column; gap: u(14); padding: u(18) u(22) u(22);
+    > b { font: 600 u(22) / 1.15 var(--font-display), Georgia, serif; text-transform: uppercase; letter-spacing: 0.03em; } }
+  .cityProdFacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: u(8);
+    > span { display: flex; flex-direction: column; gap: u(2); padding: u(10); border-radius: u(14); background: var(--soft); font: 500 u(12) / 1.25 var(--font-sans), system-ui, sans-serif; color: var(--body); }
+    b { font: 600 u(18) / 1.1 var(--font-display), Georgia, serif; font-variant-numeric: lining-nums; color: var(--heading); } }
+  .cityJuice { display: none; }
+  // плитки представителей: фото сверху, имя, телефон/адрес, кнопки внизу
+  .cityGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: u(20); }
+  .cityCard { flex-direction: column; align-items: stretch; gap: u(14); padding: u(14) u(14) u(18); border-radius: u(28);
+    .placeIcon { width: 100%; height: auto; aspect-ratio: 1; border-radius: u(20); svg { width: u(56); height: u(56); } }
+    .repName { font-size: u(20); }
+  }
+  .cityPhoto, .cityCard[data-place] .cityPhoto { width: 100%; height: auto; aspect-ratio: 1; border-radius: u(20); }
+  .cityWho { padding: 0 u(6); flex: 1; }
+  .cityBtns { padding: 0 u(4); .repChip { flex: 1; justify-content: center; } }
+}

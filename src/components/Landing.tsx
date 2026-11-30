@@ -3160,10 +3160,25 @@ function CityPage({ city }: { city: City }) {
           <h1>Сок витграсс в {city.loc}</h1>
           <p>
             {n
-              ? `Свяжитесь с представителем — он подскажет стоимость и привезёт вам свежий сок ростков пшеницы с нашей семейной фермы. В ${city.loc} — ${who}.`
+              ? `Свяжитесь с представителем — он подскажет стоимость и привезёт вам свежий сок ростков пшеницы. В ${city.loc} — ${who}.`
               : `Представитель в ${city.loc} скоро появится — позвоните Алине, она подскажет, как получить сок.`}
           </p>
         </div>
+        {/* ДВ: карточка товара справа в баннере — что именно привезёт представитель */}
+        <a href={`${base}/${juicePage.slug}/`} className={s.cityProd} data-reveal style={d(1)}>
+          <img src={src(juicePage.imgs[0])} alt={juicePage.h1} />
+          <span className={s.cityProdText}>
+            <b>{juicePage.h1}</b>
+            <span className={s.cityProdFacts}>
+              {juicePage.facts.map(([fn, ft]) => (
+                <span key={ft}>
+                  <b>{fn}</b>
+                  {ft}
+                </span>
+              ))}
+            </span>
+          </span>
+        </a>
       </section>
 
       {n > 0 && (
@@ -3189,7 +3204,7 @@ function CityPage({ city }: { city: City }) {
       )}
 
       {/* о соке — блоки со страницы замороженного сока */}
-      <section className={s.pHero} id="juice">
+      <section className={`${s.pHero} ${s.cityJuice}`} id="juice">
         <PGallery imgs={juicePage.imgs} alt={juicePage.h1} />
         <div className={s.pHeroText} data-reveal style={d(1)}>
           <h2 className={s.cityJuiceTitle}>{juicePage.h1}</h2>
@@ -3202,11 +3217,6 @@ function CityPage({ city }: { city: City }) {
               </li>
             ))}
           </ul>
-          <div className={s.pBuy}>
-            <a href={`${base}/${juicePage.slug}/`} className={s.btnPrimary}>
-              Подробнее о соке
-            </a>
-          </div>
         </div>
       </section>
 
