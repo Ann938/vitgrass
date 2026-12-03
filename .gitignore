@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 *.tsbuildinfo
 _ref/
+
+# доступ к хостингу
+.env.host
