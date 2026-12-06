@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Шрифт под логотип BODAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Brygada+1918:wght@500;600;700&family=Vollkorn:wght@500;600;700&family=Alegreya:wght@500;700&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:wght@500;600;700&family=Noto+Serif+Display:wght@500;600&family=Forum&family=Literata:opsz,wght@7..72,500;7..72,600&family=Old+Standard+TT:wght@400;700&family=Commissioner:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--green:#003e15;--soft:#e7ede6;--ink:#1d1d1b;--muted:#5f6b63;--yellow:#ffed00}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Commissioner,system-ui,sans-serif;background:#f2f2f2;color:var(--ink);padding:48px 16px}
+main{max-width:1200px;margin:0 auto}
+h1.top{font:500 40px/1.1 Commissioner,sans-serif;color:var(--green)}
+.lead{margin-top:10px;color:var(--muted);max-width:760px}
+.logo-ref{margin:28px 0 8px;display:flex;align-items:center;gap:16px;background:#fff;border-radius:24px;padding:20px 24px}
+.logo-ref img{height:56px}
+.logo-ref span{color:var(--muted);font-size:14px}
+.card{background:#fff;border-radius:28px;padding:28px;margin-top:16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.name{font:500 14px/1.3 Commissioner,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font:500 13px Commissioner;margin-right:10px}
+.top3{margin-left:8px;padding:3px 10px;border-radius:99px;background:var(--yellow);color:var(--green);font-style:normal;letter-spacing:0;text-transform:none}
+.why{font-size:14px;color:var(--muted);max-width:520px}
+.cmp{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin:20px 0 18px;padding:16px 20px;border-radius:18px;background:var(--soft)}
+.cmp img{height:44px}
+.cmp b{font-size:52px;line-height:1;color:var(--green);letter-spacing:.01em;font-weight:inherit}
+.h1{font-size:54px;line-height:1.05;color:var(--green)}
+.h2{font-size:36px;line-height:1.1;color:var(--green);margin-top:14px}
+.p{margin-top:10px;font:400 17px/1.5 Commissioner,sans-serif;color:var(--ink);max-width:640px}
+.hero{margin-top:18px;border-radius:22px;padding:28px;background:linear-gradient(120deg,#0b3a1c,#1f5c2f);color:#fff}
+.hero .h1{color:#fff;font-size:44px}
+.hero .p{color:rgba(255,255,255,.85)}
+.btn{display:inline-flex;margin-top:16px;height:52px;align-items:center;padding:0 28px;border-radius:99px;background:var(--yellow);color:var(--green);font:500 16px Commissioner}
+@media (max-width:700px){.cmp{grid-template-columns:1fr}.cmp b{font-size:40px}.h1{font-size:38px}.hero .h1{font-size:32px}.h2{font-size:28px}}
+</style>
+</head>
+<body><main>
+<h1 class="top">Шрифт заголовков под логотип BODAI</h1>
+<p class="lead">У логотипа — классическая антиква: засечки клином со скруглением, средний контраст, плотные штрихи, широкая «О». Ниже — шрифты с кириллицей, близкие по характеру. Заголовки — антиква, обычный текст и кнопки остаются Commissioner из брендбука. Lora, Playfair и Prata (уже смотрели) сюда не включены.</p>
+<div class="logo-ref"><img src="../img/bodai/name.png" alt="Логотип BODAI"><span>оригинал логотипа — сравнивайте строку «BODAI» в каждом варианте</span></div>
+<div id="list"></div>
+</main>
+<script>
+const fonts = [
+  ["Noto Serif Display", 600, "Ближе всего к логотипу: широкая «О», контраст, лёгкие засечки клином, прописные почти один в один. Строгая, «журнальная».", 1],
+  ["EB Garamond", 600, "Классический Гарамон — той же породы, что логотип, чуть мягче и теплее. Благородно, немного книжно.", 1],
+  ["Cormorant Garamond", 700, "Высокий контраст и тонкие засечки — самый «премиальный»; для крупных заголовков отлично, мелко тонковат.", 1],
+  ["Old Standard TT", 700, "Старая русская типографика XIX века: контрастная, с характером; кириллица особенно красивая.", 0],
+  ["Brygada 1918", 600, "Клиновидные засечки, плотный тёплый штрих; уже и тяжелее логотипа.", 0],
+  ["Vollkorn", 600, "Плотная «хлебная» антиква — земная, под ферму и зерно; тяжелее логотипа.", 0],
+  ["Literata", 600, "Современная книжная антиква: крепкая, очень читаемая, без декоративности.", 0],
+  ["Alegreya", 700, "Каллиграфичная, «ручная», дружелюбная — характернее логотипа.", 0],
+  ["Forum", 400, "Римские капители, как в надписях; строчные проще, один тонкий вес.", 0],
+];
+const list = document.getElementById("list");
+fonts.forEach(([f, w, why, top], i) => {
+  const ff = `'${f}', serif`;
+  list.insertAdjacentHTML("beforeend", `
+  <section class="card">
+    <div class="head"><p class="name"><span class="num">${i + 1}</span>${f} · ${w}${top ? ' <em class="top3">ближе к логотипу</em>' : ""}</p><p class="why">${why}</p></div>
+    <div class="cmp"><img src="../img/bodai/name.png" alt=""><b style="font-family:${ff};font-weight:${w}">BODAI</b></div>
+    <p class="h1" style="font-family:${ff};font-weight:${w}">Витграсс — забота о своём здоровье</p>
+    <p class="h2" style="font-family:${ff};font-weight:${w}">Почему выбирают нас</p>
+    <p class="p">Замороженный сок из ростков пшеницы — привезёт представитель в вашем городе. Обычный текст остаётся шрифтом брендбука Commissioner.</p>
+    <div class="hero"><p class="h1" style="font-family:${ff};font-weight:${w}">Цельнозерновая мука с наших полей</p><p class="p">Из отборного зерна на мельнице по старинной технологии.</p><span class="btn">Выбрать город</span></div>
+  </section>`);
+});
+</script>
+</body></html>
