@@ -1,3 +1,4 @@
+@use "sass:math";
 @use "styles/core" as *;
 
 // ---------- общее ----------
@@ -3105,10 +3106,30 @@ li:last-child > .pJNum { background: var(--yellow); }
 .scrFrameLink { position: absolute; inset: 0; z-index: 1; }
 .scrCount { z-index: 2; }
 .scrMobWrap { position: relative; display: none; @include mobile { display: block; } }
+$product-arrow-step: 520ms;
+$product-arrow-cycle: (4 * $product-arrow-step) + 12s;
+
 .goText {
   display: inline-flex; align-items: center; gap: u(6); color: var(--green); font: 600 u(16) / 1 var(--font-sans), system-ui, sans-serif; white-space: nowrap;
   svg { width: u(18); height: u(18); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
   @include hover { &:hover svg { transform: translateX(u(4)); } }
+  @include mobile {
+    @media (prefers-reduced-motion: no-preference) {
+      svg {
+        animation: productArrowNudge $product-arrow-cycle cubic-bezier(0.37, 0, 0.63, 1) 180ms infinite paused;
+      }
+      &[data-in-view] svg { animation-play-state: running; }
+    }
+  }
+}
+@keyframes productArrowNudge {
+  from,
+  #{math.percentage(math.div(2 * $product-arrow-step, $product-arrow-cycle))},
+  #{math.percentage(math.div(4 * $product-arrow-step, $product-arrow-cycle))},
+  to { transform: translateX(0); }
+
+  #{math.percentage(math.div($product-arrow-step, $product-arrow-cycle))},
+  #{math.percentage(math.div(3 * $product-arrow-step, $product-arrow-cycle))} { transform: translateX(u(4)); }
 }
 .scrActs { align-items: center; > .goText { width: auto; margin-left: u(12); } }
 .scrActs .goText { @include mobile { grid-column: 1 / -1; justify-self: center; margin: u(4) 0 0; } }
