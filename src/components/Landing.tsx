@@ -427,6 +427,33 @@ function PartnerTile() {
   );
 }
 
+function ProductDetailsLink({ href, name }: { href?: string; name: string }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const link = ref.current;
+    if (!link) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.intersectionRatio >= 0.95);
+    }, { threshold: 0.95 });
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, [href]);
+
+  if (!href) return null;
+
+  return (
+    <div className={s.goFactLink}>
+      <a ref={ref} href={href} className={s.goText} data-in-view={inView || undefined} aria-label={`${name}: о товаре`}>
+        О товаре
+        <Ico n="arrow-right" />
+      </a>
+    </div>
+  );
+}
+
 // вариант 5: скролл-сцена — слева закреплённое фото меняется, справа описания продуктов (на МВ — обычный список)
 function ScrollShow({ items }: { items: ShowP[] }) {
   const [act, setAct] = useState(0);
@@ -483,14 +510,7 @@ function ScrollShow({ items }: { items: ShowP[] }) {
                     <dd>{x}</dd>
                   </div>
                 ))}
-                {about(p) && (
-                  <div className={s.goFactLink}>
-                    <a href={about(p)} className={s.goText} aria-label={`${p.name}: о товаре`}>
-                      О товаре
-                      <Ico n="arrow-right" />
-                    </a>
-                  </div>
-                )}
+                <ProductDetailsLink href={about(p)} name={p.name} />
               </dl>
             )}
             <div className={s.scrActs}>
