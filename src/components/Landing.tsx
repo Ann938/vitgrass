@@ -1174,7 +1174,16 @@ function colPos(i: number, n: number): CSSProperties {
 function CityItem({ city, onOpen, pos }: { city: City; onOpen: (c: City) => void; pos?: CSSProperties }) {
   return (
     <li data-fly-row="" style={pos}>
-      <button type="button" className={s.item} onClick={() => onOpen(city)}>
+      <a
+        href={`${base}/gorod/${citySlug(city.name)}/`}
+        className={s.item}
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          event.preventDefault();
+          onOpen(city);
+        }}
+      >
         <span>{city.name}</span>
         <CityAvas city={city} />
         {!city.reps.length && (
@@ -1183,7 +1192,7 @@ function CityItem({ city, onOpen, pos }: { city: City; onOpen: (c: City) => void
           </i>
         )}
         <Chevron />
-      </button>
+      </a>
     </li>
   );
 }
