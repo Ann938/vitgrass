@@ -3107,7 +3107,7 @@ li:last-child > .pJNum { background: var(--yellow); }
 .scrCount { z-index: 2; }
 .scrMobWrap { position: relative; display: none; @include mobile { display: block; } }
 $product-arrow-step: 520ms;
-$product-arrow-cycle: (4 * $product-arrow-step) + 12s;
+$product-arrow-cycle: (4 * $product-arrow-step) + 7s;
 
 .goText {
   display: inline-flex; align-items: center; gap: u(6); color: var(--green); font: 600 u(16) / 1 var(--font-sans), system-ui, sans-serif; white-space: nowrap;
