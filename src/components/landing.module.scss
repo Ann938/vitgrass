@@ -1505,6 +1505,7 @@ button.item { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   @media (hover: hover) { &:hover { text-decoration-color: currentColor; > span { background: var(--green); } img { filter: brightness(0) invert(1); } } }
 }
 .repName { font: 600 u(18) / u(24) var(--font-sans), system-ui, sans-serif; color: var(--heading); }
+.repName > a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
 .repSub { white-space: pre-line; margin-top: u(2); font: 500 u(14) / u(20) var(--font-sans), system-ui, sans-serif; color: var(--muted); }
 .repPhoto {
   flex: none;

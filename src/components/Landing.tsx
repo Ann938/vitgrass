@@ -1681,10 +1681,11 @@ function RepWho({ r, btn }: { r: Rep; btn?: boolean }) {
 const isPlace = (r: Rep) => !!r.place || /^(Магазин|Экомаркет|Офис|Фитнес|Аптека)/.test(r.name || "");
 function PlaceWho({ r, btn }: { r: Rep; btn?: boolean }) {
   const title = r.place || r.name || "Магазин";
+  const heading = <p className={s.repName}>{r.website ? <A href={r.website}>{title}</A> : title}</p>;
   if (r.showPhone && r.phone) {
     return (
       <div>
-        <p className={s.repName}>{title}</p>
+        {heading}
         <p className={s.repSub}>{fmt(r.phone)}</p>
       </div>
     );
@@ -1692,7 +1693,7 @@ function PlaceWho({ r, btn }: { r: Rep; btn?: boolean }) {
   // 28.11: как карточка человека — две строки: название и адрес; без адреса — телефон
   return (
     <div>
-      <p className={s.repName}>{title}</p>
+      {heading}
       {/* без адреса — «имя · телефон» (Фитнес-клуб XFIT · Фарида) */}
       {!(r.note || r.map) && (r.phone || r.place) && <p className={s.repSub}>{[r.place ? r.name : "", r.phone ? fmt(r.phone) : ""].filter(Boolean).join(" · ")}</p>}
       {(r.note || r.map) && (
