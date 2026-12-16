@@ -238,7 +238,7 @@ export const advantages = {
 // place — магазин/клуб: в окне заголовком, имя — под ним через «·»; phone — для звонка и MAX (тот же номер); ig — ник в Instagram; vk — ссылка ВКонтакте; note — адрес магазина.
 // loc — город в предложном падеже для заголовка «Заказать в …».
 // map — адрес для кнопки «Маршрут» (открывает Яндекс Карты), у магазинов
-export type Rep = { place?: string; name?: string; ig?: string; phone?: string; note?: string; vk?: string; photo?: string; map?: string };
+export type Rep = { place?: string; name?: string; ig?: string; phone?: string; showPhone?: boolean; note?: string; vk?: string; photo?: string; map?: string };
 export type City = { name: string; loc: string; reps: Rep[] };
 
 const elmiraKazanNurlat: Rep = { name: "Эльмира", ig: "vitgrass_kazan_nurlat", phone: "79053711104", photo: "/img/rep/elmira-kzn.webp" };
@@ -262,7 +262,7 @@ export const cities = {
     { name: "Кукмор", loc: "Кукморе", reps: [{ name: "Гелюся", ig: "zalyalieva_gelusa", phone: "79600455883", photo: "/img/rep/gelusya-kukmor.webp" }] },
     { name: "Лениногорск", loc: "Лениногорске", reps: [{ ig: "vitgrass_leninogorsk", phone: "79172420676", photo: "/img/rep/lyucia-bug.webp" }] },
     { name: "Москва", loc: "Москве", reps: [{ name: "Анастасия", ig: "moscow.vitgrass", phone: "79872218777", photo: "/img/rep/anastasia-msk.webp" }, { name: "Анастасия", ig: "greenliverussia", phone: "79139878776", photo: "/img/rep/anastasia-nsk.webp" }, { name: "Алина", ig: "izuminka_v_kzn", phone: "79520327179", photo: "/img/rep/alina-msk.webp" }] },
-    { name: "Набережные Челны", loc: "Набережных Челнах", reps: [{ place: "Экомаркет «Брусника»", name: "Алеся", ig: "ecobrusnika_nch", phone: "79172360678", note: "пр. Сююмбике, д. 29, ТЦ «Апельсин», 1 этаж", map: "Набережные Челны, проспект Сююмбике, 29", photo: "/img/rep/brusnika-nch.webp" }] },
+    { name: "Набережные Челны", loc: "Набережных Челнах", reps: [{ place: "Экомаркет «Брусника»", name: "Алеся", ig: "ecobrusnika_nch", phone: "79172360678", showPhone: true, note: "пр. Сююмбике, д. 29, ТЦ «Апельсин», 1 этаж", map: "Набережные Челны, проспект Сююмбике, 29", photo: "/img/rep/brusnika-nch.webp" }] },
     { name: "Нижнекамск", loc: "Нижнекамске", reps: [{ name: "Лилия", ig: "lilya_vitgrass", phone: "79518936214", photo: "/img/rep/liliya-nk.webp" }] },
     { name: "Новосибирск", loc: "Новосибирске", reps: [{ name: "Анастасия", ig: "greenliverussia", phone: "79139878776", photo: "/img/rep/anastasia-nsk.webp" }] },
     { name: "Нурлат", loc: "Нурлате", reps: [{ name: "Ольга", ig: "vitgrass_nurlat", phone: "79375713530", photo: "/img/rep/olga-nurlat.webp" }, elmiraKazanNurlat] },
