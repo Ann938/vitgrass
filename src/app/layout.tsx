@@ -43,7 +43,9 @@ export const metadata: Metadata = {
   title: site.title,
   description,
   alternates: { canonical: "/" },
-  icons: { icon: `${base}/img/bodai/mark.png` },
+  icons: {
+    icon: { url: `${base}/img/bodai/favicon-128.png`, sizes: "128x128", type: "image/png" },
+  },
   openGraph: { title: site.title, description, type: "website", locale: "ru_RU", siteName: "BODAI", url: "/", images: [{ url: "/og/home.jpg", width: 1200, height: 630 }] },
 };
 
