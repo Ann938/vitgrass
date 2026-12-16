@@ -1682,6 +1682,7 @@ const isPlace = (r: Rep) => !!r.place || /^(Магазин|Экомаркет|О
 function PlaceWho({ r, btn }: { r: Rep; btn?: boolean }) {
   const title = r.place || r.name || "Магазин";
   const heading = <p className={s.repName}>{r.website ? <A href={r.website}>{title}</A> : title}</p>;
+  const multilineAddress = r.note?.includes("\n") || undefined;
   if (r.showPhone && r.phone) {
     return (
       <div>
@@ -1697,13 +1698,13 @@ function PlaceWho({ r, btn }: { r: Rep; btn?: boolean }) {
       {/* без адреса — «имя · телефон» (Фитнес-клуб XFIT · Фарида) */}
       {!(r.note || r.map) && (r.phone || r.place) && <p className={s.repSub}>{[r.place ? r.name : "", r.phone ? fmt(r.phone) : ""].filter(Boolean).join(" · ")}</p>}
       {(r.note || r.map) && (
-        <p className={s.repSub}>
+        <p className={s.repSub} data-address-multiline={multilineAddress}>
           {r.map && !btn ? ( /* 30.11: адрес со значком-меткой у всех, у кого есть маршрут (и без телефона — «БиоМир») */
             <A href={mapHref(r.map)} className={s.repAddrLink} title="Открыть маршрут">
               <span>
                 <img src={routeIcon} alt="" width={16} height={16} />
               </span>
-              {r.note || "Маршрут"}
+              <span>{r.note || "Маршрут"}</span>
             </A>
           ) : (
             r.note || null
@@ -1759,18 +1760,21 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
     const measure = () => {
       const el = grid.current;
       if (!el) return;
-      const cols = n > 1 && window.matchMedia("(min-width: 1024px)").matches ? 2 : 1;
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const cols = n > 1 && desktop ? 2 : 1;
       // ряды считаем внутри каждой группы (представители / где купить)
       const res: boolean[] = [];
       el.querySelectorAll<HTMLElement>("[data-group]").forEach((g) => {
         const cards = Array.from(g.querySelectorAll<HTMLElement>("[data-rep]"));
+        const keepSide = cards.map((card) => desktop && card.querySelector("[data-address-multiline]") !== null);
         // замеряем в положении «кнопка справа»: data-stack временно снимаем и сразу возвращаем
         const prev = cards.map((c) => c.getAttribute("data-stack"));
         cards.forEach((c) => c.removeAttribute("data-stack"));
-        const wraps = cards.map((c) => {
+        const wraps = cards.map((c, i) => {
+          if (keepSide[i]) return false;
           // 30.11: на ДВ кнопки справа; вниз — только если справа не помещаются
           // (колонке текста остаётся меньше 170px или слово в ней не влезает). Замер — в положении «справа».
-          if (window.matchMedia("(min-width: 1024px)").matches) {
+          if (desktop) {
             const who = c.querySelector<HTMLElement>(`.${s.repWho}`);
             const txt = c.querySelector<HTMLElement>(`.${s.repWho} > div`);
             if (!who || !txt) return false;
@@ -1785,7 +1789,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
           return Array.from(c.querySelectorAll<HTMLElement>("p")).some((t) => t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
         });
         cards.forEach((c, i) => prev[i] !== null && c.setAttribute("data-stack", prev[i]!));
-        wraps.forEach((_, i) => res.push(wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
+        wraps.forEach((_, i) => res.push(!keepSide[i] && wraps.slice(i - (i % cols), i - (i % cols) + cols).some(Boolean)));
       });
       setStack(res);
     };
