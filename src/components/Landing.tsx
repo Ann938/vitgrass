@@ -1345,7 +1345,7 @@ function RepCardsInline({ city }: { city: City }) {
                     <span className={s.chipTxt}>Позвонить</span>
                   </a>
                 )}
-                {r.map && !r.phone && (
+                {r.map && (!r.phone || r.showPhone) && (
                   <A href={mapHref(r.map)} className={s.repChip}>
                     <img src={routeIcon} alt="" width={24} height={24} />
                     <span className={s.chipTxt}>Маршрут</span>
@@ -1681,6 +1681,14 @@ function RepWho({ r, btn }: { r: Rep; btn?: boolean }) {
 const isPlace = (r: Rep) => !!r.place || /^(Магазин|Экомаркет|Офис|Фитнес|Аптека)/.test(r.name || "");
 function PlaceWho({ r, btn }: { r: Rep; btn?: boolean }) {
   const title = r.place || r.name || "Магазин";
+  if (r.showPhone && r.phone) {
+    return (
+      <div>
+        <p className={s.repName}>{title}</p>
+        <p className={s.repSub}>{fmt(r.phone)}</p>
+      </div>
+    );
+  }
   // 28.11: как карточка человека — две строки: название и адрес; без адреса — телефон
   return (
     <div>
@@ -1851,7 +1859,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                           )}
                           {r.map && (
                             // 30.11: звонок + адрес — на МВ второй кнопкой «Маршрут» (data-mob, на ДВ скрыта — там метка у адреса)
-                            <A href={mapHref(r.map)} className={s.repChip} data-mob={r.phone ? "" : undefined}>
+                            <A href={mapHref(r.map)} className={s.repChip} data-mob={r.phone && !r.showPhone ? "" : undefined}>
                               <img src={routeIcon} alt="" width={24} height={24} />
                               <span className={s.chipTxt}>Маршрут</span>
                             </A>
