@@ -36,8 +36,10 @@ const description = site.description.replace("{N}", String(cities.items.length))
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  // черновик на GitHub Pages не индексируется
-  robots: process.env.PAGES_EXPORT === "1" ? { index: false, follow: false } : undefined,
+  robots:
+    process.env.PAGES_EXPORT === "1" && process.env.SITE_INDEXABLE !== "1"
+      ? { index: false, follow: false }
+      : undefined,
   title: site.title,
   description,
   alternates: { canonical: "/" },
