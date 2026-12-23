@@ -42,7 +42,8 @@ const FlyReps = createContext(false);
 type PageMenu = { slug: string; links: { label: string; id: string }[] };
 const PageNav = createContext<PageMenu | null>(null);
 // адрес сайта для разметки (как в layout)
-const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "https://vitgrassalina.ru";
+const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || "https://bodai-vitgrass.ru").replace(/\/+$/, "");
+const seoUrl = (p: string) => new URL(p, `${SITE_ORIGIN}/`).href;
 const homeHref = (h: string, home: boolean) => (home || !h.startsWith("#") ? h : `${base}/${h === "#top" ? "" : h}`);
 const d = (i: number) => ({ "--d": i }) as CSSProperties;
 const ext = (href: string) => /^https?:/.test(href);
@@ -2214,37 +2215,11 @@ function Footer() {
 // ---------- страница товара «Замороженный сок» (/sok-vitgrass) ----------
 // Структура: крошки → первый экран товара → что такое → от зерна до пользы → свойства → как принимать →
 // разморозка → сок или капсулы → где купить (города с окнами представителей) → вопросы → отзывы → другие продукты.
-// Для поиска: один h1, заголовки h2 по смыслу, JSON-LD Product + FAQPage + BreadcrumbList.
+// Для поиска: один h1, заголовки h2 по смыслу, JSON-LD WebPage + FAQPage + BreadcrumbList.
 const plain = (l: string) => l.replace(/\*\*/g, "").replace(/^- /, "").replace(/\[(.+?)\]\((.+?)\)/g, "$1");
 function JuiceLd() {
-  const url = `${base}/${juicePage.slug}/`;
-  const ld = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: juicePage.h1,
-      description: juicePage.seo.description,
-      image: juicePage.imgs.map((i) => src(i)),
-      brand: { "@type": "Brand", name: "BODAI" },
-      category: "Сок ростков пшеницы",
-      url,
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.map(plain).join(" ") } })),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Главная", item: `${base}/` },
-        { "@type": "ListItem", position: 2, name: "Продукция", item: `${base}/#products` },
-        { "@type": "ListItem", position: 3, name: juicePage.crumb },
-      ],
-    },
-  ];
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
+  const j = juicePage;
+  return <ProductPageLd name={j.h1} desc={j.seo.description} imgs={j.imgs} slug={j.slug} crumb={j.crumb} faqItems={faq.items} />;
 }
 
 // значки страниц товаров — Iconsax (ключи из content.ts)
@@ -2487,22 +2462,37 @@ function ToTop() {
   );
 }
 
-// разметка товара для поиска — общая
-function ProductLd({ name, desc, imgs, slug, crumb, category, faqItems }: { name: string; desc: string; imgs: string[]; slug: string; crumb: string; category: string; faqItems: { q: string; a: string[] }[] }) {
+// Разметка страницы товара для поиска. Product включим, когда есть подтверждённые
+// цены либо оценки именно этого товара: общие отзывы и переменные цены не подходят.
+function ProductPageLd({ name, desc, imgs, slug, crumb, faqItems }: { name: string; desc: string; imgs: string[]; slug: string; crumb: string; faqItems: { q: string; a: string[] }[] }) {
+  const url = seoUrl(`/${slug}/`);
+  const images = imgs.filter((i) => !i.endsWith(".mp4")).map(seoUrl);
   const ld = [
-    { "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs.filter((i) => !i.endsWith(".mp4")).map((i) => src(i)), /* 30.11: видео в галерее — не в image */ brand: { "@type": "Brand", name: "BODAI" }, category, url: `${base}/${slug}/` },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      name,
+      description: desc,
+      url,
+      inLanguage: "ru",
+      image: images,
+      about: { "@type": "Thing", name },
+      isPartOf: { "@id": seoUrl("/#site") },
+      publisher: { "@id": seoUrl("/#org") },
+    },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqItems.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a.map(plain).join(" ") } })) },
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Главная", item: `${base}/` },
-        { "@type": "ListItem", position: 2, name: "Продукция", item: `${base}/#products` },
-        { "@type": "ListItem", position: 3, name: crumb },
+        { "@type": "ListItem", position: 1, name: "Главная", item: seoUrl("/") },
+        { "@type": "ListItem", position: 2, name: "Продукция", item: seoUrl("/#products") },
+        { "@type": "ListItem", position: 3, name: crumb, item: url },
       ],
     },
   ];
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />;
 }
 
 const Eyebrow = ({ text }: { text: string }) => (
@@ -2694,7 +2684,7 @@ function CapsPage() {
   const caps = products.items.find((p) => "page" in p && p.page === c.slug) as unknown as { shops: Shop[] };
   return (
     <>
-      <ProductLd name={c.h1} desc={c.seo.description} imgs={c.imgs} slug={c.slug} crumb={c.crumb} category="Сок ростков пшеницы сублимированный" faqItems={c.faq.items} />
+      <ProductPageLd name={c.h1} desc={c.seo.description} imgs={c.imgs} slug={c.slug} crumb={c.crumb} faqItems={c.faq.items} />
       <nav className={s.crumbs} aria-label="Хлебные крошки">
         <a href={`${base}/`}>Главная</a>
         <span aria-hidden="true">/</span>
@@ -2910,33 +2900,7 @@ export function ProductJuice() {
 // ---------- страница товара «Мука из фиолетовой пшеницы» (/muka-fioletovaya) ----------
 function FlourLd() {
   const f = flourPage;
-  const ld = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: f.h1,
-      description: f.seo.description,
-      image: f.imgs.map((i) => src(i)),
-      brand: { "@type": "Brand", name: "BODAI" },
-      category: "Мука цельнозерновая",
-      url: `${base}/${f.slug}/`,
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: f.faq.items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a.map(plain).join(" ") } })),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Главная", item: `${base}/` },
-        { "@type": "ListItem", position: 2, name: "Продукция", item: `${base}/#products` },
-        { "@type": "ListItem", position: 3, name: f.crumb },
-      ],
-    },
-  ];
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />;
+  return <ProductPageLd name={f.h1} desc={f.seo.description} imgs={f.imgs} slug={f.slug} crumb={f.crumb} faqItems={f.faq.items} />;
 }
 
 // галерея товара: большое фото + превью, смена кадра с плавным появлением

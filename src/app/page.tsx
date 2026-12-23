@@ -5,7 +5,7 @@ import { links } from "@/content";
 // 28.11: витрина продуктов — вариант 5 (скролл-сцена), в составе — фото Алины; прежняя главная — /staraya-glavnaya
 // 29.11: заголовки EB Garamond заглавными (caps), как логотип
 // 29.11 SEO: разметка организации и сайта (JSON-LD) — бренд, логотип, телефон, соцсети в выдаче
-const SITE = process.env.SITE_URL || "https://vitgrassalina.ru";
+const SITE = (process.env.SITE_URL || "https://bodai-vitgrass.ru").replace(/\/+$/, "");
 const ld = {
   "@context": "https://schema.org",
   "@graph": [

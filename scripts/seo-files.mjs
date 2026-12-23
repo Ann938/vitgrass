@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const [, , dir = "public", flag] = process.argv;
-const SITE = (process.env.SITE_URL || "https://vitgrassalina.ru").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://bodai-vitgrass.ru").replace(/\/$/, "");
 // страницы для поиска; черновики (/test-*, /font*, /vitrina-* и т. п.) — закрыты
 const PAGES = [
   ["/", "weekly", "1"],

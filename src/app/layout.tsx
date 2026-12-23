@@ -31,7 +31,7 @@ const prata = Prata({ variable: "--font-prata", subsets: ["latin", "cyrillic"], 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 // 29.11 SEO: абсолютные ссылки (canonical, og:image) — от адреса будущего домена
-const SITE = process.env.SITE_URL || "https://vitgrassalina.ru";
+const SITE = (process.env.SITE_URL || "https://bodai-vitgrass.ru").replace(/\/+$/, "");
 const description = site.description.replace("{N}", String(cities.items.length));
 
 export const metadata: Metadata = {

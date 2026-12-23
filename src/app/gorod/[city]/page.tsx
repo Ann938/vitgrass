@@ -14,8 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const { city } = await params;
   const c = byslug(city);
   if (!c) return {};
-  const title = `Сок витграсс в ${c.loc} — где купить | BODAI`;
-  const description = `Где купить сок ростков пшеницы (витграсс) в ${c.loc}: телефоны представителей${c.reps.some((r) => r.note || r.map) ? " и адреса магазинов" : ""}. Свежий замороженный сок с семейной фермы BODAI.`;
+  const title = `Купить сок витграсс в ${c.loc} | BODAI`;
+  const person = (r: (typeof c.reps)[number]) => !r.place && !/^(Магазин|Экомаркет|Офис|Фитнес|Аптека)/.test(r.name || "");
+  const names = [...new Set(c.reps.filter(person).map((r) => r.name).filter(Boolean))];
+  const contacts = names.length
+    ? `${names.length === 1 ? "Представитель" : "Представители"}: ${names.slice(0, 2).join(", ")}${names.length > 2 ? " и другие" : ""}.`
+    : c.reps.some((r) => person(r) && r.phone) ? "Телефон представителя." : "";
+  const stores = c.reps.some((r) => r.note || r.map) ? " Адреса точек продаж." : "";
+  const description = `Купить замороженный сок витграсс в ${c.loc}. ${contacts}${stores} Уточните стоимость, наличие и условия получения.`.replace(/ +/g, " ");
   const url = `/gorod/${city}/`;
   return {
     title,

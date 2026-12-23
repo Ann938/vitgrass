@@ -9,4 +9,4 @@ Disallow: /karta/
 Disallow: /staraya-glavnaya/
 Disallow: /vitrina-
 
-Sitemap: https://vitgrassalina.ru/sitemap.xml
+Sitemap: https://bodai-vitgrass.ru/sitemap.xml
