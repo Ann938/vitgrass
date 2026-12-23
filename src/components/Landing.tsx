@@ -205,7 +205,17 @@ function Hero() {
   const [i, setI] = useState(0);
   const bar = useRef<HTMLSpanElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
-  const go = useCallback((n: number) => setI((n + slides.length) % slides.length), []);
+  // Сначала загружается только активный ролик. Следующий готовим,
+  // когда первый уже воспроизводится и имеет достаточный запас буфера.
+  const [prepared, setPrepared] = useState<number[]>([0]);
+  const prepare = useCallback((n: number) => {
+    setPrepared((prev) => prev.includes(n) ? prev : [...prev, n]);
+  }, []);
+  const go = useCallback((n: number) => {
+    const next = (n + slides.length) % slides.length;
+    prepare(next);
+    setI(next);
+  }, [prepare]);
   // версию ролика выбираем в JS: Safari не понимает media у <source> для видео
   const [mobile, setMobile] = useState<boolean | null>(null);
   useEffect(() => setMobile(window.matchMedia("(max-width: 1023px)").matches), []);
@@ -246,25 +256,44 @@ function Hero() {
       }}
     >
       <div className={s.heroMedia} aria-hidden="true">
-        {slides.map((sl, k) => (
-          <div key={k} className={s.heroSlide} data-on={k === i || undefined}>
-            {mobile !== null ? (
-              <video
-                ref={(el) => {
-                  videos.current[k] = el;
-                }}
-                src={src(mobile ? sl.videoMobile : sl.video)}
-                poster={src(mobile ? sl.posterMobile : sl.poster)}
-                muted
-                playsInline
-                disablePictureInPicture
-                preload={k === i ? "auto" : "metadata"}
-              />
-            ) : (
-              <img src={src(sl.poster)} alt="" fetchPriority={k === 0 ? "high" : "low"} />
-            )}
-          </div>
-        ))}
+        {slides.map((sl, k) => {
+          const loaded = k === i || prepared.includes(k);
+          return (
+            <div key={k} className={s.heroSlide} data-on={k === i || undefined}>
+              {mobile !== null ? (
+                <video
+                  ref={(el) => {
+                    videos.current[k] = el;
+                  }}
+                  src={loaded ? src(mobile ? sl.videoMobile : sl.video) : undefined}
+                  poster={loaded ? src(mobile ? sl.posterMobile : sl.poster) : undefined}
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  preload={loaded ? "auto" : "none"}
+                  onTimeUpdate={(e) => {
+                    if (k !== i) return;
+                    const next = (k + 1) % slides.length;
+                    const v = e.currentTarget;
+                    if (prepared.includes(next) || v.currentTime < 4 || !Number.isFinite(v.duration)) return;
+                    const buffered = v.buffered;
+                    for (let b = 0; b < buffered.length; b++) {
+                      if (buffered.start(b) <= v.currentTime && buffered.end(b) >= Math.min(v.duration, v.currentTime + 6)) {
+                        prepare(next);
+                        break;
+                      }
+                    }
+                  }}
+                />
+              ) : k === i ? (
+                <picture style={{ display: "block", width: "100%", height: "100%" }}>
+                  <source media="(max-width: 1023px)" srcSet={src(sl.posterMobile)} />
+                  <img src={src(sl.poster)} alt="" fetchPriority="high" />
+                </picture>
+              ) : null}
+            </div>
+          );
+        })}
       </div>
       <div className={s.heroContent}>
         <div className={s.heroInfo}>
@@ -392,7 +421,7 @@ function PartnerBanner() {
   const pp = products.items.find((y) => y.name.startsWith("Хотите")) as unknown as { img: string; href: string };
   return (
     <div className={s.svPartner} data-reveal>
-      <img src={src(pp.img)} alt="Представители Витграсс" loading="lazy" />
+      <img src={src(pp.img)} alt="Представители Витграсс" loading="lazy" decoding="async" />
       <div>
         <span className={s.svTag}>{b.tag}</span>
         <h3>{b.title}</h3>
@@ -415,7 +444,7 @@ function PartnerTile() {
   const pp = products.items.find((y) => y.name.startsWith("Хотите")) as unknown as { img: string; href: string };
   return (
     <div className={s.bentoPartner}>
-      <img src={src(pp.img)} alt="Представители Витграсс" loading="lazy" />
+      <img src={src(pp.img)} alt="Представители Витграсс" loading="lazy" decoding="async" />
       <div>
         <span className={s.svTag}>{b.tag}</span>
         <h3>{b.title}</h3>
@@ -473,7 +502,7 @@ function ScrollShow({ items }: { items: ShowP[] }) {
       <div className={s.scrPin}>
         <div className={s.scrFrame}>
           {items.map((p, k) => (
-            <img key={p.name} src={src(p.img)} alt={k === act ? p.name : ""} data-on={k === act || undefined} />
+            <img key={p.name} src={src(p.img)} alt={k === act ? p.name : ""} data-on={k === act || undefined} loading="lazy" decoding="async" />
           ))}
           {about(cur) && <a href={about(cur)} className={s.scrFrameLink} aria-label={`${cur.name}: о товаре`} />}
           <span className={s.scrCount}>
@@ -487,10 +516,10 @@ function ScrollShow({ items }: { items: ShowP[] }) {
             <div className={s.scrMobWrap}>
               {about(p) ? (
                 <a href={about(p)} tabIndex={-1} aria-hidden="true">
-                  <img className={s.scrMobImg} src={src(p.img)} alt={p.name} loading="lazy" />
+                  <img className={s.scrMobImg} src={src(p.img)} alt={p.name} loading="lazy" decoding="async" />
                 </a>
               ) : (
-                <img className={s.scrMobImg} src={src(p.img)} alt={p.name} loading="lazy" />
+                <img className={s.scrMobImg} src={src(p.img)} alt={p.name} loading="lazy" decoding="async" />
               )}
             </div>
             <h3 className={s.scrHead}>{about(p) ? <a href={about(p)} className={s.scrTitleLink}>{p.name}</a> : p.name}</h3>
@@ -551,7 +580,7 @@ function ProductsAlt({ v }: { v: number }) {
               <li key={p.name} data-reveal style={d(k % 4)}>
                 <h3>{href ? <a href={href}>{p.name}</a> : p.name}</h3>
                 <div className={s.svCardImg}>
-                  <img src={src(p.img)} alt={p.name} loading="lazy" />
+                  <img src={src(p.img)} alt={p.name} loading="lazy" decoding="async" />
                   {href && (
                     <a href={href} className={s.svArrow} aria-label={`Подробнее: ${p.name}`}>
                       <Ico n="arrow-up-right" />
@@ -579,7 +608,7 @@ function ProductsAlt({ v }: { v: number }) {
           {items.map((p, k) => (
             <li key={p.name} data-reveal data-small={!p.page || undefined}>
               <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.svZigImg}>
-                <img src={src(p.img)} alt={p.name} loading="lazy" />
+                <img src={src(p.img)} alt={p.name} loading="lazy" decoding="async" />
                 <span>{String(k + 1).padStart(2, "0")}</span>
               </a>
               <div>
@@ -607,7 +636,7 @@ function ProductsAlt({ v }: { v: number }) {
           {items.map((p, k) => (
             <li key={p.name} className={s.bentoTile} data-k={k} data-reveal style={d(k)}>
               <a href={p.page ? `${base}/${p.page}/` : p.href} className={s.bentoLink} aria-label={p.name}>
-                <img src={src(p.img)} alt={p.name} loading="lazy" />
+                <img src={src(p.img)} alt={p.name} loading="lazy" decoding="async" />
               </a>
               <div className={s.bentoText}>
                 <p className={s.tags}>
@@ -731,11 +760,11 @@ function Compound({ alt }: { alt?: boolean }) {
           <figure className={s.heartAlt} data-reveal>
             {/* фото только на ДВ, без подписи (на МВ блок скрыт) */}
             {/* 30.11: новое фото от Ани (D:\обучение\алина\представители\свойства сока.webp), 1000×1500 для чётких экранов; было alina-field 638×900 */}
-            <img src={src("/img/alina-juice.webp")} alt="Сок витграсс: размороженная порция в чашке с водой" loading="lazy" />
+            <img src={src("/img/alina-juice.webp")} alt="Сок витграсс: размороженная порция в чашке с водой" loading="lazy" decoding="async" />
           </figure>
         ) : (
           <div className={s.heart} data-reveal>
-            <img src={src("/img/heart.webp")} alt="Сердце из ростков пшеницы и стакан сока" loading="lazy" />
+            <img src={src("/img/heart.webp")} alt="Сердце из ростков пшеницы и стакан сока" loading="lazy" decoding="async" />
           </div>
         )}
         <ul className={s.propCol}>
@@ -817,7 +846,7 @@ function Reviews() {
   };
   return (
     <section className={s.reviews} id="reviews">
-      <img className={s.reviewsBg} src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" loading="lazy" />
+      <img className={s.reviewsBg} src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div className={s.reviewsHead}>
         <h2 className={s.h2} data-reveal>
           {reviews.title}
@@ -835,7 +864,7 @@ function Reviews() {
         {reviews.items.map((r, k) => (
           <li key={r.name} className={s.review} data-reveal style={d(k)}>
             <div className={s.reviewHead}>
-              <img src={src(r.img)} alt={r.name} loading="lazy" />
+              <img src={src(r.img)} alt={r.name} loading="lazy" decoding="async" />
               <div>
                 <p className={s.stars} aria-label="Оценка 5 из 5">
                   {[0, 1, 2, 3, 4].map((n) => (
@@ -1335,7 +1364,7 @@ function RepCardsInline({ city }: { city: City }) {
         return (
           <div key={`${city.name}-${k}`} className={s.repCard} data-place={place || undefined} data-photo={r.photo ? "" : undefined} style={d(k)}>
             <div className={s.repWho}>
-              {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
+              {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" decoding="async" /> : place ? <PlaceIcon /> : <PersonIcon />}
               {place ? <PlaceWho r={r} btn={!!r.map && !r.phone} /> : <RepWho r={r} btn={!!r.map && !r.phone} />}
             </div>
             {(r.phone || r.vk || r.map) && (
@@ -1586,7 +1615,7 @@ function CityRadar() {
                 onClick={() => setOpen(p.c)}
                 aria-label={`${p.c.name}: ${repCount(p.c.reps.length)}`}
               >
-                {ph ? <img src={src(ph)} alt="" loading="lazy" /> : <i>{p.c.name[0]}</i>}
+                {ph ? <img src={src(ph)} alt="" loading="lazy" decoding="async" /> : <i>{p.c.name[0]}</i>}
                 {p.c.reps.length > 1 && <b>{p.c.reps.length}</b>}
                 <span>{p.c.name}</span>
               </button>
@@ -1852,7 +1881,7 @@ function RepDialog({ city, onClose }: { city: City; onClose: () => void }) {
                     <div key={k} className={s.repCard} data-rep="" data-place={place || undefined} data-photo={r.photo ? "" : undefined} data-stack={stack[k] || undefined} style={d(k)}>
                       <div className={s.repWho}>
                         {/* фото есть не у всех: у человека без фото круг не показываем, у места — значок магазина */}
-                        {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
+                        {r.photo ? <img className={s.repPhoto} src={src(r.photo)} alt="" loading="lazy" decoding="async" /> : place ? <PlaceIcon /> : <PersonIcon />}
                         {place ? <PlaceWho r={r} btn={!!r.map && !r.phone} /> : <RepWho r={r} btn={!!r.map && !r.phone} />}
                       </div>
                       {(r.phone || r.vk || r.map) && (
@@ -2086,7 +2115,7 @@ function Cities() {
       {open && <RepDialog city={open} onClose={close} />}
 
       <div className={s.partner} data-reveal>
-        <img src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" loading="lazy" />
+        <img src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" loading="lazy" decoding="async" />
         <p>{cities.partner}</p>
         <A href={links.partner} className={s.btnSecondary} data-label={cities.partnerCta}>
           {cities.partnerCta}
@@ -2114,7 +2143,7 @@ function Story() {
           </A>
         </div>
         <div className={s.storyImg}>
-          <img src={src("/img/story.webp")} alt="Алина — основатель Витграсс" loading="lazy" />
+          <img src={src("/img/story.webp")} alt="Алина — основатель Витграсс" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
@@ -2165,7 +2194,7 @@ function Contacts() {
     <section className={s.contacts} id="contacts">
       <picture className={s.contactsBg}>
         <source media="(max-width: 1023px)" srcSet={src("/img/contact-bg-m.webp")} />
-        <img src={src("/img/contact-bg.webp")} alt="" aria-hidden="true" loading="lazy" />
+        <img src={src("/img/contact-bg.webp")} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       </picture>
       <div className={s.contactsCard} data-reveal>
         <div>
@@ -2279,7 +2308,7 @@ function Steps({ title, lead, items }: { title: string; lead: string; items: [st
         {items.map(([img, t, x], k) => (
           <li key={t} data-reveal style={d(k)} data-last={k === items.length - 1 || undefined}>
             <div className={s.pStepImg}>
-              <img src={src(img)} alt={t} loading="lazy" />
+              <img src={src(img)} alt={t} loading="lazy" decoding="async" />
               <span>{k + 1}</span>
             </div>
             <h3>{t}</h3>
@@ -2329,7 +2358,7 @@ type CmpData = {
 };
 const CmpPic = ({ p }: { p: { name: string; img: string } }) =>
   p.img ? (
-    <img src={src(p.img)} alt={p.name} loading="lazy" />
+    <img src={src(p.img)} alt={p.name} loading="lazy" decoding="async" />
   ) : (
     <span className={s.pVsBlank} aria-hidden="true">
       <PIcon k="bread" />
@@ -2410,7 +2439,7 @@ function CrossBanner({ data, action }: { data: { title: string; text: string; im
   return (
     <section className={s.pCross}>
       <div className={s.pCrossBox} data-reveal>
-        <img src={src(data.img)} alt="" loading="lazy" />
+        <img src={src(data.img)} alt="" loading="lazy" decoding="async" />
         <div>
           <h2>{data.title}</h2>
           <p>{data.text}</p>
@@ -2558,7 +2587,7 @@ function OtherCard({ p, k }: { p: OtherP; k: number }) {
     <li className={s.oCard} data-reveal style={d(k)}>
       <a href={href} className={s.oCardLink}>
         <span className={s.oCardImg}>
-          <img src={src(p.img)} alt={p.name} loading="lazy" />
+          <img src={src(p.img)} alt={p.name} loading="lazy" decoding="async" />
         </span>
         <span className={s.oCardText}>
           <span className={s.tags}>
@@ -2904,7 +2933,7 @@ function FlourLd() {
 }
 
 // галерея товара: большое фото + превью, смена кадра с плавным появлением
-function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
+function PGallery({ imgs, alt, aboveFold = true }: { imgs: string[]; alt: string; aboveFold?: boolean }) {
   const [i, setI] = useState(0);
   // стрелки ← → на клавиатуре листают фото (если фокус не в поле ввода и не открыто окно)
   useEffect(() => {
@@ -2962,14 +2991,14 @@ function PGallery({ imgs, alt }: { imgs: string[]; alt: string }) {
         {isVid(imgs[i]) ? (
           <video key={i} src={src(imgs[i])} poster={src(poster(imgs[i]))} autoPlay muted loop playsInline preload="metadata" aria-label={`${alt} — видео с производства`} />
         ) : (
-          <img key={i} src={src(imgs[i])} alt={`${alt} — фото ${i + 1}`} />
+          <img key={i} src={src(imgs[i])} alt={`${alt} — фото ${i + 1}`} loading={aboveFold || i !== 0 ? "eager" : "lazy"} fetchPriority={aboveFold && i === 0 ? "high" : "auto"} />
         )}
       </div>
       <div className={s.pGalSide}>
         <div className={s.pGalThumbs} ref={thumbs}>
           {imgs.map((m, k) => (
             <button key={m} type="button" data-on={k === i || undefined} data-video={isVid(m) || undefined} onClick={() => setI(k)} aria-label={isVid(m) ? `Видео ${k + 1}` : `Фото ${k + 1}`}>
-              <img src={src(isVid(m) ? poster(m) : m)} alt="" loading="lazy" />
+              <img src={src((isVid(m) ? poster(m) : m).replace("/img/", "/img/thumb/"))} alt="" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>
@@ -3037,7 +3066,7 @@ function FlourPage() {
           {f.bake.items.map(([img, t, x], k) => (
             <li key={t} data-reveal style={d(k)}>
               <div>
-                <img src={src(img)} alt={t} loading="lazy" />
+                <img src={src(img)} alt={t} loading="lazy" decoding="async" />
               </div>
               <h3>{t}</h3>
               <p>{x}</p>
@@ -3271,7 +3300,7 @@ function CityRepCard({ r, k }: { r: Rep; k: number }) {
   const place = isPlace(r);
   return (
     <div className={s.cityCard} data-place={place || undefined} data-reveal style={d(k)}>
-      {r.photo ? <img className={s.cityPhoto} src={src(r.photo.replace("/img/rep/", "/img/rep/lg/"))} alt={place ? r.place || r.name || "" : r.name || ""} loading="lazy" /> : place ? <PlaceIcon /> : <PersonIcon />}
+      {r.photo ? <img className={s.cityPhoto} src={src(r.photo.replace("/img/rep/", "/img/rep/lg/"))} alt={place ? r.place || r.name || "" : r.name || ""} loading="lazy" decoding="async" /> : place ? <PlaceIcon /> : <PersonIcon />}
       <div className={s.cityWho}>{place ? <PlaceWho r={r} btn={!!r.map} /> : <RepWho r={r} btn={!!r.map} />}</div>
       <div className={s.cityBtns}>
         {r.phone && (
@@ -3355,7 +3384,7 @@ function CityPage({ city }: { city: City }) {
 
       {/* о соке — блоки со страницы замороженного сока */}
       <section className={`${s.pHero} ${s.cityJuice}`} id="juice">
-        <PGallery imgs={juicePage.imgs} alt={juicePage.h1} />
+        <PGallery imgs={juicePage.imgs} alt={juicePage.h1} aboveFold={false} />
         <div className={s.pHeroText} data-reveal style={d(1)}>
           <h2 className={s.cityJuiceTitle}>{juicePage.h1}</h2>
           <p className={s.pLead}>{cityJuiceLead}</p>
@@ -3383,7 +3412,7 @@ function CityPage({ city }: { city: City }) {
       {/* 30.11: небольшой блок «Стать партнёром», как под списком городов на главной */}
       <section className={s.cityPartner}>
         <div className={s.partner} data-reveal>
-          <img src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" loading="lazy" />
+          <img src={src("/img/reviews-bg.webp")} alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <p>{cities.partner}</p>
           <A href={links.partner} className={s.btnSecondary} data-label={cities.partnerCta}>
             {cities.partnerCta}

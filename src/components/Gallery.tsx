@@ -20,13 +20,27 @@ const items = gallery.items;
 // видео в плитке: играет только пока видно (экономит трафик и батарею)
 function AutoVideo({ it, vert = false }: { it: GalleryItem; vert?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const placeholder = useRef<HTMLImageElement>(null);
+  const [started, setStarted] = useState(!it.poster);
+  // До появления галереи используем ленивую обложку: никаких загрузок видео
+  // или eager-запросов постеров при первом открытии главной страницы.
+  useEffect(() => {
+    const img = placeholder.current;
+    if (started || !img) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) setStarted(true);
+    }, { threshold: 0.35 });
+    io.observe(img);
+    return () => io.disconnect();
+  }, [started]);
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!started || !v) return;
     const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.35 });
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [started]);
+  if (!started && it.poster) return <img ref={placeholder} src={src(it.poster)} alt="" loading="lazy" decoding="async" />;
   return (
     <video
       ref={ref}
@@ -141,7 +155,7 @@ function Mosaic() {
         {items.map((it, k) => (
           <li key={k} className={g.tile} data-size={MOSAIC[k] || undefined} data-reveal style={{ "--d": k % 4 } as CSSProperties}>
             <button type="button" onClick={() => setI(k)} aria-label={`Открыть: ${it.caption}`}>
-              {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" />}
+              {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" decoding="async" />}
               {it.type === "video" && <Play />}
               <span className={g.cap}>{it.caption}</span>
             </button>
@@ -324,7 +338,7 @@ function Stories() {
         {items.map((it, k) => (
           <li key={k} className={g.story} data-reveal style={{ "--d": k % 5 } as CSSProperties}>
             <button type="button" onClick={() => setI(k)} aria-label={`Смотреть: ${it.caption}`}>
-              {it.type === "video" ? <AutoVideo it={it} vert /> : <img src={src(it.src)} alt="" loading="lazy" />}
+              {it.type === "video" ? <AutoVideo it={it} vert /> : <img src={src(it.src)} alt="" loading="lazy" decoding="async" />}
               {it.type === "video" && <Play />}
             </button>
           </li>
@@ -348,7 +362,7 @@ function Album() {
           <li key={k} className={g.polaroid} style={{ "--r": `${TILT[k % TILT.length]}deg`, "--d": k % 5 } as CSSProperties} data-reveal>
             <button type="button" onClick={() => setI(k)} aria-label={`Открыть: ${it.caption}`}>
               <span className={g.polaroidImg}>
-                {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" />}
+                {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" decoding="async" />}
                 {it.type === "video" && <Play />}
               </span>
               <span className={`${g.hand} ${hand.className}`}>{it.caption}</span>
@@ -379,7 +393,7 @@ function Marquee() {
             {[...row, ...row].map(([it, k], j) => (
               <li key={j} className={g.mItem} style={{ "--ar": `${it.w} / ${it.h}` } as CSSProperties} aria-hidden={j >= row.length || undefined}>
                 <button type="button" onClick={() => setI(k)} aria-label={`Открыть: ${it.caption}`} tabIndex={j >= row.length ? -1 : 0}>
-                  {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" />}
+                  {it.type === "video" ? <AutoVideo it={it} /> : <img src={src(it.src)} alt="" loading="lazy" decoding="async" />}
                   {it.type === "video" && <Play />}
                   <span className={g.mCap}>{it.caption}</span>
                 </button>
