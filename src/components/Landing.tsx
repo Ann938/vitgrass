@@ -3032,11 +3032,6 @@ function FlourPage() {
         <div className={s.pHeroText} data-reveal style={d(1)}>
           <h1>{f.h1}</h1>
           <p className={s.pLead}>{f.lead}</p>
-          <p className={`${s.tags} ${s.pTags}`}>
-            {f.tags.map((t) => (
-              <span key={t}>{t}</span>
-            ))}
-          </p>
           <p className={s.pInfo}>
             {f.ctaNote}
           </p>
