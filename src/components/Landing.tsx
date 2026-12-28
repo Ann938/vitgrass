@@ -3075,7 +3075,6 @@ function FlourPage() {
       <section className={s.pFinal} data-reveal>
         <div>
           <h2>Попробуйте фиолетовую муку</h2>
-          <p>5 кг цельнозерновой муки из своего зерна</p>
         </div>
         <ShopButtons shops={flour.shops} />
       </section>
