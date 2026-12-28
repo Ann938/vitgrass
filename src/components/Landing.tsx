@@ -732,7 +732,7 @@ const PropIcon = ({ k }: { k: number }) => (
 const Leaf = () => <Ico n="leaf" />;
 
 // alt — проба 27.11 (вариант 5): вместо сердца фото Алины с бокалом сока
-function Compound({ alt }: { alt?: boolean }) {
+function Compound({ alt, editorial }: { alt?: boolean; editorial?: boolean }) {
   const Card = ({ c, k, n }: { c: { title: string; text: string }; k: number; n: number }) => (
     <li className={s.propCard} data-reveal style={d(k)}>
       <PropIcon k={n} />
@@ -745,7 +745,7 @@ function Compound({ alt }: { alt?: boolean }) {
   const ins = compound.inside;
   const tx = compound;
   return (
-    <section className={s.compound}>
+    <section className={[s.compound, editorial ? s.compoundEditorial : ""].filter(Boolean).join(" ")}>
       <h2 className={s.h2} data-reveal>
         {compound.title}
       </h2>
@@ -3192,7 +3192,7 @@ export default function Landing({ brand = "", bg, gallery, withStats, brandFont,
       <main>
         <Hero />
         <Products v={productsV} />
-        <Compound alt={productsV === 5} />
+        <Compound alt={productsV === 5} editorial={brand === "bodai" && productsV === 5} />
         <Advantages />
         {withStats && <Stats />}
         {withMap === "radar" ? (
